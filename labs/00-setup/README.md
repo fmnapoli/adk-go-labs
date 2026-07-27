@@ -1,0 +1,102 @@
+# Lab 00 — Setup e quickstart
+
+## Objetivo
+
+Sair do zero até um agente Gemini respondendo tanto em um REPL de terminal
+quanto em uma Web UI, entendendo as quatro peças que compõem qualquer
+programa ADK Go — `model.LLM`, `llmagent`, `launcher.Config` e `Launcher` —
+e onde exatamente as credenciais entram nesse fluxo. Este é o único lab do
+repositório que monta essas peças à mão; a partir do Lab 01, `internal/labkit`
+faz esse wiring por você para que cada `main.go` mostre só o conceito novo.
+
+## Conceitos
+
+| Símbolo | Onde |
+|---|---|
+| `model/gemini.NewModel` | [`reference/adk-go/model/gemini/gemini.go:49`](../../reference/adk-go/model/gemini/gemini.go#L49) |
+| `agent/llmagent.New` + `Config` | [`reference/adk-go/agent/llmagent/llmagent.go:182`](../../reference/adk-go/agent/llmagent/llmagent.go#L182) |
+| `agent.NewSingleLoader` | [`reference/adk-go/agent/loader.go:42`](../../reference/adk-go/agent/loader.go#L42) |
+| `cmd/launcher.Config` | [`reference/adk-go/cmd/launcher/launcher.go:58`](../../reference/adk-go/cmd/launcher/launcher.go#L58) |
+| `cmd/launcher/full.NewLauncher` | [`reference/adk-go/cmd/launcher/full/full.go:31`](../../reference/adk-go/cmd/launcher/full/full.go#L31) |
+
+Exemplo oficial equivalente: [`reference/adk-go/examples/quickstart/main.go`](../../reference/adk-go/examples/quickstart/main.go).
+
+## Teoria
+
+O `Launcher` é uma camada de transporte plugável sobre o mesmo `agent.Agent`:
+o mesmo agente construído em `main.go` pode ser servido por um REPL de
+terminal, por uma Web UI, por uma API REST, por A2A ou por pubsub/eventarc —
+sem que uma linha do agente mude. Quem decide *como* servir é o subcomando
+passado em `os.Args`; quem decide *o que* é servido é o `agent.Agent` que
+você constrói antes de chamar `l.Execute`.
+
+`Instruction` não é uma string estática: é um template resolvido pelo ADK
+contra o session state em runtime. Placeholders como `{chave}` são
+substituídos a cada turno (Lab 03 explora isso a fundo); por enquanto, a
+`Instruction` deste lab não usa nenhum, então ela se comporta como um system
+prompt fixo.
+
+```mermaid
+flowchart LR
+    ENV[".env<br/>GOOGLE_API_KEY"] --> M["gemini.NewModel<br/>→ model.LLM"]
+    M --> A["llmagent.New<br/>→ agent.Agent"]
+    A --> SL["agent.NewSingleLoader"]
+    SL --> C["launcher.Config"]
+    C --> L["full.NewLauncher()"]
+    L -->|"arg: console"| CON["REPL no terminal"]
+    L -->|"arg: web webui"| WEB["Web UI :8080"]
+```
+
+## Passo a passo
+
+1. `cp .env.example .env` e preencha `GOOGLE_API_KEY` com uma chave do
+   [Google AI Studio](https://aistudio.google.com/apikey).
+2. `make setup` valida que você tem Go 1.26+, que a chave está preenchida e
+   clona `reference/adk-go` na tag usada por este repositório.
+3. `make run-00` sobe o agente no REPL — pergunte algo sobre ADK Go e veja a
+   resposta.
+4. `make run-00 ARGS="web webui"` sobe a Web UI; abra a URL impressa no log
+   (por padrão `http://localhost:8080/ui/`) e converse pelo navegador.
+5. Leia `main.go` de cima a baixo mapeando cada bloco numerado (`1.` a `4.`)
+   contra os nós do diagrama acima — cada comentário corresponde a uma seta.
+
+## Exercícios
+
+1. *(fácil)* Mude o `Instruction` para o agente recusar qualquer pergunta que
+   não seja sobre ADK Go, e verifique a recusa. Depois remova a frase de
+   recusa e observe a diferença — a instrução é o único controle de
+   comportamento disponível aqui.
+2. *(médio)* Troque `gemini-flash-latest` por um alias inválido
+   (`gemini-nao-existe`) e classifique: o erro aparece em `NewModel` ou na
+   primeira chamada ao modelo? Explique por quê a partir de `gemini.go:49-81`.
+3. *(médio)* Faça o lab funcionar via **Vertex AI** em vez de API key:
+   `GOOGLE_GENAI_USE_VERTEXAI=true` + `GOOGLE_CLOUD_PROJECT` +
+   `GOOGLE_CLOUD_LOCATION` e `gcloud auth application-default login`. Dica: o
+   que se passa para `cfg` quando a autenticação vem do ambiente?
+4. *(difícil)* Substitua `full.NewLauncher()` por `prod.NewLauncher()` (veja
+   `reference/adk-go/cmd/launcher/prod/`). O que deixa de funcionar? Por que
+   um binário de produção não deveria embarcar a Web UI?
+
+## Critérios de sucesso
+
+- (a) `make run-00` responde a uma pergunta sobre ADK no terminal.
+- (b) `ARGS="web webui"` serve a UI e a conversa aparece no navegador.
+- (c) Você consegue apontar, sem olhar este README, qual linha do `main.go`
+  decide *o que* o agente é e qual decide *como* ele é servido.
+- (d) Rodar sem `GOOGLE_API_KEY` produz a mensagem de erro do passo 1, não um
+  panic.
+
+## Troubleshooting
+
+| Erro | Causa |
+|---|---|
+| `GOOGLE_API_KEY não definida` | `.env` não foi exportado; use `make run-00` ou `set -a && . ./.env && set +a`. |
+| `go: ... requires go >= 1.26.5` | `GOTOOLCHAIN` está fixo; use `GOTOOLCHAIN=auto`. |
+| `Error 400 ... API key not valid` | Chave errada ou de projeto sem a Generative Language API habilitada. |
+| `Error 404 ... models/... is not found` | Alias de modelo inválido (exercício 2). |
+| `run failed: cannot parse following arguments: [...]` | Subcomando do launcher digitado errado (ex.: `consle`); a própria mensagem lista os subcomandos válidos (`console`, `web`). |
+| Web UI abre em branco | Confira a porta impressa no log; o webui sobe junto do `web`, o subcomando é `web webui`. |
+
+## Próximo lab
+
+[Lab 01 — Tools](../01-tools/README.md)
