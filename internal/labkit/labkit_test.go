@@ -156,3 +156,91 @@ func TestModel_VertexAI_AcceptsNumericOne(t *testing.T) {
 		t.Fatalf("Model() = %v, want the error to come from gemini.NewModel (the \"create model %%q\" wrapper), confirming labkit handed the Vertex AI path to genai instead of short-circuiting", err)
 	}
 }
+
+// clearGenaiEnv unsets every variable genai's env provider reads, so a value
+// exported on the host running these tests cannot make one pass for the wrong
+// reason. See the comment in TestModel_VertexAI_AcceptsNumericOne.
+func clearGenaiEnv(t *testing.T) {
+	t.Helper()
+	for _, key := range []string{
+		"GOOGLE_API_KEY",
+		"GEMINI_API_KEY",
+		"GOOGLE_CLOUD_PROJECT",
+		"GOOGLE_CLOUD_LOCATION",
+		"GOOGLE_CLOUD_REGION",
+		"GOOGLE_GENAI_USE_ENTERPRISE",
+		"GOOGLE_GEMINI_BASE_URL",
+		"GOOGLE_VERTEX_BASE_URL",
+		"ADK_LAB_MODEL",
+		"GOOGLE_GENAI_USE_VERTEXAI",
+	} {
+		clearEnv(t, key)
+	}
+}
+
+// The default model name depends on the backend. Vertex AI does not publish
+// the "-latest" aliases, so defaulting to DefaultModel there makes every lab
+// fail with "404 ... Publisher model ... was not found" — observed for real
+// against a live Vertex project before this was fixed.
+//
+// Model() cannot succeed in a test (no real credentials), so these assert on
+// the model name echoed back in gemini.NewModel's "create model %q" wrapper.
+func TestModel_DefaultModelDependsOnBackend(t *testing.T) {
+	tests := []struct {
+		name      string
+		vertexAI  string
+		labModel  string
+		wantModel string
+	}{
+		{
+			name:      "vertex ai defaults to a versioned model",
+			vertexAI:  "true",
+			wantModel: DefaultVertexModel,
+		},
+		{
+			name:      "vertex ai via numeric one also defaults to versioned",
+			vertexAI:  "1",
+			wantModel: DefaultVertexModel,
+		},
+		{
+			name:      "explicit ADK_LAB_MODEL wins on vertex ai",
+			vertexAI:  "true",
+			labModel:  "gemini-2.0-flash",
+			wantModel: "gemini-2.0-flash",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Chdir(t.TempDir()) // no .env
+			clearGenaiEnv(t)
+			t.Setenv("GOOGLE_GENAI_USE_VERTEXAI", tc.vertexAI)
+			if tc.labModel != "" {
+				t.Setenv("ADK_LAB_MODEL", tc.labModel)
+			}
+
+			_, err := Model(t.Context())
+			if err == nil {
+				t.Fatal("Model() = nil error, want error: no real Vertex AI credentials in this test")
+			}
+			if !strings.Contains(err.Error(), tc.wantModel) {
+				t.Errorf("Model() = %v, want the error to name model %q", err, tc.wantModel)
+			}
+		})
+	}
+}
+
+// The Gemini API keeps the "-latest" alias, which only it resolves.
+func TestModel_GeminiAPIDefaultsToAlias(t *testing.T) {
+	t.Chdir(t.TempDir()) // no .env
+	clearGenaiEnv(t)
+	t.Setenv("GOOGLE_API_KEY", "not-a-real-key-just-selects-the-branch")
+
+	m, err := Model(t.Context())
+	if err != nil {
+		t.Fatalf("Model() = %v, want nil: an API key selects the Gemini API branch and gemini.NewModel does not validate the key", err)
+	}
+	if got := m.Name(); got != DefaultModel {
+		t.Errorf("model name = %q, want %q", got, DefaultModel)
+	}
+}

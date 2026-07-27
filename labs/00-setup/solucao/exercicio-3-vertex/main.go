@@ -33,16 +33,32 @@ func main() {
 
 	// Diferença do exercício: em vez de exigir GOOGLE_API_KEY sempre, o cfg
 	// passado a gemini.NewModel depende do backend escolhido.
+	//
+	// A pegadinha que só aparece quando você roda de verdade: o NOME DO MODELO
+	// também depende do backend. O Vertex AI não publica os aliases "-latest" —
+	// lá um modelo é um recurso de publisher com versão explícita, então pedir
+	// "gemini-flash-latest" devolve:
+	//
+	//   Error 404 ... Publisher model `projects/<proj>/locations/<loc>/
+	//   publishers/google/models/gemini-flash-latest` was not found
+	//
+	// Trocar só a credencial não basta. É o mesmo fato que o Lab 02 aborda pelo
+	// outro lado: o alias não casa o regex de versão do ADK.
+	onVertex := os.Getenv("GOOGLE_GENAI_USE_VERTEXAI") == "true" ||
+		os.Getenv("GOOGLE_GENAI_USE_VERTEXAI") == "1"
+
 	var cfg *genai.ClientConfig
-	if os.Getenv("GOOGLE_GENAI_USE_VERTEXAI") == "true" {
+	modelName := "gemini-flash-latest"
+	if onVertex {
 		// Nil: o genai.Client lê GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_LOCATION
 		// e as Application Default Credentials do ambiente sozinho.
 		cfg = nil
+		modelName = "gemini-2.5-flash"
 	} else {
 		cfg = &genai.ClientConfig{APIKey: os.Getenv("GOOGLE_API_KEY")}
 	}
 
-	model, err := gemini.NewModel(ctx, "gemini-flash-latest", cfg)
+	model, err := gemini.NewModel(ctx, modelName, cfg)
 	if err != nil {
 		log.Fatalf("failed to create model: %v", err)
 	}
