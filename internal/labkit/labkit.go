@@ -73,7 +73,7 @@ func LoadEnv() error {
 //
 // It supports both credential paths the ADK understands:
 //   - GOOGLE_API_KEY set (AI Studio) — passed explicitly to the genai client;
-//   - GOOGLE_GENAI_USE_VERTEXAI=true — the genai client reads
+//   - GOOGLE_GENAI_USE_VERTEXAI=1 or "true" — the genai client reads
 //     GOOGLE_CLOUD_PROJECT / GOOGLE_CLOUD_LOCATION and Application Default
 //     Credentials itself, so we hand it a nil config.
 func Model(ctx context.Context) (model.LLM, error) {
@@ -86,9 +86,13 @@ func Model(ctx context.Context) (model.LLM, error) {
 		name = DefaultModel
 	}
 
+	// genai itself treats both "1" and "true" as enabling the Vertex AI
+	// backend; match that here so we don't reject a value it would accept.
+	useVertexAI := os.Getenv("GOOGLE_GENAI_USE_VERTEXAI")
+
 	var cfg *genai.ClientConfig
 	switch {
-	case os.Getenv("GOOGLE_GENAI_USE_VERTEXAI") == "true":
+	case useVertexAI == "true" || useVertexAI == "1":
 		cfg = nil // genai reads project/location/ADC from the environment
 	case os.Getenv("GOOGLE_API_KEY") != "":
 		cfg = &genai.ClientConfig{APIKey: os.Getenv("GOOGLE_API_KEY")}
