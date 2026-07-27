@@ -45,7 +45,9 @@ func LoadEnv() error {
 	if err != nil {
 		return fmt.Errorf("open %s: %w", path, err)
 	}
-	defer f.Close()
+	// Read-only file: the data has already been read by the time this runs,
+	// and there is nothing to flush, so a Close error here is not actionable.
+	defer func() { _ = f.Close() }()
 
 	sc := bufio.NewScanner(f)
 	for line := 1; sc.Scan(); line++ {

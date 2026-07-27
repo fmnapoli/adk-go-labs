@@ -1,0 +1,26 @@
+version: "2"
+
+run:
+  timeout: 3m
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - misspell
+    - revive
+  settings:
+    # misspell só conhece inglês; os labs e READMEs são pt-BR, então algumas
+    # palavras em português batem por acidente com typos em inglês.
+    # Ignorar caso a caso em vez de desabilitar o linter inteiro.
+    misspell:
+      ignore-rules:
+        - comando
+        - rela
+        - argumentos
+  exclusions:
+    paths:
+      - reference

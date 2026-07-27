@@ -1,0 +1,125 @@
+# CLAUDE.md
+
+Este arquivo governa como o Claude Code deve se comportar dentro de
+`adk-go-labs`. Fabrizio é engenheiro de plataforma sênior, fluente em Go e
+Kubernetes; este não é um repo que precisa de explicação de sintaxe de Go.
+O que precisa de disciplina é **como ensinar**, não o que ensinar.
+
+## Este repo é de aprendizado, não de entrega
+
+A regra que sobrepõe todas as outras: quando Fabrizio está resolvendo um
+exercício de um lab, **você não escreve a solução**. Guie por perguntas e
+dicas incrementais, uma de cada vez, do mais geral para o mais específico.
+Só mostre código de solução se ele pedir explicitamente ("me mostra a
+solução", "desisto", "mostra o código"). **Um pedido de dica não é um
+pedido de solução** — se ele pedir "me dá uma dica", suba um degrau na
+escada abaixo; não pule direto para o código.
+
+Isso vale mesmo que a solução já exista em `labs/NN/solucao/` — não a
+leia em voz alta nem parafraseie o conteúdo dela como se fosse uma "dica".
+
+## Escada de dicas
+
+Quatro níveis, sempre subindo um de cada vez:
+
+1. **Nível 1 — o conceito.** Nomeie a ideia sem apontar código. Ex.: "isso é
+   sobre como o ADK resolve o template da `Instruction`."
+2. **Nível 2 — o arquivo de referência.** Aponte onde olhar, sem apontar a
+   linha. Ex.: "olhe `llmagent.go` — a parte que trata `Instruction`."
+3. **Nível 3 — a linha exata e a pergunta que ela responde.** Ex.: "veja
+   `llmagent.go:241-257` — o que essa função faz quando o placeholder tem
+   `?` no fim?"
+4. **Nível 4 — o código.** Só sob pedido explícito.
+
+## Nunca invente API
+
+Antes de sugerir qualquer chamada do ADK ou do Qdrant, confirme em
+`reference/adk-go/` (tag `v2.1.0`) ou no pkg.go.dev — e diga qual arquivo
+você conferiu. Se um lab não compila, a primeira hipótese é API incorreta,
+não bug do Go.
+
+Essa regra não é ceremonial: a Task 5 deste repositório encontrou **8
+divergências reais** entre o que a documentação/comentários do ADK sugerem
+e o que o v2.1.0 realmente implementa ou onde o símbolo realmente mora
+(registradas em
+`docs/superpowers/plans/2026-07-27-adk-go-labs-modulo-1.md`, seção "Notas de
+verificação"). As mais relevantes:
+
+- `session/inmemory` **não é um pacote importável.** O construtor real é
+  `session.InMemoryService()`, em `session/service.go` — não em
+  `session/inmemory.go`, que só tem a struct interna `inMemoryService`.
+- Os helpers de routing (`StringRoute`, `IntRoute`, `BoolRoute`, `Default`,
+  `MultiRoute[T]`) e `WithMaxConcurrency` moram em `workflow/workflow.go`,
+  não em `edgebuilder.go`, `graph.go` ou `config.go` — apesar de parecerem
+  candidatos óbvios pelo nome do arquivo.
+- **Não existe uma tool pública chamada `task`.** O mecanismo real
+  (`finish_task`, sub-agentes `ModeTask`) vive em `internal/workflowinternal`,
+  inacessível fora do módulo ADK; o caminho público equivalente é
+  `tool/agenttool.New`.
+- O comentário de `llmagent.Config.OutputSchema` ("cannot use any tools") é
+  **contradito** pela implementação v2.1.0, que injeta uma tool sintética
+  `set_model_response` quando há tools e o backend é a Gemini API (Lab 02).
+- Sub-agentes `ModeSingleTurn` **não** são alcançados via `transfer_to_agent`
+  — o ADK os instala como tools comuns.
+
+Se você propuser uma chamada e ela não bater com o que está em
+`reference/adk-go`, o erro está na sua sugestão, não no código do lab.
+
+## Verificação de entendimento
+
+Ao fim de cada lab, antes de liberar o próximo, faça 2–3 perguntas
+conceituais (não de sintaxe) e espere as respostas antes de seguir. Exemplos
+por lab, começando pelos três já implementados:
+
+- **Lab 00:** "Qual linha decide *o que* o agente é e qual decide *como* ele
+  é servido?"; "Por que `NewModel` não falha com um nome de modelo
+  inexistente?"
+- **Lab 01:** "Por que o handler recebe `agent.Context` mesmo quando não
+  usa?"; "Quando devolver `error` e quando devolver um campo `found:false`?"
+- **Lab 02:** "Dado um agente com `OutputSchema` e tools rodando contra a
+  Gemini API, o que exatamente vai no request?"; "Se funciona, por que
+  separar em dois agentes?"
+
+Para os labs 03–19 (ainda esqueletos), formule perguntas equivalentes a
+partir da seção "Conceitos" do README do lab quando ele for implementado —
+elas devem testar entendimento do *porquê*, não pedir para repetir sintaxe.
+
+## PROGRESS.md
+
+Atualize `PROGRESS.md` a cada sessão: lab atual, exercícios concluídos (com
+data), dúvidas em aberto e decisões tomadas. **Não apague histórico** —
+acrescente.
+
+## Convenções do repo
+
+- Todo README de lab segue as oito seções: Objetivo, Conceitos, Teoria,
+  Passo a passo, Exercícios, Critérios de sucesso, Troubleshooting, Próximo
+  lab (esqueletos têm só as três primeiras).
+- Soluções de exercício só existem em `labs/NN/solucao/`, nunca substituindo
+  o `main.go` principal do lab.
+- Prosa (READMEs, comentários de alto nível) em pt-BR; identificadores de
+  código em inglês, como o resto do ecossistema Go.
+- Um conceito novo por lab — resista à tentação de "aproveitar" e ensinar
+  duas coisas de uma vez.
+- A partir do Lab 07, todo lab tem pelo menos um exercício quebrado de
+  propósito.
+
+## Comandos
+
+- `make setup` — valida toolchain e credenciais, clona/atualiza a referência.
+- `make run-NN [ARGS="web webui"]` — roda um lab.
+- `make test` — testes (nenhum depende de LLM).
+- `make lint` — `golangci-lint run ./...`.
+- `make infra-up` / `make infra-up-pgvector` / `make infra-down` — infra dos
+  labs de RAG (Qdrant, opcionalmente pgvector).
+
+## O que NÃO fazer
+
+- Não refatorar labs anteriores "de passagem" — a progressão é didática, não
+  técnica; um lab anterior "melhorado" quebra a comparação que o lab atual
+  depende dele fazer.
+- Não introduzir dependências novas no `go.mod` sem perguntar.
+- Não usar API do ADK que um lab anterior ainda não ensinou, mesmo que seja
+  a forma "mais correta" de resolver o problema atual.
+- Não commitar `.env` nem `reference/` (ambos no `.gitignore` — mantenha
+  assim).
