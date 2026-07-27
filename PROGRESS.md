@@ -31,6 +31,33 @@
 
 ## Decisões e descobertas
 
+- **2026-07-27 — bateria e2e completa (labs 00–02, 4 soluções, infra Docker).**
+  Tudo verde depois de três correções que só apareceram rodando de verdade:
+  - **Vertex AI não publica os aliases `-latest`.** Pedir `gemini-flash-latest`
+    devolve `404 ... Publisher model ... was not found`. Isso quebrava o
+    exercício 3 do Lab 00 e teria quebrado todos os labs 01+ no Vertex, porque
+    `labkit.DefaultModel` era o mesmo alias. Agora o default depende do backend
+    (`DefaultModel` vs `DefaultVertexModel`), e `.env.example` deixa
+    `ADK_LAB_MODEL` comentado — fixá-lo reintroduzia o bug. Confirmado ao vivo:
+    `gemini-2.5-flash` funciona no Vertex, `gemini-flash-latest` não.
+  - **Healthcheck do Qdrant nunca passava.** Usava `CMD-SHELL`, que roda
+    `/bin/sh`; na imagem do Qdrant isso é dash, e `/dev/tcp` é recurso do bash.
+    Falhava com `cannot create /dev/tcp/...: Directory nonexistent` e o
+    container ficava eternamente em `health: starting`. Agora chama `bash`
+    direto — fica healthy em ~6s.
+  - **Rede do Compose colidia com o WARP.** Caía em `172.17.0.0/16`, faixa que o
+    WARP do team totvscloud sequestra (`ip route get 172.17.0.2` sai por
+    `dev CloudflareWARP`), então o host nunca alcançava a porta publicada. O
+    `bip` do `daemon.json` **não** cobre isso: ele só configura a bridge default
+    `docker0`, e toda rede criada pelo Compose é user-defined. Fixada em
+    `192.168.99.0/24`.
+  - Verificado ponta a ponta: Lab 01 devolve os valores exatos do `serviceFleet`
+    e encadeia duas tools; o JSON do Lab 02 passa por `parseIncidentReport`; o
+    exercício "quebrado de propósito" **funciona** em um único turno via
+    `set_model_response`; a Web UI serve em `/ui/`; pgvector 0.8.5 ordena por
+    distância cosseno. O Lab 00 alucinou o pacote do launcher em 3/3 execuções —
+    comportamento esperado e já convertido em conteúdo do próprio lab.
+
 - **2026-07-27** — O comentário de `llmagent.Config.OutputSchema` ("cannot use any
   tools") está desatualizado no v2.1.0. `internal/llminternal/outputschema_processor.go`
   implementa um workaround via a tool sintética `set_model_response` quando há tools
