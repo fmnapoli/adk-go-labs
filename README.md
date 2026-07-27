@@ -88,7 +88,7 @@ flowchart TD
         L14["14 resiliência"] --> L15["15 guardrails"] --> L16["16 multi-agente"]
         L16 --> L17["17 MCP"] --> L18["18 telemetria"]
     end
-    subgraph M7["Módulo 7"]
+    subgraph M7["Módulo 7 — Capstone"]
         L19["19 capstone SRE"]
     end
 

@@ -41,8 +41,15 @@ setup: ## Valida toolchain e credenciais, clona/atualiza o repo de referência
 
 .PHONY: run-%
 run-%: ## Roda um lab: make run-07 [ARGS="web webui"]
-	@dir=$$(find labs -maxdepth 1 -type d -name '$**' | head -1); \
-	if [ -z "$$dir" ]; then echo "ERRO: nenhum lab casa com 'labs/$**'"; exit 1; fi; \
+	@dirs="$$(find labs -maxdepth 1 -type d -name '$**' | sort)"; \
+	n=$$(printf '%s\n' "$$dirs" | grep -c .); \
+	if [ "$$n" -eq 0 ]; then echo "ERRO: nenhum lab casa com 'labs/$**'"; exit 1; fi; \
+	if [ "$$n" -gt 1 ]; then \
+		echo "ERRO: prefixo 'labs/$**' é ambíguo, casou com:"; \
+		printf '%s\n' "$$dirs" | sed 's/^/  - /'; \
+		exit 1; \
+	fi; \
+	dir="$$dirs"; \
 	if [ ! -f "$$dir/main.go" ]; then echo "ERRO: $$dir ainda é um esqueleto (sem main.go)"; exit 1; fi; \
 	if [ -f .env ]; then set -a && . ./.env && set +a; fi; \
 	echo "→ $(GO) run ./$$dir $(ARGS)"; \

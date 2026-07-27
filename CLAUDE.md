@@ -56,11 +56,18 @@ verificação"). As mais relevantes:
   (`finish_task`, sub-agentes `ModeTask`) vive em `internal/workflowinternal`,
   inacessível fora do módulo ADK; o caminho público equivalente é
   `tool/agenttool.New`.
+
+Duas divergências adicionais, verificadas na prática ao escrever o
+Lab 02 (`labs/02-instructions-output/README.md`) e não listadas na seção
+"Notas de verificação" do plano acima:
+
 - O comentário de `llmagent.Config.OutputSchema` ("cannot use any tools") é
   **contradito** pela implementação v2.1.0, que injeta uma tool sintética
-  `set_model_response` quando há tools e o backend é a Gemini API (Lab 02).
+  `set_model_response` quando há tools e o backend é a Gemini API (Lab 02,
+  tabela "o que o ADK realmente faz").
 - Sub-agentes `ModeSingleTurn` **não** são alcançados via `transfer_to_agent`
-  — o ADK os instala como tools comuns.
+  — o ADK os instala como tools comuns (Lab 02, seção sobre o grafo
+  `investigator`/`report_structurer`).
 
 Se você propuser uma chamada e ela não bater com o que está em
 `reference/adk-go`, o erro está na sua sugestão, não no código do lab.
