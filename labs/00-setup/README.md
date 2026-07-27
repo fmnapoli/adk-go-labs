@@ -36,6 +36,22 @@ substituídos a cada turno (Lab 03 explora isso a fundo); por enquanto, a
 `Instruction` deste lab não usa nenhum, então ela se comporta como um system
 prompt fixo.
 
+Achado real deste lab: perguntado "em que pacote fica o launcher de console
+do adk/v2?", este mesmo agente — sem tools, sem retrieval, sem acesso ao
+código-fonte — respondeu com confiança total citando
+`google.golang.org/adk/cmd/launcher` numa tentativa e
+`google.golang.org/adk/runner` noutra. Nenhum dos dois pacotes existe; o real
+é `google.golang.org/adk/v2/cmd/launcher/console` (linha 20 da tabela de
+Conceitos acima). Um agente sem tools e sem grounding só tem os pesos do
+treinamento para responder: o que ele produz é uma resposta *fluente*, não
+uma resposta *fundamentada*, e a olho nu fluência é indistinguível de
+correção. É a motivação concreta do Lab 01 (tools dão ao agente um jeito de
+consultar a informação em vez de recordá-la de memória) e do Lab 05 (RAG
+fundamenta a resposta no seu próprio corpus). Note que a `Instruction` deste
+agente já instrui explicitamente admitir incerteza em vez de chutar — e
+mesmo assim ele chutou, o que vale guardar sobre os limites de instruções
+como mecanismo de controle.
+
 ```mermaid
 flowchart LR
     ENV[".env<br/>GOOGLE_API_KEY"] --> M["gemini.NewModel<br/>→ model.LLM"]

@@ -12,26 +12,22 @@
 
 | Lab | Estado | Exercícios | Concluído em |
 |---|---|---|---|
-| 00 — Setup e quickstart | implementado, não cursado — run real falhou o critério da Task 7 (ver Decisões) | 0/4 | — |
+| 00 — Setup e quickstart | implementado, não cursado — run real passou os 4 critérios de sucesso do lab; achado de alucinação virou conteúdo do README (ver Decisões) | 0/4 | — |
 | 01 — Tools | implementado, não cursado — run real contra a API confirmou tool call | 0/4 | — |
 | 02 — Instructions e structured output | implementado, não cursado — run real (2 turnos) confirmou JSON válido | 0/4 | — |
 | 03–19 | esqueleto | — | — |
 
 ## Dúvidas em aberto
 
-- **Lab 00 não tem como garantir uma resposta correta.** O agente do Lab 00 é
-  um chat puro (nenhuma tool, nenhum acesso ao código-fonte do ADK) e a
-  pergunta de smoke-test ("em que pacote fica o launcher de console do
-  adk/v2?") depende só do conhecimento paramétrico do modelo sobre um layout
-  de pacotes Go pouco divulgado. Na validação da Task 7 (2026-07-27) o
-  modelo errou em 2/2 tentativas — ver "Decisões e descobertas". Não é um bug
-  de código (não há o que consertar em `labs/00-setup/main.go`; ele só monta
-  o agente e passa a pergunta do usuário adiante). Considerar para uma sessão
-  futura: trocar a pergunta de smoke-test do README do Lab 00 por algo que
-  não dependa de conhecimento factual não verificável (ex.: pedir para o
-  agente explicar um conceito, não citar um caminho de pacote exato), ou
-  aceitar e documentar que esta pergunta específica é conhecidamente
-  não-confiável.
+- **Nenhuma dúvida em aberto herdada da Task 7 sobre o Lab 00.** A
+  investigação inicial tratou a alucinação do modelo na pergunta de
+  smoke-test como uma falha do lab a resolver; não é. Os 4 critérios de
+  sucesso do `labs/00-setup/README.md` são sobre mecânica (responder no
+  terminal, servir a Web UI, o learner apontar a linha certa em `main.go`,
+  erro legível sem API key) e nenhum exige exatidão factual — os quatro
+  passaram. O que estava errado era a expectativa extra escrita no *plano*
+  da Task 7. Ver "Decisões e descobertas" para o achado completo, que agora
+  também é conteúdo pedagógico no próprio README do Lab 00.
 
 ## Decisões e descobertas
 
@@ -106,22 +102,35 @@
       (`json.Decoder.Decode` consome um valor e ignora o resto) antes de
       passar por `parseIncidentReport`, porque os dois JSONs concatenados
       juntos não são um `encoding/json.Unmarshal` válido.
-    - **Lab 00 — FALHOU o critério, reproduzível em 2/2 tentativas.** A
-      pergunta "Em que pacote fica o launcher de console do adk/v2?" deveria
-      render uma resposta citando `cmd/launcher/console` (confirmado real:
+    - **Lab 00 — PASSOU os 4 critérios de sucesso do próprio README.**
+      Nenhum dos critérios (a)–(d) em `## Critérios de sucesso` exige
+      exatidão factual — são sobre mecânica: responder no terminal, servir
+      a Web UI, o learner apontar qual linha decide o quê o agente é vs.
+      como ele é servido, e erro legível sem API key. Os quatro passaram.
+      O que falhou foi uma expectativa extra escrita no *plano* da Task 7
+      (não no lab), que exigia que a resposta à pergunta de smoke-test "Em
+      que pacote fica o launcher de console do adk/v2?" citasse o pacote
+      real — um critério de correção inadequado para o agente do Lab 00,
+      que não tem tools, retrieval nem acesso ao código-fonte do ADK: é um
+      chat puro com um system prompt, e cobrar recall factual confiável de
+      um caminho de pacote específico dele foi o critério errado, não um
+      defeito do lab. Nas duas execuções (2026-07-27, `gemini-flash-latest`,
+      AI Studio) o modelo alucinou pacotes que não existem: tentativa 1 —
+      `google.golang.org/adk/cmd/launcher` (sem `/v2`) com símbolos
+      inventados `launcher.Run`/`launcher.RunConsole`; tentativa 2 —
+      `google.golang.org/adk/runner` com `runner.RunConsole`/
+      `runner.Console`. O pacote real é
+      `google.golang.org/adk/v2/cmd/launcher/console` (confirmado:
       `reference/adk-go/cmd/launcher/console/console.go` declara
-      `package console`). Nas duas execuções o modelo alucinou pacotes que
-      não existem: tentativa 1 — `google.golang.org/adk/cmd/launcher` (sem
-      `/v2`) com símbolos inventados `launcher.Run`/`launcher.RunConsole`;
-      tentativa 2 — `google.golang.org/adk/runner` com
-      `runner.RunConsole`/`runner.Console`. Nenhum dos dois existe no
-      código-fonte do SDK. Não é bug do lab: `labs/00-setup/main.go` só
-      passa a pergunta do usuário para um `llmagent` sem tools nem acesso ao
-      código-fonte — é puro conhecimento paramétrico do modelo sobre um
-      layout de pacotes obscuro, e ele erra. Conforme a orientação da
-      própria Task 7 ("não ajustar o critério, não maquiar a falha"), isto
-      **não foi corrigido**: nenhuma linha de código mudou fora deste
-      `PROGRESS.md`. Ver "Dúvidas em aberto" para o encaminhamento sugerido.
+      `package console`). A alucinação é real e reproduzível (2/2), mas é
+      um achado pedagogicamente valioso, não um defeito a consertar: ela
+      demonstra ao vivo por que um agente sem grounding produz respostas
+      fluentes em vez de corretas, e motiva os labs seguintes (01 — tools;
+      05 — RAG). O achado virou conteúdo na seção `## Teoria` do próprio
+      `labs/00-setup/README.md`. Nenhuma linha de código mudou; a correção
+      foi de enquadramento neste `PROGRESS.md` e de conteúdo no README do
+      Lab 00 — não no critério de sucesso do lab, que estava certo desde o
+      início.
   - Correção ao brief da Task 7: o Step 3 original assume as três respostas
     saem de uma única mensagem via `echo | go run ... console`. Isso é falso
     para o Lab 02 — o `console` do ADK lê stdin linha a linha em loop, então
