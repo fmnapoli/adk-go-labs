@@ -4,6 +4,25 @@
 #   make infra-up-pgvector   Qdrant + PostgreSQL/pgvector
 #   make infra-down          derruba tudo e apaga os volumes
 
+# A rede é fixada em 192.168.99.0/24 de propósito.
+#
+# Com o WARP do team totvscloud ativo, a faixa default do Docker
+# (172.17.0.0/16) é sequestrada: `ip route get 172.17.0.2` sai por
+# `dev CloudflareWARP`, e o host nunca alcança a porta publicada — o
+# docker-proxy aceita a conexão e ela morre em seguida. O sintoma engana,
+# porque `docker ps` mostra o container Up e o serviço realmente está
+# saudável por dentro.
+#
+# O `bip` em /etc/docker/daemon.json NÃO resolve isso: ele só configura a
+# bridge default `docker0`. Toda rede criada pelo Compose é uma rede
+# user-defined nova, que ignora o `bip` e é alocada a partir de
+# `default-address-pools` — ou seja, 172.17.0.0/16 de novo.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 192.168.99.0/24
+
 services:
   qdrant:
     image: qdrant/qdrant:v1.15.5
@@ -13,8 +32,12 @@ services:
       - "6334:6334"   # gRPC — é o que o github.com/qdrant/go-client usa
     volumes:
       - qdrant-data:/qdrant/storage
+    # A imagem do Qdrant não traz curl nem wget, então o healthcheck fala
+    # HTTP na unha via /dev/tcp. Isso exige `bash` explicitamente: /dev/tcp
+    # é recurso do bash, e `CMD-SHELL` roda /bin/sh, que nessa imagem é dash
+    # e falha com "cannot create /dev/tcp/...: Directory nonexistent".
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/6333 && echo -e 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | head -1 | grep -q 200"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q 200"]
       interval: 5s
       timeout: 3s
       retries: 12
