@@ -1,0 +1,25 @@
+# Clone do repositório oficial usado só como fonte de verdade da API.
+# Recriado por `make setup`.
+/reference/
+
+# Segredos: GOOGLE_API_KEY e afins. Versionamos apenas o .env.example.
+.env
+.env.*
+!.env.example
+
+# Binários e artefatos de build
+/bin/
+*.exe
+
+# Estado local dos labs (SQLite do Lab 03, dumps do Qdrant, etc.)
+*.db
+*.db-journal
+*.sqlite
+/data/
+
+# Saída de ferramentas
+coverage.out
+*.test
+
+# Estado do superpowers SDD (scratch local)
+/.superpowers/
