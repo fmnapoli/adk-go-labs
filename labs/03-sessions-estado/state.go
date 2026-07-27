@@ -33,9 +33,19 @@ type RecordIncidentResult struct {
 //   - session/database serializa para JSON e, na volta, o mesmo valor chega
 //     como []any cujos elementos são string.
 //
-// Código que só faz `v.([]string)` passa no lab com in-memory e quebra ao
-// trocar para SQLite, com um panic de type assertion difícil de rastrear.
-// Tratar as duas formas é o preço de ter state persistente.
+// Código que trata só `[]string` passa com in-memory e falha ao trocar para
+// SQLite. COMO ele falha depende de como você escreveu a asserção, e a
+// diferença importa mais do que parece:
+//
+//   - `v.([]string)` sem o `ok` entra em panic e derruba o processo — barulhento,
+//     mas fácil de achar no stack trace;
+//   - com o `ok` (o que toStringSlice faz), você devolve erro. O erro vira um
+//     FunctionResponse de erro para o modelo, que às vezes responde ao usuário
+//     como se a escrita tivesse dado certo. O state não persistiu e ninguém
+//     percebeu. É o modo de falha silencioso, e é o pior dos dois.
+//
+// Tratar as duas formas é o preço de ter state persistente. O exercício 2 te
+// faz reproduzir o segundo caso.
 func appendIncident(raw any, service, severity string) ([]string, error) {
 	current, err := toStringSlice(raw)
 	if err != nil {

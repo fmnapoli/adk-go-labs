@@ -29,12 +29,13 @@ A camada é a de resolução de template da `Instruction`, **antes** de
 qualquer chamada ao modelo e antes de qualquer tool ser considerada:
 `instructionsRequestProcessor` → `appendInstructions` → `InjectSessionState`
 → `replaceMatch`
-(`reference/adk-go/internal/llminternal/instruction_processor.go:70`,
-`:121-160`). Sem o `?`, `replaceMatch` propaga o erro que
-`ctx.Session().State().Get(varName)` devolve —
+(`reference/adk-go/internal/llminternal/instruction_processor.go:41`,
+`:121-160`). O `?` é detectado em `:124-127`, que o remove do nome da
+variável e liga a flag `optional`. Sem o `?`, `replaceMatch` propaga o erro
+que `ctx.Session().State().Get(varName)` devolve —
 `session.ErrStateKeyNotExist` (`session/session.go:271-272`) — sem tentar
-suavizar; com `?`, o mesmo código de erro vira só `("", nil)`
-(`instruction_processor.go:147-150`). Ou seja: o erro nem chega a montar o
+suavizar; com `?`, o mesmo erro vira só `("", nil)`
+(`instruction_processor.go:137`). Ou seja: o erro nem chega a montar o
 request para o Gemini. É um erro 100% do lado ADK, de contrato de template
 mal formado contra o state — o mesmo tipo de erro que Lab 02 descreve para
 `{investigation?}` faltando o `?`.
