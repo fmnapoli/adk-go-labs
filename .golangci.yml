@@ -21,6 +21,8 @@ linters:
         - comando
         - rela
         - argumentos
+        - incidentes
+        - persistente
   exclusions:
     paths:
       - reference
