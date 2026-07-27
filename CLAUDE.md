@@ -101,7 +101,7 @@ acrescente.
 
 - Todo README de lab segue as oito seções: Objetivo, Conceitos, Teoria,
   Passo a passo, Exercícios, Critérios de sucesso, Troubleshooting, Próximo
-  lab (esqueletos têm só as três primeiras).
+  lab (esqueletos têm só Objetivo, Conceitos e Próximo lab).
 - Soluções de exercício só existem em `labs/NN/solucao/`, nunca substituindo
   o `main.go` principal do lab.
 - Prosa (READMEs, comentários de alto nível) em pt-BR; identificadores de

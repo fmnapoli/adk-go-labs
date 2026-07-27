@@ -15,7 +15,7 @@ faz esse wiring por você para que cada `main.go` mostre só o conceito novo.
 |---|---|
 | `model/gemini.NewModel` | [`reference/adk-go/model/gemini/gemini.go:49`](../../reference/adk-go/model/gemini/gemini.go#L49) |
 | `agent/llmagent.New` + `Config` | [`reference/adk-go/agent/llmagent/llmagent.go:182`](../../reference/adk-go/agent/llmagent/llmagent.go#L182) |
-| `agent.NewSingleLoader` | [`reference/adk-go/agent/loader.go:42`](../../reference/adk-go/agent/loader.go#L42) |
+| `agent.NewSingleLoader` | [`reference/adk-go/agent/loader.go:43`](../../reference/adk-go/agent/loader.go#L43) |
 | `cmd/launcher.Config` | [`reference/adk-go/cmd/launcher/launcher.go:58`](../../reference/adk-go/cmd/launcher/launcher.go#L58) |
 | `cmd/launcher/full.NewLauncher` | [`reference/adk-go/cmd/launcher/full/full.go:31`](../../reference/adk-go/cmd/launcher/full/full.go#L31) |
 
@@ -41,8 +41,9 @@ do adk/v2?", este mesmo agente — sem tools, sem retrieval, sem acesso ao
 código-fonte — respondeu com confiança total citando
 `google.golang.org/adk/cmd/launcher` numa tentativa e
 `google.golang.org/adk/runner` noutra. Nenhum dos dois pacotes existe; o real
-é `google.golang.org/adk/v2/cmd/launcher/console` (linha 20 da tabela de
-Conceitos acima). Um agente sem tools e sem grounding só tem os pesos do
+é `google.golang.org/adk/v2/cmd/launcher/console` (composto em
+[`reference/adk-go/cmd/launcher/full/full.go:31`](../../reference/adk-go/cmd/launcher/full/full.go#L31),
+via `console.NewLauncher()`). Um agente sem tools e sem grounding só tem os pesos do
 treinamento para responder: o que ele produz é uma resposta *fluente*, não
 uma resposta *fundamentada*, e a olho nu fluência é indistinguível de
 correção. É a motivação concreta do Lab 01 (tools dão ao agente um jeito de
@@ -99,8 +100,9 @@ flowchart LR
 - (b) `ARGS="web webui"` serve a UI e a conversa aparece no navegador.
 - (c) Você consegue apontar, sem olhar este README, qual linha do `main.go`
   decide *o que* o agente é e qual decide *como* ele é servido.
-- (d) Rodar sem `GOOGLE_API_KEY` produz a mensagem de erro do passo 1, não um
-  panic.
+- (d) Rodar `env -u GOOGLE_API_KEY go run ./labs/00-setup console` (bypassa o
+  `.env` que `make run-00` sempre carrega) produz a mensagem de erro do bloco
+  numerado `1.` em `main.go`, não um panic.
 
 ## Troubleshooting
 

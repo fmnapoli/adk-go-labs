@@ -6,8 +6,9 @@
 
 ## Objetivo
 
-Interceptar e vetar comportamento indesejado usando os seis callbacks que o
-`llmagent` expõe — `BeforeModelCallback`/`AfterModelCallback`/`OnModelErrorCallback`
+Interceptar e vetar comportamento indesejado usando os oito callbacks que o
+`llmagent.Config` expõe — `BeforeAgentCallback`/`AfterAgentCallback` em torno
+do agente inteiro, `BeforeModelCallback`/`AfterModelCallback`/`OnModelErrorCallback`
 em torno da chamada ao modelo, e `BeforeToolCallback`/`AfterToolCallback`/`OnToolErrorCallback`
 em torno de cada tool call — e o sistema de `plugin`, que agrupa esses
 callbacks (mais os de agente e de run) num componente reutilizável entre
@@ -22,18 +23,23 @@ precisa saber reconhecer.
 
 | Símbolo | Pacote | Fonte de referência |
 |---|---|---|
+| `BeforeAgentCallback`, `AfterAgentCallback` (tipo) | `agent` | `reference/adk-go/agent/agent.go:129`, `:137` |
+| `Config.BeforeAgentCallbacks`, `Config.AfterAgentCallbacks` (slice) | `agent/llmagent` | `reference/adk-go/agent/llmagent/llmagent.go:202`, `:209` |
 | `BeforeModelCallback`, `AfterModelCallback`, `OnModelErrorCallback` | `agent/llmagent` | `reference/adk-go/agent/llmagent/llmagent.go` |
 | `BeforeToolCallback`, `AfterToolCallback`, `OnToolErrorCallback` | `agent/llmagent` | `reference/adk-go/agent/llmagent/llmagent.go` |
 | `plugin.New(cfg Config)` | `plugin` | `reference/adk-go/plugin/plugin.go` |
 | `ToolConfirmation`, `FunctionCallName` | `tool/toolconfirmation` | `reference/adk-go/tool/toolconfirmation/tool_confirmation.go` |
 
-- Os seis callbacks do `llmagent` podem ser passados direto no
+- Os oito callbacks do `llmagent` podem ser passados direto no
   `llmagent.Config` de um agente específico, ou agrupados num
   `plugin.Config` para reaplicar o mesmo guardrail em vários agentes sem
   duplicar código.
-- `plugin.Config` também tem `BeforeAgentCallback`/`AfterAgentCallback` (do
-  pacote `agent`, não `llmagent`) e `OnUserMessageCallback`/`OnEventCallback`/
-  `BeforeRunCallback`/`AfterRunCallback` — o guardrail de PII deste lab
+- Os *tipos* `BeforeAgentCallback`/`AfterAgentCallback` são declarados no
+  pacote `agent` (não `llmagent`), mas os slots `BeforeAgentCallbacks`/
+  `AfterAgentCallbacks` existem tanto em `llmagent.Config` quanto em
+  `plugin.Config`. Já `OnUserMessageCallback`/`OnEventCallback`/
+  `BeforeRunCallback`/`AfterRunCallback` são exclusivos de `plugin.Config` —
+  não existem em `llmagent.Config`. O guardrail de PII deste lab
   provavelmente entra em `OnUserMessageCallback` ou `BeforeModelCallback`,
   dependendo de quão cedo se quer barrar o conteúdo.
 - `toolconfirmation.ToolConfirmation{Hint, Confirmed, Payload}` é o corpo do

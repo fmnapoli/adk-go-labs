@@ -117,7 +117,7 @@ ponto de vista do usuário no console, mas o mecanismo por baixo é outro:
   um schema `OBJECT`, não há wrapping (`isObjectSchema`,
   `finish_task_tool.go:109-114`): os campos do relatório viram, um a um, os
   argumentos da function call `finish_task`.
-- `runTask` (`agent/llmagent/llm_agent_wrapper.go:592-635`) intercepta a
+- `runTask` (`agent/llmagent/llm_agent_wrapper.go:601-635`) intercepta a
   `FunctionCall` para `finish_task`, espera a `FunctionResponse` de sucesso, e
   promove os argumentos da chamada (`pendingFCArgs`, um `map[string]any`)
   direto para `ev.Output` do evento — não para `ev.Content.Parts[].Text`.

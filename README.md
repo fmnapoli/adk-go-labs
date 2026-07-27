@@ -113,9 +113,11 @@ o resto entra quando o lab é escrito.
 
 Cada lab implementado tem um `main.go` na raiz do diretório e, quando os
 exercícios têm solução de referência, um subdiretório `solucao/` com um
-`main.go` por exercício. A solução nunca substitui o exercício: o `main.go`
-principal fica sempre quebrado/incompleto no ponto que o exercício pede para
-completar. **A partir do Lab 07**, todo lab tem pelo menos um exercício
+`main.go` por exercício. O `main.go` do lab é sempre um programa completo e
+funcional; os exercícios pedem para modificá-lo (trocar uma `Instruction`,
+adicionar uma terceira tool, alternar um `Mode`). A solução nunca substitui o
+exercício: soluções de referência só existem em `labs/NN/solucao/`. **A
+partir do Lab 07**, todo lab tem adicionalmente pelo menos um exercício
 "quebrado de propósito" — código que compila mas se comporta errado até você
 consertar o ponto ensinado naquele lab.
 

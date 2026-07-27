@@ -41,7 +41,10 @@ setup: ## Valida toolchain e credenciais, clona/atualiza o repo de referência
 
 .PHONY: run-%
 run-%: ## Roda um lab: make run-07 [ARGS="web webui"]
-	@dirs="$$(find labs -maxdepth 1 -type d -name '$**' | sort)"; \
+	@if [ "$(MAKECMDGOALS)" = "run-" ]; then \
+		echo "ERRO: informe o número do lab, ex.: make run-00"; exit 1; \
+	fi; \
+	dirs="$$(find labs -maxdepth 1 -type d -name '$**' | sort)"; \
 	n=$$(printf '%s\n' "$$dirs" | grep -c .); \
 	if [ "$$n" -eq 0 ]; then echo "ERRO: nenhum lab casa com 'labs/$**'"; exit 1; fi; \
 	if [ "$$n" -gt 1 ]; then \
