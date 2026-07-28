@@ -4,8 +4,8 @@
 
 ## Estado atual
 
-- **Lab atual:** 03 — Sessions e estado (próximo a implementar)
-- **Último lab concluído:** 02 — Instructions e structured output (implementado e validado ponta a ponta contra a API real; ver Task 7 abaixo)
+- **Lab atual:** 06 — Workflow agents clássicos (próximo a implementar; Módulo 2 fechado)
+- **Último lab concluído:** 05 — RAG fundamentos (Qdrant) (implementado e validado; ver Task 6 abaixo)
 - **ADK:** `google.golang.org/adk/v2 v2.1.0` (referência em `reference/adk-go` @ `v2.1.0`)
 
 ## Labs
@@ -15,7 +15,10 @@
 | 00 — Setup e quickstart | implementado, não cursado — run real passou os 4 critérios de sucesso do lab; achado de alucinação virou conteúdo do README (ver Decisões) | 0/4 | — |
 | 01 — Tools | implementado, não cursado — run real contra a API confirmou tool call | 0/4 | — |
 | 02 — Instructions e structured output | implementado, não cursado — run real (2 turnos) confirmou JSON válido | 0/4 | — |
-| 03–19 | esqueleto | — | — |
+| 03 — Sessions e estado | implementado, não cursado — testes unitários passam; validação de módulo (Task 6) cobriu build/vet/lint, não um run interativo contra a API | 0/4 | — |
+| 04 — Memória de longo prazo | implementado, não cursado — testes unitários passam; validação de módulo (Task 6) cobriu build/vet/lint, não um run interativo contra a API | 0/4 | — |
+| 05 — RAG fundamentos (Qdrant) | implementado, não cursado — suíte de integração (`-tags=integration`) passou 8/8 subtestes do `RetrieverContract` contra Qdrant real e contra pgvector real (Task 6) | 0/4 | — |
+| 06–19 | esqueleto | — | — |
 
 ## Dúvidas em aberto
 
@@ -165,3 +168,130 @@
     ./labs/02-instructions-output console`) bastam para dirigir os dois
     turnos sem interatividade real; não foi necessário nenhum workaround
     além disso.
+
+- **2026-07-27 (Task 6 — fechamento do Módulo 2: Labs 03, 04 e 05
+  implementados, revisados e validados).** Relatório completo com a saída
+  literal de cada comando em `.superpowers/sdd/m2-task-6-report.md`. Resumo:
+
+  - `go build ./...` — limpo. `go vet ./...` e `go vet -tags=integration
+    ./...` — limpos, exit 0 nos dois. `go test ./...` (sem infra nenhuma de
+    pé) — `ok` em `internal/labkit`, `labs/01-tools`,
+    `labs/02-instructions-output`, `labs/03-sessions-estado`,
+    `labs/04-memoria-longo-prazo`, `labs/05-rag-fundamentos/rag`; `[no test
+    files]` nos demais (esperado — main packages e exercícios sem teste
+    próprio). `golangci-lint run ./...` (v2.12.2) e `golangci-lint run
+    --build-tags=integration ./...` — **0 issues** nos dois. `make test` e
+    `make help` — saída idêntica ao `go test ./...` e à listagem de targets
+    do `Makefile`, respectivamente.
+  - Integração real: `make infra-up-pgvector` subiu Qdrant e o Postgres do
+    `pgvector` (ambos `healthy` em ~8s); `go test -tags=integration
+    ./labs/05-rag-fundamentos/... -v` com `QDRANT_URL=localhost:6334` e
+    `PGVECTOR_DSN=postgres://adk:adk@localhost:5433/adklabs?sslmode=disable`
+    (credenciais públicas do `docker-compose.yml`, não segredo) — **tudo
+    verde**: os 8 subtestes de `TestQdrantStore_Contract` contra Qdrant real,
+    `TestQdrantStore_IngestIsIdempotent` (4 pontos → 4 pontos), os 8
+    subtestes de `TestPgvectorStore_Contract` contra pgvector real, e
+    `TestPgvectorStore_IngestIsIdempotent` (3 linhas → 3 linhas). **Nada
+    nessa suíte chama a rede/API do Gemini**: tanto
+    `rag/qdrant_integration_test.go` quanto
+    `solucao/exercicio-4-pgvector/pgvector_test.go` usam um `fakeEmbedder`
+    determinístico próprio (confirmado lendo o código de cada um) — só
+    falam com os containers locais, em `localhost:6334`/`localhost:5433`.
+    `make infra-down` derrubou os containers e os volumes ao final.
+  - Higiene: `git status --porcelain` vazio; `git ls-files | grep -E
+    '^\.env$|^reference/|\.db$'` não casou nada (nenhum arquivo). Link check
+    (script Python ad hoc, o mesmo método da Task 7) em `README.md`,
+    `CLAUDE.md` e todo `labs/*/README.md`: zero links quebrados de verdade
+    — os únicos dois "hits" continuam sendo os falsos-positivos já
+    documentados na Task 7, em `labs/10-dynamic-nodes/README.md` (assinaturas
+    de generics Go entre crases casando com a regex de link Markdown).
+  - **Achados de API confirmados contra `reference/adk-go` @ `v2.1.0`** (os
+    que um agente futuro reencontraria do jeito difícil se não estivessem
+    aqui):
+    - `session/inmemory` não é um pacote importável — o construtor real é
+      `session.InMemoryService()`, em `session/service.go`.
+    - `agent.Context.State().Set` (implementado por
+      `callbackContextState.Set`, `agent/common_context.go:441`) grava em
+      dois lugares: `ctx.Actions().StateDelta[chave]` — o delta pendurado no
+      `session.Event` que o turno está montando — e também no mapa "ao vivo"
+      da sessão, para que uma leitura no mesmo turno já veja o valor novo. O
+      state persistido de verdade é a soma, na ordem, dos `StateDelta` de
+      todos os eventos da sessão — nunca uma mutação direta.
+    - O mesmo valor de state volta como `[]string` de `InMemoryService`
+      (guarda o valor Go exato) e como `[]any` de `session/database`
+      (serializa para JSON e `encoding/json` não reconstrói `[]string`, só
+      `[]any` de `string`). Código que só trata `v.([]string)` passa no lab
+      e quebra ao trocar para SQLite — é exatamente o que
+      `labs/03-sessions-estado/state.go`/`state_test.go` cobrem.
+    - Nenhum launcher do ADK (`console`, `web`, `universal`) aceita um
+      session ID por flag — `cmd/launcher/console/console.go:89-97` sempre
+      chama `Create` sem `SessionID`. O Lab 03 implementa seu próprio modo
+      `resume <id>` para isso.
+    - O console launcher fixa `appName="console_app"` e `userID="console_user"`
+      internamente, sem override por flag (`cmd/launcher/console/console.go:87`).
+      O seed de memória do Lab 04 precisa usar exatamente esses dois valores,
+      senão `SearchMemory` não encontra nada — silenciosamente, sem erro.
+    - **Achado corrigido em relação ao brief desta task:** o brief atribuía a
+      injeção automática de instrução a `loadmemorytool.ProcessRequest` de
+      forma genérica; conferido linha a linha em
+      `reference/adk-go/tool/loadmemorytool/tool.go:110-118`, é exatamente
+      isso mesmo — `ProcessRequest` empacota a tool (`toolutils.PackTool`) E
+      adiciona incondicionalmente a instrução fixa `memoryInstructions`
+      ("...you should call load_memory function with a query.") via
+      `utils.AppendInstructions`, por baixo de qualquer `Instruction` que o
+      agente já tenha. Enfraquecer a `Instruction` do agente (por exemplo,
+      remover "ALWAYS" — Exercício 1 do Lab 04) não desliga essa instrução
+      embutida; o efeito observável de "o modelo parou de chamar" (se
+      acontecer) vem do modelo decidindo ignorar uma instrução redundante,
+      não da ausência dela. O achado do brief estava certo — só valia a pena
+      confirmar contra a linha exata, porque é fácil confundir esse
+      comportamento com o de `preloadmemorytool` (que não tem declaração de
+      função nenhuma; `ProcessRequest` ali só injeta memória já buscada, sem
+      instrução textual fixa pedindo para chamar algo).
+    - A busca do `memory.InMemoryService` (`extractWords` +
+      `checkMapsIntersect`, `memory/inmemory.go:143-173`) é interseção de
+      palavras em minúsculas, sem stemming nem semântica — exatamente a
+      fraqueza que o Lab 05 existe para resolver.
+    - `rag.RetrieverContract` precisa morar num arquivo não-`_test.go`
+      (`labs/05-rag-fundamentos/rag/contract.go`) porque `go test`/`go
+      vet`/`go build` nunca compilam os `_test.go` de um pacote no arquivo
+      que outros pacotes importam — um `RetrieverContract` escrito num
+      `_test.go` ficaria invisível para o pacote do Exercício 4
+      (`solucao/exercicio-4-pgvector`), que precisa chamá-lo do próprio
+      `_test.go` dele. Confirmado lendo o comentário do próprio
+      `contract.go`, que documenta essa decisão explicitamente.
+    - Os IDs de ponto no Qdrant são UUIDv5 derivados de `Chunk.ID`
+      (`chunkPointID`, `rag/qdrant.go`) — é isso que torna a reingestão do
+      mesmo corpus idempotente (`Upsert` atualiza em vez de duplicar) em vez
+      de acumular pontos órfãos a cada `ingest`.
+    - Semântica de score é consistente entre os três backends verificados:
+      `sliceRetriever` (`rag/retriever.go`, cosseno direto), `QdrantStore`
+      (`rag/qdrant.go:209`, `Score: sp.Score` do próprio Qdrant) e o
+      `pgvector` do Exercício 4 (`solucao/exercicio-4-pgvector/pgvector.go:255`,
+      `1 - (embedding <=> $1::vector) AS score`) — todos devolvem "maior é
+      melhor". O pgvector chega lá invertendo o sinal porque `<=>` é
+      *distância* de cosseno, não similaridade; sem o `1 -`, a ordenação
+      sairia invertida. O Lab 12 (Módulo 5, fora do escopo desta task) vai
+      depender dessa consistência para comparar backends.
+    - `internal/labkit.LoadEnv` (`internal/labkit/labkit.go:55-83`) só
+      define uma variável de ambiente se ela **ainda não existir** no
+      processo (`os.LookupEnv` antes de `os.Setenv`) — o ambiente do shell
+      sempre vence o `.env`. Uma `GOOGLE_API_KEY` velha exportada no
+      `~/.zshrc` sombreia silenciosamente a chave boa do arquivo, e o
+      sintoma (`API_KEY_INVALID`) engana como "a chave do `.env` está
+      revogada" quando não está. `make run-NN` é imune porque o `Makefile`
+      faz `set -a && . ./.env && set +a`, que sobrescreve.
+    - Vertex AI não publica os aliases `-latest`
+      (`internal/labkit/labkit.go:28-46`, `DefaultModel` vs.
+      `DefaultVertexModel`) — já registrado na Task 7 do Módulo 1, e
+      reconfirmado aqui porque o Módulo 2 depende do mesmo `labkit`.
+  - **Nenhum achado do brief desta task deixou de se confirmar** — os
+    onze itens listados (session/inmemory, `ctx.State().Set`, o round-trip
+    `[]string`/`[]any`, ausência de flag de session ID, `appName`/`userID`
+    fixos do console, a instrução embutida do `loadmemorytool`, a busca por
+    palavra do `memory.InMemoryService`, `RetrieverContract` fora de
+    `_test.go`, os IDs UUIDv5 do Qdrant, a consistência de score entre
+    backends e a precedência do ambiente sobre `.env`) bateram exatamente com
+    o código-fonte lido linha a linha em `reference/adk-go` @ `v2.1.0` e nos
+    labs. O único ajuste feito foi de precisão redacional (ver item acima
+    sobre `loadmemorytool` vs. `preloadmemorytool`), não de conteúdo.

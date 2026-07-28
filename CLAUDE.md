@@ -86,8 +86,27 @@ por lab, começando pelos três já implementados:
 - **Lab 02:** "Dado um agente com `OutputSchema` e tools rodando contra a
   Gemini API, o que exatamente vai no request?"; "Se funciona, por que
   separar em dois agentes?"
+- **Lab 03:** "O que exatamente é gravado quando `ctx.State().Set` roda — o
+  valor ou um delta, e onde esse delta fica pendurado até o turno acabar?";
+  "Por que o mesmo `incidents_seen` volta como `[]string` do
+  `InMemoryService` e como `[]any` do `session/database`?"; "Por que trocar
+  `InMemoryService` por `database.NewSessionService` não exige mudar nada no
+  agente, só na linha que constrói o `session.Service`?"
+- **Lab 04:** "Por que `session.State` (Lab 03) e `memory.Service` (este
+  lab) não são a mesma coisa com nomes diferentes — o que cada um resolve
+  que o outro não resolve?"; "Quando `preloadmemorytool` é a escolha
+  errada?"; "Por que uma pergunta sobre 'p99 alto' não encontra um incidente
+  cujo texto fala em 'tempo de resposta subindo', mesmo os dois descrevendo
+  o mesmo problema?"
+- **Lab 05:** "Por que `TaskType` difere entre embutir o documento e embutir
+  a query, e o que isso representa geometricamente no espaço vetorial?"; "O
+  que quebraria se o ID do ponto no Qdrant não fosse determinístico?"; "Dado
+  o par de runbooks que compartilha vocabulário (checkout-latency vs.
+  postgres-connection-pool), o que faz o retriever devolver o documento
+  certo em vez de só o mais parecido textualmente — e o que fica por conta
+  do agente, não do retriever?"
 
-Para os labs 03–19 (ainda esqueletos), formule perguntas equivalentes a
+Para os labs 06–19 (ainda esqueletos), formule perguntas equivalentes a
 partir da seção "Conceitos" do README do lab quando ele for implementado —
 elas devem testar entendimento do *porquê*, não pedir para repetir sintaxe.
 
