@@ -79,7 +79,7 @@ type ServiceStatusResult struct {
 
 var serviceFleet = map[string]ServiceStatusResult{
 	"checkout-api":    {Service: "checkout-api", Status: "degraded", Region: "sa-east-1", ErrRate: 4.2, Found: true},
-	"payments-worker": {Service: "payments-worker", Status: "healthy", Region: "sa-east-1", ErrRate: 0.05, Found: true},
+	"payments-worker": {Service: "payments-worker", Status: "healthy", Region: "sa-east-1", ErrRate: 0.01, Found: true},
 }
 
 func newServiceStatusTool() (tool.Tool, error) {
@@ -101,7 +101,7 @@ func newServiceStatusTool() (tool.Tool, error) {
 // — basic_processor.go:53 skips OutputSchema entirely for ModeTask. Instead
 // installTaskTools (llmagent.go:138-144) uses it to build finish_task's
 // parameter declaration (workflowinternal.NewFinishTaskTool,
-// finish_task_tool.go:132-138): this exact schema is what the model fills in
+// finish_task_tool.go:45-92): this exact schema is what the model fills in
 // when it calls finish_task, not what it returns as text.
 func ticketDraftSchema() *genai.Schema {
 	return &genai.Schema{

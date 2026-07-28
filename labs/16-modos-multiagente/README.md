@@ -83,8 +83,25 @@ fica com um `Mode` "unset" ambíguo — o `Runner.Run` força
 rodar, e devolve erro se o root tiver qualquer outro modo. `ModeUnset` como
 sub-agente também vira `ModeChat`, mas por outro caminho:
 `installTaskTools` (`llmagent.go:152-154`) faz isso ao construir o PAI, não
-ao rodar. Resultado prático: você nunca observa `ModeUnset` em produção —
-só nos dois pontos do código que o eliminam.
+ao rodar.
+
+E há um **terceiro** ponto, que é o que importa se você chegou aqui vindo
+dos Módulos 3 e 4: quando o mesmo `LlmAgent` com `Mode` não setado é
+embrulhado como **nó de grafo**, `newAgentNodeWithSchemasTyped`
+([`workflow/agent_node.go:52-55`](../../reference/adk-go/workflow/agent_node.go#L52-L55))
+o resolve para **`ModeSingleTurn`**, não `ModeChat`. É literalmente o que o
+doc comment do campo diz — *"Default value is ModeChat as a sub-agent,
+ModeSingleTurn as a node in a workflow"*
+([`llmagent.go:343`](../../reference/adk-go/agent/llmagent/llmagent.go#L343))
+— e a consequência é observável: como nó de grafo, o mesmo agente perde a
+instrução de identidade (`identity_request_processor.go:29-37`) e o
+histórico de conversa (`contents_processor.go:57-58`).
+
+Resultado prático: você nunca observa `ModeUnset` em produção — mas **o
+default depende de onde você plugou o agente**, não só de como o
+construiu. O mesmo `llmagent.New(...)` sem `Mode` se comporta de um jeito
+como sub-agente e de outro como nó. Vale checar isto ao montar o Lab 19,
+que usa as duas formas no mesmo sistema.
 
 ### 2. Delegação vs. chamada: o mesmo sub-agente, dois caminhos
 
