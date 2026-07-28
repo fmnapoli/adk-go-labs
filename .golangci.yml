@@ -39,6 +39,7 @@ linters:
         - condicional
         - sucessor
         - predecessores
+        - colateral
   exclusions:
     paths:
       - reference
