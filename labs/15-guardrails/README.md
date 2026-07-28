@@ -7,7 +7,7 @@ trata de comportamento indesejado) provando a tese central: **um guardrail
 em CÓDIGO é enforceável; um guardrail em PROMPT é uma sugestão que o modelo
 pode ignorar.** O Lab 02 já mostrou o modelo ignorando `Instruction` quando
 quer; o Lab 04 mostrou `loadmemorytool.ProcessRequest` injetando sua própria
-instrução por baixo da do agente (`tool/loadmemorytool/tool.go:112-117`) — nenhum dos dois foi
+instrução por baixo da do agente (`tool/loadmemorytool/tool.go:112-118`) — nenhum dos dois foi
 tratado como bug, porque nenhum dos dois é: `Instruction` nunca foi um
 mecanismo de enforcement, é um texto que o modelo lê e pondera junto com
 tudo mais no prompt.
@@ -166,7 +166,7 @@ guardrail mais forte que os dois mecanismos alternativos deste lab:
 
 - **Mais forte que uma instrução no prompt** — pelos mesmos motivos do Lab
   02 (o modelo ignora instrução quando quer) e Lab 04
-  (`loadmemorytool.ProcessRequest`, `tool/loadmemorytool/tool.go:112-117`, injeta sua PRÓPRIA
+  (`loadmemorytool.ProcessRequest`, `tool/loadmemorytool/tool.go:112-118`, injeta sua PRÓPRIA
   instrução por baixo da do agente — nada garante que a instrução do
   desenvolvedor "vença"). Uma instrução como "nunca chame
   `purge_environment` com `environment=production`" depende do modelo

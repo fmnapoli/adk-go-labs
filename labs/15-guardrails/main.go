@@ -2,7 +2,7 @@
 // obrigatório, e um guardrail em PROMPT é só uma sugestão que o modelo pode
 // ignorar. O Lab 02 já mostrou o modelo ignorando Instruction quando quer; o
 // Lab 04 mostrou loadmemorytool.ProcessRequest injetando instrução por baixo
-// da do agente (tool/loadmemorytool/tool.go:112-117) — nenhum dos dois é um
+// da do agente (tool/loadmemorytool/tool.go:112-118) — nenhum dos dois é um
 // bug, é a prova de que Instruction nunca foi um mecanismo de enforcement.
 //
 // Este lab cobre três superfícies de interceptação:

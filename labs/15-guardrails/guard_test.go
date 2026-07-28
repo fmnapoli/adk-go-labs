@@ -51,6 +51,23 @@ func TestDetectPII(t *testing.T) {
 			text: "kafka_consumergroup_lag > 50000 sustained for 5 minutes triggers the page",
 			want: nil,
 		},
+		{
+			// Este caso existe para provar que os \b de cpfRegex fazem trabalho.
+			// Sem eles, a regex casaria uma JANELA de 11 dígitos dentro de uma
+			// corrida maior — e um ID de pedido de 16 dígitos passaria a ser
+			// "CPF" toda vez que 11 dígitos consecutivos dele fechassem o
+			// checksum. O sufixo aqui foi escolhido para que os 11 primeiros
+			// dígitos sejam exatamente 11144477735, um CPF que o checksum
+			// ACEITA: sem os anchors este caso vira falso positivo.
+			name: "corrida de dígitos maior que 11 (ID de pedido) não vira CPF, mesmo contendo um CPF válido como substring",
+			text: "order 1114447773512345 failed to settle in the payments-worker queue",
+			want: nil,
+		},
+		{
+			name: "CPF válido colado em letras (sufixo de hash de pod) não é extraído",
+			text: "pod checkout-api-11144477735abc restarted twice in the last hour",
+			want: nil,
+		},
 		// --- Email: recall ---
 		{
 			name: "e-mail pessoal em domínio corporativo é detectado",
