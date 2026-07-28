@@ -23,6 +23,10 @@ linters:
         - argumentos
         - incidentes
         - persistente
+        - processos
+        - momento
+        - autor
+        - intencional
   exclusions:
     paths:
       - reference
