@@ -60,9 +60,9 @@ Duas descobertas verificadas na prática, não só descritas:
 | `sre_fleet_server`, `newFleetServer`, `runMCPServer`, `beforeToolGuard`, `selfTransport` — **deste lab, não do ADK nem do go-sdk** | [`mcpserver.go`](mcpserver.go), [`main.go`](main.go) |
 
 - A tabela separa três camadas: ADK (`google.golang.org/adk/v2/...`), o SDK
-  MCP genérico (`github.com/modelcontextprotocol/go-sdk`, já no grafo de
-  módulos deste repo transitivamente via `google.golang.org/adk/v2` —
-  promovido a dependência direta por este lab, ver Troubleshooting) e o
+  MCP genérico (`github.com/modelcontextprotocol/go-sdk`, acrescentado ao
+  `go.mod` deste repo por este lab — na versão que o ADK já pinava, ver
+  Passo a passo item 1) e o
   código deste próprio lab. `mcptoolset` é a ponte ADK↔MCP; ela não
   reimplementa nada do protocolo, só adapta `*mcp.Tool` para `tool.Tool`.
 - `Config.Endpoint`, se setado e `Transport` for nil, monta
