@@ -11,6 +11,12 @@
 /bin/
 *.exe
 
+# `go build ./labs/NN-nome` (sem -o) deixa um binário no cwd com o nome do
+# último componente do pacote. São dezenas de MB — nunca devem ser commitados.
+/adk-go-labs
+/[0-9][0-9]-*
+/exercicio-*
+
 # Estado local dos labs (SQLite do Lab 03, dumps do Qdrant, etc.)
 *.db
 *.db-journal
