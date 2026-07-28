@@ -401,6 +401,14 @@ de produção; nenhuma tem implementação neste lab:
    rodar: o que você espera que aconteça, e o que (se algo) você espera
    que pare o processo?
 
+   > **Este exercício gasta dinheiro de verdade, e nada dentro do programa
+   > o faz parar.** Cada iteração é uma chamada paga de embedding + uma de
+   > grade. Na execução registrada abaixo foram **19 chamadas de grade em
+   > 60 segundos**, e a única coisa que interrompeu o processo foi o
+   > `timeout 60s` do shell. **Nunca rode sem o `timeout`** — e se você
+   > estiver numa chave com billing ativo, considere reduzir para
+   > `timeout 15s`, que já é mais que suficiente para ver o padrão.
+
    Rodado de verdade, com uma pergunta genuinamente fora do corpus (chaves
    IAM da AWS) e limitado por FORA via `timeout 60s` — não por nada dentro
    do programa:
