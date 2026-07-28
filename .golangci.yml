@@ -40,6 +40,10 @@ linters:
         - sucessor
         - predecessores
         - colateral
+        - corporativo
+        - internacional
+        - operacional
+        - exclusivos
   exclusions:
     paths:
       - reference
