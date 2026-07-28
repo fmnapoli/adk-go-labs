@@ -106,7 +106,41 @@ por lab, começando pelos três já implementados:
   certo em vez de só o mais parecido textualmente — e o que fica por conta
   do agente, não do retriever?"
 
-Para os labs 06–19 (ainda esqueletos), formule perguntas equivalentes a
+- **Lab 06:** "Por que nenhuma das três formas de `agent/workflowagents`
+  (sequential/parallel/loop) consegue expressar um `if`?"; "Em
+  `parallelagent`, por que um sub-agente nunca vê o que outro acabou de
+  escrever no `session.State` via `OutputKey`, mesmo os dois rodando 'ao
+  mesmo tempo'?"; "Com 3 sub-agentes e `MaxIterations: 3`, por que o
+  `loopagent` pode chegar a 9 chamadas de modelo, não 3?"
+- **Lab 07:** "O que significa 'um grafo é um agente' na prática — o que
+  `workflowagent.New` devolve, e por que isso é o que permite usar um grafo
+  como sub-agente de outro agente sem tratamento especial?"; "Por que um nó
+  cujo output não bate com o input do próximo nó compila e constrói o grafo
+  sem erro nenhum, e só quebra na primeira execução?"
+- **Lab 08:** "Quem decide 'qual rota seguir' e quem decide 'o que essa
+  decisão significa' — o nó classificador ou o grafo? Por que separar os
+  dois é o ponto do lab?"; "O que acontece quando nenhuma rota casa e não
+  há `Default`?"; "Por que `Default` nunca dispara no modo determinístico
+  deste lab, mas dispara de verdade no modo LLM?"
+- **Lab 09:** "Por que um fan-out sem `JoinNode` não faz o nó sucessor
+  rodar mais de uma vez — o que realmente acontece quando você tenta
+  construir esse grafo?"; "O `JoinNode.Run` recebe o quê como input, e
+  quem monta esse valor?"; "`WithMaxConcurrency` é uma opção de
+  `workflow.New` — por que `workflowagent.Config` não consegue repassá-la,
+  e qual é o caminho alternativo?"
+- **Lab 10:** "Qual a regra para escolher entre `Route` estático (Lab 08) e
+  nó dinâmico — o que varia: o destino ou a quantidade de passos?"; "Quando
+  `WithRunID` deixa de ser opcional — dentro de uma única ativação do nó
+  dinâmico, ou entre ativações diferentes do mesmo nó dentro do mesmo
+  invocation?"; "Qual a diferença observável entre `WithUseSubBranch` e
+  `WithIsolationScope`?"
+- **Lab 11:** "Qual a diferença observável entre handoff e re-entry, dado o
+  mesmo `NodeConfig.RerunOnResume`?"; "Onde vive o estado de uma execução
+  de grafo pausada — no agente ou na sessão?"; "Por que trocar
+  `session.InMemoryService()` por `session/database` não muda nada no
+  grafo em si, só onde a durabilidade mora?"
+
+Para os labs 12–19 (ainda esqueletos), formule perguntas equivalentes a
 partir da seção "Conceitos" do README do lab quando ele for implementado —
 elas devem testar entendimento do *porquê*, não pedir para repetir sintaxe.
 

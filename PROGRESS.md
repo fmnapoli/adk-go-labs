@@ -4,8 +4,8 @@
 
 ## Estado atual
 
-- **Lab atual:** 06 — Workflow agents clássicos (próximo a implementar; Módulo 2 fechado)
-- **Último lab concluído:** 05 — RAG fundamentos (Qdrant) (implementado e validado; ver Task 6 abaixo)
+- **Lab atual:** 12 — RAG híbrido, reranking e avaliação (próximo a implementar; Módulos 3 e 4 fechados)
+- **Último lab concluído:** 11 — Human-in-the-loop (implementado e validado; ver Task 7 abaixo)
 - **ADK:** `google.golang.org/adk/v2 v2.1.0` (referência em `reference/adk-go` @ `v2.1.0`)
 
 ## Labs
@@ -18,7 +18,13 @@
 | 03 — Sessions e estado | implementado, não cursado — testes unitários passam; validação de módulo (Task 6) cobriu build/vet/lint, não um run interativo contra a API | 0/4 | — |
 | 04 — Memória de longo prazo | implementado, não cursado — testes unitários passam; validação de módulo (Task 6) cobriu build/vet/lint, não um run interativo contra a API | 0/4 | — |
 | 05 — RAG fundamentos (Qdrant) | implementado, não cursado — suíte de integração (`-tags=integration`) passou 8/8 subtestes do `RetrieverContract` contra Qdrant real e contra pgvector real (Task 6) | 0/4 | — |
-| 06–19 | esqueleto | — | — |
+| 06 — Workflow agents clássicos | implementado, não cursado — testes unitários passam; validação de módulo (Task 7) cobriu build/vet/lint, não um run interativo contra a API | 0/4 | — |
+| 07 — Graph workflow básico | implementado, não cursado — não usa LLM; testes unitários passam (Task 7) | 0/4 | — |
+| 08 — Routing | implementado, não cursado — testes unitários passam; validação de módulo (Task 7) cobriu build/vet/lint, não um run interativo contra a API (modo LLM) | 0/4 | — |
+| 09 — Fan-out/fan-in | implementado, não cursado — testes unitários passam, incluindo `TestFanOut_MaxConcurrencyTiming` (Task 7) | 0/4 | — |
+| 10 — Dynamic nodes | implementado, não cursado — não usa LLM; testes unitários passam (Task 7) | 0/4 | — |
+| 11 — Human-in-the-loop | implementado, não cursado — não usa LLM; testes unitários passam, incluindo a prova automatizada de persistência entre duas instâncias de `session/database` (Task 7) | 0/4 | — |
+| 12–19 | esqueleto | — | — |
 
 ## Dúvidas em aberto
 
@@ -295,3 +301,138 @@
     o código-fonte lido linha a linha em `reference/adk-go` @ `v2.1.0` e nos
     labs. O único ajuste feito foi de precisão redacional (ver item acima
     sobre `loadmemorytool` vs. `preloadmemorytool`), não de conteúdo.
+
+- **2026-07-28 (Task 7 — fechamento dos Módulos 3 e 4: Labs 06–11
+  implementados, revisados e validados).** Relatório completo com a saída
+  literal de cada comando em `.superpowers/sdd/m34-task-7-report.md`.
+  Resumo:
+
+  - `go build ./...`, `go vet ./...`, `go test ./... -count=1` — limpos,
+    `ok` em todos os pacotes com teste (`internal/labkit` e cada `labs/NN`
+    de 01 a 11, mais `labs/05-rag-fundamentos/rag`), `[no test files]` só
+    nos `main` packages e exercícios de `solucao/` sem teste próprio
+    (esperado). `golangci-lint run ./...` (v2.12.2) — **0 issues**.
+    `make test` e `make help` — saída idêntica ao `go test ./...` e à
+    listagem de targets do `Makefile`.
+  - Higiene: `git status --porcelain` vazio; `git ls-files | grep -E
+    '^\.env$|^reference/|\.db$'` não casou nada. Nenhum binário compilado
+    solto na working tree (`find` por arquivos ELF executáveis fora de
+    `reference/` e `.git/` não achou nada). `.gitignore` cobre
+    `.env`/`reference/`/`.superpowers/`/`data/`, confirmado via
+    `git status --ignored`.
+  - Confirmado por listagem de diretório: Labs 00–11 têm `main.go` na raiz;
+    Labs 12–19 têm só `README.md` (nenhum código) — a fronteira
+    implementado/esqueleto está exatamente em 11/12, não em 05/06 como
+    antes desta task.
+  - Link check: reescrito o script ad hoc das tasks anteriores porque o
+    heurístico antigo (checar se o alvo termina em `.md`) estava
+    incorretamente pulando links reais tipo `` [`checks.go:11`](checks.go#L11) ``
+    (âncora de linha para arquivo `.go`, não `.md`) — não são falsos
+    positivos, são links de verdade que resolvem. O heurístico corrigido
+    (falso positivo = alvo do link contém espaço, o que só acontece em
+    assinaturas de função Go tipo `` `NewDynamicNode[IN, OUT any](name, fn,
+    cfg)` `` onde a lista de tipo-parâmetros/args casa acidentalmente com a
+    regex de link Markdown `[texto](alvo)`) checou **260 links relativos**
+    em `README.md` + `CLAUDE.md` + todo `labs/*/README.md`: **zero
+    quebrados**. 9 matches descartados como assinaturas de generics Go
+    (`labs/07-graph-basico`, `labs/08-routing`, `labs/10-dynamic-nodes`),
+    confirmado manualmente que nenhum é link de verdade.
+  - **Os nove achados do brief desta task foram verificados por dois
+    caminhos independentes — leitura direta de `reference/adk-go` @
+    `v2.1.0` nesta sessão E um agente de verificação dedicado — e os DOIS
+    bateram exatamente.** Nenhum achado precisou de correção de conteúdo;
+    um só ganhou uma nuance de precisão:
+    - `exitlooptool.exitLoop` (`tool/exitlooptool/tool.go:26-29`) seta
+      `ctx.Actions().Escalate = true` e `ctx.Actions().SkipSummarization =
+      true` — confirmado linha a linha.
+    - `loopAgent.Run` (`agent/workflowagents/loopagent/agent.go:75-101`):
+      o `if event.Actions.Escalate { shouldExit = true }` (linha ~88) roda
+      dentro do loop mais interno, a cada evento de cada sub-agente; o
+      `count--` de `MaxIterations` (linhas 97-101) só acontece depois que o
+      `for _, subAgent := range ...SubAgents()` externo completa uma volta
+      inteira. Confirmado: 3 sub-agentes + `MaxIterations: 3` permite até 9
+      chamadas de modelo (3 passes × 3 sub-agentes) antes do corte.
+    - **Nuance sobre o achado do runner**: `runner.NewInMemory(appName,
+      agent.Agent)` (`runner/runner.go:129`) e `(*Runner).Run(ctx, userID,
+      sessionID, *genai.Content, agent.RunConfig{})` (`runner/runner.go:181`)
+      existem exatamente como descrito. Mas o console launcher
+      (`cmd/launcher/console/console.go:106-116`) constrói o `*Runner` via
+      `runner.New(runner.Config{...})`, não via `runner.NewInMemory` — ele
+      precisa injetar um `SessionService` específico, e `NewInMemory` é só
+      um wrapper fino sobre o mesmo `New`. O caminho que É idêntico entre
+      teste programático e console launcher é a chamada a `(*Runner).Run`
+      em si (`console.go:209-211` chama exatamente esse método, mesma
+      forma de parâmetros) — não a forma de construir o `*Runner`. Achado
+      do brief impreciso nesse detalhe, corrigido aqui.
+    - `ErrUnsupportedFanIn` (`workflow/validation.go:65`) é retornado por
+      `validateFanIn` (`workflow/validation.go:369-386`), chamada a partir
+      de `workflow.New` → `validateWorkflow` (`workflow/workflow.go:230,250`
+      → `workflow/validation.go:170`) — rejeição em tempo de construção,
+      confirmado.
+    - `NewFunctionNode` (`workflow/function_node.go:61-63`) chama o
+      construtor interno com `nil, nil` de schemas explicitamente;
+      `validateStaticSchemas` (`workflow/validation.go:487-493`) pula a
+      comparação quando `outResolved == nil || inResolved == nil` — o
+      comentário no próprio código diz "validate only when both ends
+      declare schemas (Python parity)". Confirmado: mismatch de tipo entre
+      nós com `NewFunctionNode` simples só aparece na execução.
+    - `Default` ausente: `findSuccessors`
+      (`workflow/scheduler.go:895-909`) tem um comentário que documenta
+      isso quase literalmente — "the workflow silently dead-ends at this
+      node. The absence of a matching route is treated as a deliberate
+      decision not to continue, not an error." Sem erro, sem hang.
+      Confirmado. `NewFunctionNodeWithSchema`
+      (`workflow/function_node.go:66-85`) resolve os schemas passados
+      (ficam não-nil), o que faz `validateStaticSchemas` de fato comparar
+      e falhar na construção — move o caso de tipo para lá.
+    - `AgentNode` com `OutputSchema`: `synthesizeAgentOutput`
+      (`workflow/agent_node.go:186-197`) escreve o texto cru do modelo em
+      `event.Output` como `string`; o scheduler chama
+      `n.ValidateOutput(out)` → `defaultValidateOutput`
+      (`workflow/base_node.go:92-121`), que — quando a validação direta da
+      string falha contra um schema de objeto — cai em
+      `projectTextOntoSchema` (`workflow/base_node.go:150-168`), faz
+      `json.Unmarshal` num `var parsed any` e revalida; para um schema de
+      objeto isso produz `map[string]any`, que substitui `ev.Output`.
+      Confirmado contra o exemplo oficial
+      `reference/adk-go/examples/workflow/routing/llm/main.go`, que usa
+      `NewAgentNode` sem `OutputSchema` e lê o output via `fmt.Sprint` em
+      texto cru — o padrão que diverge do comportamento com
+      `OutputSchema` setado.
+    - `workflowagent.Config` (`agent/workflowagent/workflow.go:32-39`) só
+      tem `Name/Description/SubAgents/BeforeAgentCallbacks/
+      AfterAgentCallbacks/Edges` — nenhum campo para `workflow.Option`.
+      `internal/configurable/configurable_workflow.go:101,107-112` faz
+      exatamente `workflow.New(cfg.Name, edges,
+      workflow.WithMaxConcurrency(cfg.MaxConcurrency))` seguido de
+      `agent.New(agent.Config{..., Run: wf.Run})` — o workaround
+      confirmado linha a linha.
+    - `WithRunID`: `dynamicSubScheduler.resolveRunID`
+      (`workflow/dynamic_scheduler.go:457-468`) mantém um contador
+      automático por nome de filho — nunca colide dentro de uma mesma
+      ativação. Mas cada ativação do nó dinâmico (`workflow/dynamic_node.go:109`)
+      cria um `dynamicSubScheduler` NOVO, cujo `rehydrateCache`
+      (`workflow/dynamic_scheduler.go:160-182`) repopula o cache
+      filtrando por `ev.InvocationID == invocationID` e prefixo de
+      `NodeInfo.Path` — o comentário do próprio código (linhas 152-159)
+      explica que os IDs de contador resetam a cada ativação nova, então
+      uma segunda ativação dentro da MESMA invocation (o caso real:
+      `RetryConfig` forçando um re-run) reusa o mesmo `childPath` da
+      primeira e recebe o resultado antigo do cache, sem re-executar.
+      Confirmado.
+    - Console launcher e HITL: `workflowInputResponseFromUserInput`
+      (`cmd/launcher/console/hitl.go:161-176`) embrulha qualquer entrada
+      que não seja um objeto JSON válido em `{"payload": <valor>}` —
+      confirmado, inclusive o consumo do lado do grafo em
+      `decodeWorkflowInputResponse` (`agent/workflowagent/workflow.go:169-184`),
+      que lê `fr.Response["payload"]`.
+  - Achado adicional desta task, não previsto no brief: o script de link
+    check das tasks anteriores (Task 6/7 do Módulo 1 e Task 6 do Módulo 2)
+    usava um heurístico de falso-positivo baseado em "termina em `.md`",
+    que por coincidência também descartava links reais para arquivos `.go`
+    com âncora de linha (`[texto](arquivo.go#L123)`, muito comuns nos
+    labs 05-11). Esses links nunca foram checados nas tasks anteriores —
+    não há evidência de que estivessem quebrados (não apareceram como
+    "broken" porque nem chegavam a ser comparados contra o filesystem),
+    mas o relatório desta task é o primeiro a de fato validar sua
+    existência. Heurístico corrigido (ver acima) para as próximas tasks.
