@@ -27,6 +27,8 @@ linters:
         - momento
         - autor
         - intencional
+        - respondendo
+        - independente
   exclusions:
     paths:
       - reference
