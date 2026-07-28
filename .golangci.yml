@@ -36,6 +36,8 @@ linters:
         - convers
         - correspondente
         - devolvendo
+        - condicional
+        - sucessor
   exclusions:
     paths:
       - reference
