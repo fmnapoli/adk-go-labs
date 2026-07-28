@@ -67,7 +67,7 @@
 // internamente (isWorkflowAgent, node_tracing.go:104-110) — o que este lab
 // NÃO é, porque a raiz é construída via agent.New(agent.Config{Run: w.Run}),
 // o mesmo contorno que o Lab 09 usa para alcançar WithMaxConcurrency, não
-// via workflowagent.New. "execute_tool" também existe (telemetry.go:143)
+// via workflowagent.New. "execute_tool" também existe (telemetry.go:141)
 // mas não aparece aqui — este grafo não chama nenhuma tool.
 //
 // # A forma da árvore, verificada em workflow/scheduler.go
