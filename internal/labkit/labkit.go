@@ -87,22 +87,43 @@ func LoadEnv() error {
 	return sc.Err()
 }
 
-// Model builds the Gemini model the labs use, after loading .env.
+// credentials resolves the credential path shared by Model and GenaiClient:
 //
-// It supports both credential paths the ADK understands:
-//   - GOOGLE_API_KEY set (AI Studio) — passed explicitly to the genai client;
+//   - GOOGLE_API_KEY set (AI Studio) — returned explicitly for the genai
+//     client to use;
 //   - GOOGLE_GENAI_USE_VERTEXAI=1 or "true" — the genai client reads
 //     GOOGLE_CLOUD_PROJECT / GOOGLE_CLOUD_LOCATION and Application Default
-//     Credentials itself, so we hand it a nil config.
+//     Credentials itself, so a nil config is returned for it to fill in.
+//
+// genai itself treats both "1" and "true" as enabling the Vertex AI backend;
+// this matches that so a value it would accept is never rejected here.
+func credentials() (cfg *genai.ClientConfig, onVertex bool, err error) {
+	useVertexAI := os.Getenv("GOOGLE_GENAI_USE_VERTEXAI")
+	onVertex = useVertexAI == "true" || useVertexAI == "1"
+
+	switch {
+	case onVertex:
+		return nil, true, nil // genai reads project/location/ADC from the environment
+	case os.Getenv("GOOGLE_API_KEY") != "":
+		return &genai.ClientConfig{APIKey: os.Getenv("GOOGLE_API_KEY")}, false, nil
+	default:
+		return nil, false, fmt.Errorf("no credentials: set GOOGLE_API_KEY in .env " +
+			"(see .env.example) or export GOOGLE_GENAI_USE_VERTEXAI=true")
+	}
+}
+
+// Model builds the Gemini model the labs use, after loading .env.
+//
+// It supports both credential paths the ADK understands; see credentials.
 func Model(ctx context.Context) (model.LLM, error) {
 	if err := LoadEnv(); err != nil {
 		return nil, fmt.Errorf("load .env: %w", err)
 	}
 
-	// genai itself treats both "1" and "true" as enabling the Vertex AI
-	// backend; match that here so we don't reject a value it would accept.
-	useVertexAI := os.Getenv("GOOGLE_GENAI_USE_VERTEXAI")
-	onVertex := useVertexAI == "true" || useVertexAI == "1"
+	cfg, onVertex, err := credentials()
+	if err != nil {
+		return nil, err
+	}
 
 	// The default model depends on the backend: Vertex AI does not publish
 	// the "-latest" aliases. An explicit ADK_LAB_MODEL always wins.
@@ -114,22 +135,35 @@ func Model(ctx context.Context) (model.LLM, error) {
 		}
 	}
 
-	var cfg *genai.ClientConfig
-	switch {
-	case onVertex:
-		cfg = nil // genai reads project/location/ADC from the environment
-	case os.Getenv("GOOGLE_API_KEY") != "":
-		cfg = &genai.ClientConfig{APIKey: os.Getenv("GOOGLE_API_KEY")}
-	default:
-		return nil, fmt.Errorf("no credentials: set GOOGLE_API_KEY in .env " +
-			"(see .env.example) or export GOOGLE_GENAI_USE_VERTEXAI=true")
-	}
-
 	m, err := gemini.NewModel(ctx, name, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("create model %q: %w", name, err)
 	}
 	return m, nil
+}
+
+// GenaiClient builds a raw *genai.Client, after loading .env, following the
+// same credential precedence as Model.
+//
+// The ADK's model.LLM abstraction has no EmbedContent method, so labs that
+// need embeddings (Lab 05 onward) go around the ADK straight to genai. This
+// is the shared way to get there without duplicating the credential
+// selection logic.
+func GenaiClient(ctx context.Context) (*genai.Client, error) {
+	if err := LoadEnv(); err != nil {
+		return nil, fmt.Errorf("load .env: %w", err)
+	}
+
+	cfg, _, err := credentials()
+	if err != nil {
+		return nil, err
+	}
+
+	client, err := genai.NewClient(ctx, cfg)
+	if err != nil {
+		return nil, fmt.Errorf("create genai client: %w", err)
+	}
+	return client, nil
 }
 
 // MustModel is Model, but fatal on error. Labs are throwaway programs; a
