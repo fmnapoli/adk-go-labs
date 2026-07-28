@@ -124,6 +124,62 @@ func RetrieverContract(t *testing.T, newRetriever func([]Chunk) Retriever) {
 		}
 	})
 
+	t.Run("partial topK returns the best K, not merely a sorted K", func(t *testing.T) {
+		// This is the subtest that catches a Retriever which sorts correctly
+		// but truncates from the wrong end (e.g. an inverted ORDER BY paired
+		// with a real LIMIT in a pgvector implementation): every other
+		// subtest here either doesn't bound topK below len(corpus), or only
+		// checks the returned count/order, so the truncation branch of a
+		// buggy implementation could return the worst K, sorted descending
+		// among themselves, and still pass.
+		//
+		// The check: whatever a full, untruncated retrieval ranks 1..k must
+		// be exactly what a topK=k retrieval returns, in the same order.
+		// That's "the returned set for topK=k is a prefix of the topK=N
+		// ranking" — true for any correct implementation regardless of its
+		// scoring function, so this doesn't assume cosine similarity or any
+		// particular score values.
+		//
+		// Ties: contractCorpus's own doc comment establishes that its four
+		// chunks are deliberately distinct in topic and wording so a
+		// deterministic embedder never ties two of them together. With
+		// fakeEmbedder that means two independent PRNG-derived float32
+		// vectors would have to collide exactly, which is astronomically
+		// unlikely — so this assertion compares chunk IDs and order
+		// directly rather than building tie-tolerant "score >= boundary"
+		// logic. If a real tie ever did occur here, among 4 clearly
+		// distinct chunks, that would itself be worth investigating rather
+		// than being expected fixture noise.
+		const k = 2 // strictly less than len(corpus) (4), so truncation runs
+		if k >= len(corpus) {
+			t.Fatalf("test bug: k=%d must be < len(corpus)=%d", k, len(corpus))
+		}
+
+		full, err := r.Retrieve(ctx, "restart the ingest pod", len(corpus))
+		if err != nil {
+			t.Fatalf("Retrieve(topK=%d): %v", len(corpus), err)
+		}
+		if len(full) != len(corpus) {
+			t.Fatalf("Retrieve(topK=%d) returned %d results, want %d", len(corpus), len(full), len(corpus))
+		}
+
+		partial, err := r.Retrieve(ctx, "restart the ingest pod", k)
+		if err != nil {
+			t.Fatalf("Retrieve(topK=%d): %v", k, err)
+		}
+		if len(partial) != k {
+			t.Fatalf("Retrieve(topK=%d) returned %d results, want %d", k, len(partial), k)
+		}
+
+		for i, res := range partial {
+			if res.Chunk.ID != full[i].Chunk.ID {
+				t.Errorf("Retrieve(topK=%d)[%d] = %q, want %q (rank %d of the full ranking): "+
+					"partial topK did not return the best K results",
+					k, i, res.Chunk.ID, full[i].Chunk.ID, i)
+			}
+		}
+	})
+
 	t.Run("topK <= 0 is an error", func(t *testing.T) {
 		for _, topK := range []int{0, -1} {
 			if _, err := r.Retrieve(ctx, "restart the ingest pod", topK); err == nil {

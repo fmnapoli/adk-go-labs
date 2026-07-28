@@ -89,36 +89,77 @@ func (e *geminiEmbedder) EmbedQuery(ctx context.Context, text string) ([]float32
 // embed sends texts to the Gemini embeddings API in batches of embedBatchSize,
 // tagging every request with taskType. It returns one vector per input text,
 // in the same order.
+//
+// The batching itself (splitting texts into groups, reassembling results in
+// order, catching a partial/dropped batch) is factored out into batchEmbed
+// below, which takes the transport as a plain function value instead of
+// reaching for e.client directly. That split exists so the batching loop's
+// boundary math — the part most likely to hide an off-by-one — can be unit
+// tested against a fake transport, with no genai.Client and no network; see
+// embed_test.go.
 func (e *geminiEmbedder) embed(ctx context.Context, texts []string, taskType string) ([][]float32, error) {
+	return batchEmbed(ctx, texts, taskType, embedBatchSize, e.sendBatch)
+}
+
+// sendBatch is the transport half of embed: it embeds a single batch (already
+// sized to at most embedBatchSize by batchEmbed) via one EmbedContent call and
+// returns one vector per text in batch, in the same order the API returned
+// them.
+func (e *geminiEmbedder) sendBatch(ctx context.Context, batch []string, taskType string) ([][]float32, error) {
+	dims := int32(e.dims)
+	contents := make([]*genai.Content, len(batch))
+	for i, text := range batch {
+		contents[i] = genai.NewContentFromText(text, "")
+	}
+
+	resp, err := e.client.Models.EmbedContent(ctx, e.model, contents, &genai.EmbedContentConfig{
+		TaskType:             taskType,
+		OutputDimensionality: &dims,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([][]float32, len(resp.Embeddings))
+	for i, emb := range resp.Embeddings {
+		out[i] = emb.Values
+	}
+	return out, nil
+}
+
+// batchEmbed splits texts into consecutive groups of at most batchSize and
+// calls send once per group, concatenating the results back into a single
+// slice whose order matches texts. It has no dependency on genai.Client or
+// the network — send is a plain function value — which is what lets
+// embed_test.go exercise the batch-boundary math (exact multiples of
+// batchSize, remainders, inputs smaller than one batch, empty input, and
+// that ordering survives batch boundaries) with a fake send instead of a
+// live embeddings API.
+func batchEmbed(
+	ctx context.Context,
+	texts []string,
+	taskType string,
+	batchSize int,
+	send func(ctx context.Context, batch []string, taskType string) ([][]float32, error),
+) ([][]float32, error) {
 	if len(texts) == 0 {
 		return nil, nil
 	}
 
-	dims := int32(e.dims)
 	out := make([][]float32, 0, len(texts))
-	for start := 0; start < len(texts); start += embedBatchSize {
-		end := min(start+embedBatchSize, len(texts))
+	for start := 0; start < len(texts); start += batchSize {
+		end := min(start+batchSize, len(texts))
 		batch := texts[start:end]
 
-		contents := make([]*genai.Content, len(batch))
-		for i, text := range batch {
-			contents[i] = genai.NewContentFromText(text, "")
-		}
-
-		resp, err := e.client.Models.EmbedContent(ctx, e.model, contents, &genai.EmbedContentConfig{
-			TaskType:             taskType,
-			OutputDimensionality: &dims,
-		})
+		vecs, err := send(ctx, batch, taskType)
 		if err != nil {
 			return nil, fmt.Errorf("rag: embed batch [%d:%d): %w", start, end, err)
 		}
-		if len(resp.Embeddings) != len(batch) {
+		if len(vecs) != len(batch) {
 			return nil, fmt.Errorf("rag: embed batch [%d:%d): got %d embeddings for %d texts",
-				start, end, len(resp.Embeddings), len(batch))
+				start, end, len(vecs), len(batch))
 		}
-		for _, emb := range resp.Embeddings {
-			out = append(out, emb.Values)
-		}
+		out = append(out, vecs...)
 	}
 	return out, nil
 }
