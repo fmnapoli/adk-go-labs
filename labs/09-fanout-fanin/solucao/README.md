@@ -113,7 +113,7 @@ outra ruidosa em build time — nos dois labs seguidos de propósito.
 
 Substituir as três arestas por um `workflow.NewJoinNode` e
 `AddFanIn(joinNode, metricsNode, deploysNode, dependenciesNode)` —
-exatamente o que [`../../main.go`](../../main.go) faz. `join_node.go:27-31`
+exatamente o que [`../../main.go`](../main.go) faz. `join_node.go:27-31`
 é o texto que diferencia os dois: um `JoinNode` "is activated exactly
 once, after every predecessor declared by the graph edges has completed"
 — é a única forma que o motor aceita para convergir mais de um
