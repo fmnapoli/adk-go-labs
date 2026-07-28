@@ -78,6 +78,14 @@ func (c *fixedSizeChunker) Chunk(doc Document) []Chunk {
 		end := min(start+c.size, len(runes))
 
 		text := string(runes[start:end])
+		// Skipping whitespace-only windows keeps degenerate embeddings out of
+		// the index, but it trades one invariant for another: when a window is
+		// dropped, the two chunks that end up adjacent in the output are no
+		// longer `overlap` runes apart — they are separated by a gap. Reaching
+		// that state needs a contiguous blank run of at least `size` runes, so
+		// prose never triggers it; heavily padded or generated input can. If
+		// you ever point this chunker at such input, prefer normalizing the
+		// whitespace before chunking over widening `size`.
 		if strings.TrimSpace(text) != "" {
 			chunks = append(chunks, Chunk{
 				ID:     fmt.Sprintf("%s#%d", doc.ID, len(chunks)),

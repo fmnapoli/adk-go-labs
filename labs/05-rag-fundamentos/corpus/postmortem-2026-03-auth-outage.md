@@ -1,8 +1,8 @@
 # Postmortem: auth-gateway Outage — 2026-03-11
 
-Service: auth-gateway. Region: sa-east-1. Severity: SEV1. Duration: 47
-minutes. Peak error rate: 71.5%, matching the error rate still visible on
-the fleet status page as of this writing.
+Service: auth-gateway. Region: sa-east-1. Severity: SEV1.
+Duration: 47 minutes. Peak error rate: 71.5%, matching the error rate
+still visible on the fleet status page as of this writing.
 
 ## Symptoms
 
