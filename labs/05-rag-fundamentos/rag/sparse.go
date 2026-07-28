@@ -110,6 +110,14 @@ type bm25Encoder struct {
 // error because their callers can act on a bad size/overlap combination at
 // runtime — a dim of 0 is always a caller bug, not a runtime condition).
 // See DefaultSparseDim for a reasonable choice, and its doc comment for why.
+//
+// k1 and b are NOT validated. Values outside their usual ranges are not
+// rejected, and one of them degrades quietly: a negative k1 makes the BM25
+// numerator idf*(tf*(k1+1)) evaluate to zero for every term, so
+// EncodeDocument returns an empty vector rather than an error. An empty
+// document vector is not a crash, but it is invisible in the index — the
+// chunk is ingested and never matches anything. If you make k1 or b
+// configurable from outside this package, validate them at that boundary.
 func NewBM25Encoder(dim uint32, k1, b float64, corpus []string) SparseEncoder {
 	if dim == 0 {
 		panic("rag: NewBM25Encoder: dim must be > 0")
