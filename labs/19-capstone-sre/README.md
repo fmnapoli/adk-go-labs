@@ -62,7 +62,7 @@ Teoria.
 | `workflow.RetryConfig` / `workflow.DefaultRetryConfig()` | [`config.go:110`](../../reference/adk-go/workflow/config.go#L110) / [`:44`](../../reference/adk-go/workflow/config.go#L44) |
 | `workflow.ResumeOrRequestInput` / `session.RequestInput` | [`request_input.go:123`](../../reference/adk-go/workflow/request_input.go#L123) / [`session/session.go:178`](../../reference/adk-go/session/session.go#L178) |
 | `workflowagent.New(cfg)` | [`agent/workflowagent/workflow.go:47`](../../reference/adk-go/agent/workflowagent/workflow.go#L47) |
-| `llmagent.New(cfg)` / `.OutputSchema` / `.Mode`/`ModeSingleTurn` | [`llmagent.go:35`](../../reference/adk-go/agent/llmagent/llmagent.go#L35) / [`:311`](../../reference/adk-go/agent/llmagent/llmagent.go#L311) / [`:357`](../../reference/adk-go/agent/llmagent/llmagent.go#L357) |
+| `llmagent.New(cfg)` / `.OutputSchema` / `.Mode`/`ModeSingleTurn` | [`llmagent.go:35`](../../reference/adk-go/agent/llmagent/llmagent.go#L35) / [`:311`](../../reference/adk-go/agent/llmagent/llmagent.go#L311) / [`:359`](../../reference/adk-go/agent/llmagent/llmagent.go#L359) |
 | `session.Event.Routes` / `.Output` / `session.NewEvent` | [`session.go:126`](../../reference/adk-go/session/session.go#L126) / [`:138`](../../reference/adk-go/session/session.go#L138) / [`:226`](../../reference/adk-go/session/session.go#L226) |
 | `memory.Service` / `.AddSessionToMemory` | [`memory/service.go:31`](../../reference/adk-go/memory/service.go#L31) / [`:35`](../../reference/adk-go/memory/service.go#L35) |
 | `workflow.ErrUnsupportedFanIn` | [`validation.go:65`](../../reference/adk-go/workflow/validation.go#L65) |
@@ -240,7 +240,8 @@ estado escrito por um nó diferente, num turno diferente.
    --- PASS: TestGraph_Ignore (router falso "ignore" nunca chega no fan-out)
    --- PASS: TestGraph_Review (Default pega uma rota que o router falso inventou)
    --- PASS: TestGraph_RetryExhaustsThenDegrades (grader falso SEMPRE "retry": exatamente
-             maxIterations+1 chamadas, depois degrada — nunca loop infinito)
+             maxIterations+1 chamadas a grade E a retrieve_runbooks, EM LOCKSTEP —
+             depois degrada, nunca loop infinito, e cada retry re-busca de verdade)
    --- PASS: TestGraph_GuardVetoesForbiddenAction (grader falso "sufficient"+purge_environment+
              production: ZERO eventos RequestedInput — HITL nunca é nem oferecido)
    --- PASS: TestGraph_ApproveThenExecute (2 turnos: pausa em approve, resume aprovando,
@@ -259,6 +260,24 @@ estado escrito por um nó diferente, num turno diferente.
    alteração nenhuma — só `classify`/`grade`/`document` (os três
    `AgentNode`) são substituídos, via `assembleEdges` (`main.go`),
    compartilhada byte a byte com `buildGraph` de produção.
+
+   `TestGraph_RetryExhaustsThenDegrades` conta chamadas ao `rag.Retriever`
+   falso (`countingRetriever`, `main_test.go`) além de chamadas ao grade
+   falso, e afirma que os dois números sobem JUNTOS. Isso fecha uma lacuna
+   real: contar só chamadas de `grade` não distingue um retry correto
+   (re-busca, DEPOIS re-grada) de um `RouteGradeRetry` religado para
+   `{routeGradeNode, in.gradeNode, ...}` em vez de
+   `{routeGradeNode, in.retrieveNode, ...}` (`assembleEdges`, `main.go`) —
+   um retry que re-grada a MESMA evidência sem nunca re-buscar, derrubando
+   a premissa inteira do corrective-RAG. As duas topologias chamam `grade`
+   exatamente `maxIterations+1` vezes; só a contagem do retriever separa
+   uma da outra. Aplicando essa mutação exata numa cópia descartável do
+   pacote e rodando `go test -run TestGraph_RetryExhaustsThenDegrades`: o
+   teste falha (`retrieve_runbooks was called 1 time(s), want exactly 3`) —
+   `grade.calls` continua batendo em 3, só `retriever.calls` trava em 1.
+   Revertendo a mutação, o teste volta a passar. Essa é a prova de que a
+   asserção pega o bug que uma versão só-com-`grade` do teste deixaria
+   passar.
 
 3. **Ponta a ponta real — aprovação.**
 

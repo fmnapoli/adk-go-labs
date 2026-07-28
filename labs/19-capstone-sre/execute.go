@@ -22,19 +22,33 @@ func classifyExecErr(err error) bool {
 	return !errors.Is(err, ErrPermanentExecution)
 }
 
-// executionKey is the durable idempotency ledger key for one incident's
-// execute node. It is NOT temp:-prefixed and NOT keyed only by session —
-// keyed by ctx.InvocationID(), which resume.go's ResumeOrRequestInput keeps
-// STABLE across a pause/resume (Lab 11: "resume reusa o invocation ID que
-// pausou") and across every retry attempt the scheduler schedules for THIS
-// activation (same context, same session, per node retry). Reading this key
-// back before ever touching the real side effect is what makes the
-// execute node idempotent under BOTH replay mechanisms this pipeline uses:
-// workflow.RetryConfig (Lab 14) and HITL resume (Lab 11) — see the README's
-// Teoria for why a temp:-prefixed key would NOT be safe here (Lab 13 proved
-// a temp: key still leaks into the live in-memory map across turns of the
-// SAME session; this key deliberately does not use that prefix at all,
-// sidestepping the question of whether it would be trimmed).
+// executionKey is the idempotency ledger key for one incident's execute
+// node. It is NOT temp:-prefixed and NOT keyed only by session — keyed by
+// ctx.InvocationID(), stable across every retry attempt the scheduler
+// schedules for THIS activation (same context, same session, per node
+// retry). Reading this key back (via ctx.Session().State(), below) before
+// ever touching the real side effect is what makes execute idempotent
+// under workflow.RetryConfig (Lab 14) and under in-turn replay — every
+// attempt a single node activation sees, whether a scheduler retry or the
+// node's own second call within one r.Run.
+//
+// It is NOT proven idempotent, and would NOT be, across a real pause/
+// resume turn boundary: this ledger lives in ctx.Session().State()'s
+// in-memory "live map" (incidentstate.go's getIncidentState comment
+// establishes why, in detail, for ctx.State() — the exact same reasoning
+// applies here, verified against the same reference/adk-go source), which
+// does not survive a session being reloaded between two separate r.Run
+// calls. That is not a live bug today: execute itself is never the node
+// that pauses or re-enters in this graph — only approve is (buildApproveNode's
+// comment, main.go) — so execute always runs start-to-finish within a
+// single turn, and this ledger only ever needs to survive retry attempts
+// WITHIN that one activation, which it does. TestExecuteAction_IdempotentReplay
+// proves exactly that: it calls the closure twice within one node
+// activation, not across two r.Run calls. If execute were ever made a
+// pause point itself (e.g. a second HITL checkpoint before the side
+// effect), this ledger would need to move to something that survives a
+// turn boundary — re-entry with the ledger check folded into the node's
+// own idempotent logic (approve's pattern), not ctx.Session().State().
 func executionKey(ctx agent.Context) string {
 	return "lab19_exec:" + ctx.InvocationID()
 }

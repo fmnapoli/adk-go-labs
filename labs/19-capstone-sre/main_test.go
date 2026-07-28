@@ -54,10 +54,36 @@ func fakeClassifyNode(route string) workflow.Node {
 	}, workflow.NodeConfig{})
 }
 
+// countingRetriever wraps fakeRetriever's canned result while also
+// counting how many times Retrieve actually ran — closing a gap
+// gradeCallSpy alone cannot see. gradeCallSpy proves the loop TERMINATES
+// (grade's call count stays bounded), but it is blind to WHERE the retry
+// edge actually goes: main.go's RouteGradeRetry edge is
+// {routeGradeNode, in.retrieveNode, ...} — retry re-retrieves, then
+// re-grades. A graph miswired to {routeGradeNode, in.gradeNode, ...}
+// (retry re-grades WITHOUT re-retrieving — defeating corrective-RAG's
+// whole premise: a wider net on retry) would still show gradeCallSpy
+// climbing exactly the same way, because grade still runs once per loop
+// iteration either way. Only counting retriever calls separately catches
+// that: a correct graph re-retrieves once per grade call (both counts
+// climb together, in lockstep); the miswired graph would retrieve ONCE,
+// ever, no matter how many times grade re-runs. See
+// TestGraph_RetryExhaustsThenDegrades's assertion on both counts, and its
+// doc comment for the mutation this was proven to catch.
+type countingRetriever struct{ calls int32 }
+
+func (r *countingRetriever) Retrieve(ctx context.Context, query string, topK int) ([]rag.Result, error) {
+	atomic.AddInt32(&r.calls, 1)
+	return fakeRetriever{}.Retrieve(ctx, query, topK)
+}
+
 // gradeCallSpy counts how many times the fake grade node actually ran —
 // what proves the retry loop terminates (Exercícios, item central) at the
 // GRAPH level, not just that decideGradeRoute returns the right string in
-// isolation (grade_test.go already proves that).
+// isolation (grade_test.go already proves that). Pair with
+// countingRetriever (above) to also prove each retry actually re-retrieves
+// — call count alone does not distinguish "re-grades the same evidence"
+// from "re-retrieves, then re-grades".
 type gradeCallSpy struct{ calls int32 }
 
 func (s *gradeCallSpy) node(verdict, action, service, environment string) workflow.Node {
@@ -89,17 +115,23 @@ func fakeDocumentNode() workflow.Node {
 // nodes. memSvc/store may be nil (offline scenarios that never reach
 // close_loop don't need them); when non-nil they should be the spies from
 // closeloop_test.go so a test can assert on what close_loop actually did.
-func buildTestGraph(t *testing.T, classifyRoute string, grade workflow.Node, memSvc *fakeMemoryService, store *fakeIngester) *runner.Runner {
+// retriever may be nil, defaulting to a stateless fakeRetriever{}; pass a
+// *countingRetriever when a test needs to assert HOW MANY TIMES
+// retrieve_runbooks actually ran (TestGraph_RetryExhaustsThenDegrades).
+func buildTestGraph(t *testing.T, classifyRoute string, grade workflow.Node, memSvc *fakeMemoryService, store *fakeIngester, retriever rag.Retriever) *runner.Runner {
 	t.Helper()
 
 	var memSvcArg = anyMemoryService(memSvc)
 	var storeArg = anyIngester(store)
+	if retriever == nil {
+		retriever = fakeRetriever{}
+	}
 
 	edges, err := assembleEdges(assembleInput{
 		classifyNode:  fakeClassifyNode(classifyRoute),
 		metricsNode:   workflow.NewFunctionNode(investigatorMetrics, metricsFn, workflow.NodeConfig{}),
 		deploysNode:   workflow.NewFunctionNode(investigatorDeploys, deploysFn, workflow.NodeConfig{}),
-		retrieveNode:  buildRetrieveRunbooksNode(fakeRetriever{}),
+		retrieveNode:  buildRetrieveRunbooksNode(retriever),
 		gradeNode:     grade,
 		guardNode:     workflow.NewEmittingFunctionNode(nodeNameGuard, guardAction, workflow.NodeConfig{}),
 		approveNode:   buildApproveNode(),
@@ -189,7 +221,7 @@ func approvalResponse(interruptID string, response map[string]any) *genai.Conten
 // touches the fan-out — reaches ignoreNode directly.
 func TestGraph_Ignore(t *testing.T) {
 	spy := &gradeCallSpy{}
-	r := buildTestGraph(t, RouteIgnore, spy.node(VerdictSufficient, actionNone, "", ""), nil, nil)
+	r := buildTestGraph(t, RouteIgnore, spy.node(VerdictSufficient, actionNone, "", ""), nil, nil, nil)
 
 	events := runTurn(t, r, "ignore-session", genai.NewContentFromText("payments-worker ok 0.01", genai.RoleUser))
 	got, ok := lastOutput(events).(string)
@@ -207,7 +239,7 @@ func TestGraph_Ignore(t *testing.T) {
 // known route).
 func TestGraph_Review(t *testing.T) {
 	spy := &gradeCallSpy{}
-	r := buildTestGraph(t, "not-a-real-route", spy.node(VerdictSufficient, actionNone, "", ""), nil, nil)
+	r := buildTestGraph(t, "not-a-real-route", spy.node(VerdictSufficient, actionNone, "", ""), nil, nil, nil)
 
 	events := runTurn(t, r, "review-session", genai.NewContentFromText("checkout-api latency 4.2", genai.RoleUser))
 	got, ok := lastOutput(events).(string)
@@ -220,20 +252,33 @@ func TestGraph_Review(t *testing.T) {
 // 13's pattern) actually terminates AT THE GRAPH LEVEL: a grader that keeps
 // saying "retry" forever still only gets called maxIterations+1 times
 // before route_grade forces "degraded" — the same guarantee grade_test.go
-// proves for decideGradeRoute in isolation, now proven for the wiring too
-// (a perfect decideGradeRoute wired to the wrong edge would be a bug this
-// test would catch and that one would not).
+// proves for decideGradeRoute in isolation, now proven for the wiring too.
+//
+// It also asserts retriever.calls in lockstep with grade.calls — closing a
+// gap the grade-call-count-alone version of this test had: a call count on
+// grade CANNOT tell a correct retry loop (re-retrieve, then re-grade) apart
+// from a mutated RouteGradeRetry edge that re-grades WITHOUT re-retrieving
+// (main.go's assembleEdges: {routeGradeNode, in.retrieveNode, ...} changed
+// to {routeGradeNode, in.gradeNode, ...}) — both wirings call grade exactly
+// maxIterations+1 times. Proven by actually applying that exact mutation
+// to a throwaway copy of this package and confirming ONLY the retriever
+// assertion below fails (grade.calls still matches; retriever.calls does
+// not) — see the session report for the mutation's full before/after.
 func TestGraph_RetryExhaustsThenDegrades(t *testing.T) {
 	spy := &gradeCallSpy{}
+	retriever := &countingRetriever{}
 	mem := &fakeMemoryService{}
 	store := &fakeIngester{}
-	r := buildTestGraph(t, RouteInvestigate, spy.node(VerdictRetry, "", "", ""), mem, store)
+	r := buildTestGraph(t, RouteInvestigate, spy.node(VerdictRetry, "", "", ""), mem, store, retriever)
 
 	events := runTurn(t, r, "retry-session", genai.NewContentFromText("checkout-api latency 4.2", genai.RoleUser))
 
 	wantCalls := int32(maxIterations + 1)
 	if spy.calls != wantCalls {
 		t.Errorf("grade was called %d time(s), want exactly %d (maxIterations=%d retries plus the call that trips the budget)", spy.calls, wantCalls, maxIterations)
+	}
+	if retriever.calls != wantCalls {
+		t.Errorf("retrieve_runbooks was called %d time(s), want exactly %d, IN LOCKSTEP with grade (%d) — a retry that re-grades without re-retrieving would leave this stuck at 1", retriever.calls, wantCalls, spy.calls)
 	}
 	got, ok := lastOutput(events).(string)
 	if !ok || !strings.Contains(got, OutcomeInsufficientEvidence) {
@@ -254,7 +299,7 @@ func TestGraph_GuardVetoesForbiddenAction(t *testing.T) {
 	spy := &gradeCallSpy{}
 	mem := &fakeMemoryService{}
 	store := &fakeIngester{}
-	r := buildTestGraph(t, RouteInvestigate, spy.node(VerdictSufficient, actionPurgeEnvironment, "auth-gateway", environmentProduction), mem, store)
+	r := buildTestGraph(t, RouteInvestigate, spy.node(VerdictSufficient, actionPurgeEnvironment, "auth-gateway", environmentProduction), mem, store, nil)
 
 	events := runTurn(t, r, "veto-session", genai.NewContentFromText("auth-gateway outage 71.5", genai.RoleUser))
 
@@ -277,7 +322,7 @@ func TestGraph_ApproveThenExecute(t *testing.T) {
 	spy := &gradeCallSpy{}
 	mem := &fakeMemoryService{}
 	store := &fakeIngester{}
-	r := buildTestGraph(t, RouteInvestigate, spy.node(VerdictSufficient, actionRestartService, "checkout-api", environmentStaging), mem, store)
+	r := buildTestGraph(t, RouteInvestigate, spy.node(VerdictSufficient, actionRestartService, "checkout-api", environmentStaging), mem, store, nil)
 
 	events := runTurn(t, r, "approve-session", genai.NewContentFromText("checkout-api latency 4.2", genai.RoleUser))
 	id := pendingID(t, events)
@@ -301,7 +346,7 @@ func TestGraph_ApproveRejects(t *testing.T) {
 	spy := &gradeCallSpy{}
 	mem := &fakeMemoryService{}
 	store := &fakeIngester{}
-	r := buildTestGraph(t, RouteInvestigate, spy.node(VerdictSufficient, actionRestartService, "checkout-api", environmentStaging), mem, store)
+	r := buildTestGraph(t, RouteInvestigate, spy.node(VerdictSufficient, actionRestartService, "checkout-api", environmentStaging), mem, store, nil)
 
 	events := runTurn(t, r, "reject-session", genai.NewContentFromText("checkout-api latency 4.2", genai.RoleUser))
 	id := pendingID(t, events)
