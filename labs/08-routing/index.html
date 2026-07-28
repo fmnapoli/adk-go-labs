@@ -1,0 +1,2007 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/08-routing/">
+      
+      
+        <link rel="prev" href="../07-graph-basico/">
+      
+      
+        <link rel="next" href="../09-fanout-fanin/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 08 — Routing - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-08-routing" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 08 — Routing
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../06-workflow-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../07-graph-basico/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#como-uma-route-decide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como uma Route decide
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-grafo-deste-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O grafo deste lab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#onde-default-realmente-ganha-o-pao-o-modo-llm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Onde Default realmente ganha o pão: o modo LLM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#addroutes-so-para-stringroute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AddRoutes só para StringRoute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-human-in-the-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../12-rag-hibrido-avaliacao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../14-resiliencia-reflexao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-modos-multiagente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-telemetria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../19-capstone-sre/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#como-uma-route-decide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como uma Route decide
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-grafo-deste-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O grafo deste lab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#onde-default-realmente-ganha-o-pao-o-modo-llm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Onde Default realmente ganha o pão: o modo LLM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#addroutes-so-para-stringroute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AddRoutes só para StringRoute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-08-routing">Lab 08 — Routing<a class="headerlink" href="#lab-08-routing" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Introduzir despacho condicional no grafo. O Lab 06 fechou mostrando que
+<code>sequentialagent</code>/<code>parallelagent</code>/<code>loopagent</code> não conseguem expressar "se X,
+rode Y; senão, rode Z" — as três formas sempre rodam <strong>toda</strong> a
+<code>SubAgents</code> que você deu a elas. O Lab 07 resolveu a parte estrutural
+(topologia explícita como <code>[]workflow.Edge</code>) mas ainda como uma corrente
+linear: <code>Start → parse → enrich → render</code>, sem bifurcação. <code>workflow.Edge</code>
+já tinha um campo <code>Route</code> desde o Lab 07
+(<a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L118"><code>workflow.go:118</code></a>) —
+só não era usado. Este lab finalmente pluga essa peça.</p>
+<p>O padrão central é <strong>LLM-as-router</strong>: um nó classifica a entrada — com uma
+função Go pura no modo determinístico, ou com um <code>llmagent</code> de
+<code>OutputSchema</code> restrito no segundo modo — e escreve o resultado em
+<code>Event.Routes</code>. O grafo em volta dele é quem decide, deterministicamente,
+qual aresta seguir a partir desse valor: cada <code>workflow.StringRoute</code>
+compara sua string contra <code>Event.Routes</code>, e só a aresta cujo <code>Route.Matches</code>
+bate é seguida. Essa separação — "quem decide" (a classificação, cara e
+potencialmente não determinística) nunca é a mesma peça que "quem despacha"
+(o grafo, uma comparação de string barata e auditável) — é o que confina o
+não-determinismo do LLM a exatamente uma decisão visível em
+<code>Event.Routes</code>, em vez de deixá-lo se espalhar pelo resto da execução.</p>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Route</code> (interface)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L62"><code>workflow/workflow.go:62</code></a></td>
+</tr>
+<tr>
+<td><code>Event.Routes []string</code> — o que os nós classificadores escrevem</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L126"><code>session/session.go:126</code></a></td>
+</tr>
+<tr>
+<td><code>StringRoute</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L76"><code>workflow/workflow.go:76</code></a></td>
+</tr>
+<tr>
+<td><code>IntRoute</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L83"><code>workflow/workflow.go:83</code></a></td>
+</tr>
+<tr>
+<td><code>BoolRoute</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L90"><code>workflow/workflow.go:90</code></a></td>
+</tr>
+<tr>
+<td><code>MultiRoute[T comparable]</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L97"><code>workflow/workflow.go:97</code></a></td>
+</tr>
+<tr>
+<td><code>Default</code> — a rota que casa quando nenhuma outra bate</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L109"><code>workflow/workflow.go:109</code></a></td>
+</tr>
+<tr>
+<td><code>(*EdgeBuilder).AddRoute(from, to, route)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L36"><code>workflow/edgebuilder.go:36</code></a></td>
+</tr>
+<tr>
+<td><code>(*EdgeBuilder).AddRoutes(from, map[string]Node)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L58"><code>workflow/edgebuilder.go:58</code></a></td>
+</tr>
+<tr>
+<td><code>EmittingFunctionFn[IN, OUT]</code> — assinatura com <code>emit</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L41"><code>workflow/function_node.go:41</code></a></td>
+</tr>
+<tr>
+<td><code>NewEmittingFunctionNode[IN, OUT](name, fn, cfg)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L91"><code>workflow/function_node.go:91</code></a></td>
+</tr>
+<tr>
+<td><code>NewAgentNode(a agent.Agent, cfg) (*AgentNode, error)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/agent_node.go#L86"><code>workflow/agent_node.go:86</code></a></td>
+</tr>
+<tr>
+<td><code>findSuccessors</code> — o que acontece sem rota casada e sem <code>Default</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L895-L909"><code>workflow/scheduler.go:895-909</code></a></td>
+</tr>
+<tr>
+<td><code>llmagent.Config.OutputSchema *genai.Schema</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L311"><code>agent/llmagent/llmagent.go:311</code></a></td>
+</tr>
+<tr>
+<td><code>classify</code> / <code>RoutePage</code>/<code>RouteTicket</code>/<code>RouteIgnore</code> (fixture <strong>deste lab</strong>)</td>
+<td><a href="triage.go#L81"><code>triage.go:81</code></a>, <a href="triage.go#L45-L49"><code>triage.go:45-49</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>AddRoutes</code> é açúcar só para <code>StringRoute</code>: cada chave do
+  <code>map[string]Node</code> vira <code>StringRoute(chave)</code> por baixo
+  (<a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L58-L63"><code>edgebuilder.go:58-63</code></a>).
+  Para rotear por <code>IntRoute</code> ou <code>BoolRoute</code> não existe atalho equivalente —
+  usa-se <code>AddRoute</code> diretamente, uma aresta de cada vez, como o Exercício 3
+  deste lab faz.</li>
+<li><code>Default</code> é uma <code>Route</code> especial
+  (<code>var Default Route = &amp;defaultRoute{}</code>, <code>workflow.go:109</code>) cujo
+  <code>Matches</code> sempre devolve <code>false</code> — ela nunca "casa" no sentido comum; é o
+  motor (<code>findSuccessors</code>) que trata <code>Default</code> como caso especial,
+  disparando-a só quando nenhuma rota concreta da mesma origem bateu.</li>
+<li>O valor que uma <code>Route</code> compara vem de <code>Event.Routes</code>, uma lista de
+  strings que <strong>o nó de origem</strong> escreve no evento que emite — este lab
+  sempre escreve uma lista de um elemento só, mas o campo é uma lista
+  porque um nó pode, em tese, satisfazer mais de uma rota ao mesmo tempo.</li>
+</ul>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="como-uma-route-decide">Como uma <code>Route</code> decide<a class="headerlink" href="#como-uma-route-decide" title="Permanent link">&para;</a></h3>
+<p><code>StringRoute</code>, <code>IntRoute</code> e <code>BoolRoute</code> são só um <code>type</code> sobre um valor
+primitivo (<code>string</code>, <code>int</code>, <code>bool</code>) com um método <code>Matches</code>; todos os três
+delegam para o mesmo <code>matchRoute</code> interno
+(<a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L66-L73"><code>workflow.go:66-73</code></a>),
+que percorre <code>event.Routes</code> procurando uma string igual a
+<code>fmt.Sprint(valorDaRoute)</code>. Isso explica por que <code>IntRoute(3)</code> casa contra
+<code>Event.Routes = []string{"3"}</code> — a comparação é sempre por string, mesmo
+para rotas numéricas ou booleanas. <code>MultiRoute[T]</code> é a única variante que
+não é um valor único: é um <code>[]T</code>, e <code>Matches</code> casa se <strong>qualquer</strong> elemento
+da lista bater — é assim que o exemplo de referência
+(<code>reference/adk-go/examples/workflow/routing/int/main.go:93-95</code>) agrupa
+<code>{1,2,3}</code> → <code>handle_low</code> numa única aresta.</p>
+<h3 id="o-grafo-deste-lab">O grafo deste lab<a class="headerlink" href="#o-grafo-deste-lab" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    Start((Start)) --&gt;|string| parse[parse]
+    parse --&gt;|Alert| classify{classify}
+    classify --&gt;|"page"| page[page]
+    classify --&gt;|"ticket"| ticket[ticket]
+    classify --&gt;|"ignore"| ignore[ignore]
+    classify -.-&gt;|Default| review[review]</code></pre>
+<p><code>classify</code> (<a href="triage.go#L81-L93"><code>triage.go:81-93</code></a>) é uma função Go pura,
+total sobre exatamente três strings: <code>RoutePage</code>, <code>RouteTicket</code>,
+<code>RouteIgnore</code>. O nó <code>classify</code> em <code>main.go</code> não decide nada sozinho —
+<code>NewEmittingFunctionNode</code> (a assinatura que difere de <code>NewFunctionNode</code>
+porque recebe um <code>emit func(*session.Event) error</code>) chama <code>classify(a)</code> e
+escreve o resultado em <code>ev.Routes</code>; quem decide qual nó roda a seguir é o
+grafo, comparando esse valor contra o <code>workflow.StringRoute</code> de cada aresta
+de saída.</p>
+<p>A aresta <code>Default → review</code> está no grafo (Step 5 do Lab pede
+explicitamente essa rede de segurança), mas, <strong>neste grafo específico, ela
+nunca dispara</strong>: como <code>classify</code> é total sobre as três strings que as três
+<code>StringRoute</code> comparam, sempre existe uma rota concreta que bate primeiro
+— <code>findSuccessors</code> só ativa <code>Default</code> quando <strong>nenhuma</strong> rota concreta
+casou (<code>scheduler.go:895-909</code>). <code>Default</code> aqui é defensivo, não
+funcional — o Exercício 2 mostra o que acontece removendo-o, e por que ele
+importa de verdade mesmo assim.</p>
+<h3 id="onde-default-realmente-ganha-o-pao-o-modo-llm">Onde <code>Default</code> realmente ganha o pão: o modo LLM<a class="headerlink" href="#onde-default-realmente-ganha-o-pao-o-modo-llm" title="Permanent link">&para;</a></h3>
+<p><code>ADK_LAB_ROUTER=llm</code> troca o nó <code>classify</code> por um <code>llmagent</code> com
+<code>OutputSchema</code> restrito a <code>{"route": "page"|"ticket"|"ignore"}</code> (mesmo
+padrão de Enum do Lab 02), envelopado por
+<code>workflow.NewAgentNode</code>. O resto do grafo — as quatro arestas de saída, os
+quatro nós terminais — não muda uma linha: o LLM só troca <strong>quem</strong> preenche
+<code>Event.Routes</code>, não como o grafo usa esse valor. Um nó <code>route_llm</code>
+(<code>NewEmittingFunctionNode</code>) fica entre o classificador e as arestas de
+saída, normalizando a resposta do modelo — se ela desviar do schema (JSON
+malformado, ou um valor fora das três strings, ainda que o <code>Enum</code> devesse
+impedir isso), <code>parseClassifierOutput</code> (<code>main.go</code>) devolve deliberadamente
+uma string que não bate em nenhuma <code>StringRoute</code>, e é <strong>aí</strong> que <code>Default</code>
+dispara de verdade, levando o alerta para <code>review</code> em vez de travar o
+grafo sem sucessor nenhum.</p>
+<p>Um detalhe descoberto rodando isso de verdade, não previsto pela leitura
+da API: com <code>OutputSchema</code> setado, o ADK já entrega a resposta do modelo
+<strong>decodificada</strong> — <code>AgentNode</code>'s output chega como <code>map[string]any</code>, não
+como a string JSON crua
+(<code>llmagent.ProcessLLMAgentOutput</code>,
+<a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llm_agent_wrapper.go#L174-L226"><code>llm_agent_wrapper.go:174-226</code></a>,
+grava <code>ev.Output = parsed</code> antes do <code>AgentNode</code> sequer rodar). A primeira
+versão de <code>parseClassifierOutput</code> assumia uma string e sempre caía no
+fallback <code>Default</code>; um <code>fmt.Fprintln(os.Stderr, ...)</code> temporário dentro do
+nó — depois removido — mostrou <code>in= map[route:page]</code> em vez do texto JSON
+esperado. <code>parseClassifierOutput</code> (<code>main.go</code>) trata os dois formatos: o
+<code>map[string]any</code> é o caminho real com <code>OutputSchema</code>; o <code>string</code> é um
+fallback defensivo.</p>
+<h3 id="addroutes-so-para-stringroute"><code>AddRoutes</code> só para <code>StringRoute</code><a class="headerlink" href="#addroutes-so-para-stringroute" title="Permanent link">&para;</a></h3>
+<p><code>(*EdgeBuilder).AddRoutes(from, map[string]Node)</code>
+(<a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L58-L63"><code>edgebuilder.go:58-63</code></a>)
+existe só para o caso comum — várias <code>StringRoute</code> saindo do mesmo nó — e
+internamente é só um loop chamando <code>AddRoute(from, to, StringRoute(chave))</code>
+para cada entrada do mapa. Não existe <code>AddRoutes</code> equivalente para
+<code>IntRoute</code>/<code>BoolRoute</code>/<code>MultiRoute</code>: para essas, é <code>AddRoute</code> (ou o literal
+<code>workflow.Edge{From, To, Route: ...}</code>, como este lab usa) uma aresta de
+cada vez — ver o Exercício 3.</p>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Testes primeiro.</strong></li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/08-routing/<span class="w"> </span>-v
+</span></code></pre></div>
+<p><code>TestClassify</code> cobre os três destinos, as bordas exatas dos dois
+   limiares (<code>1.0</code> e <code>20.0</code>) e o fallback de serviço desconhecido.
+   <code>TestGraph_Dispatch</code> é o teste que importa de verdade: ele monta o
+   mesmo grafo determinístico de <code>main.go</code> e confirma que cada alerta
+   chega no <strong>nó</strong> certo — cada nó terminal produz um prefixo
+   distinguível (<code>PAGE:</code>/<code>TICKET:</code>/<code>IGNORED:</code>), então a asserção não tem
+   ambiguidade sobre qual nó rodou. Essa é uma propriedade diferente de
+   "<code>classify</code> devolve a string certa": <code>classify</code> pode estar perfeita e
+   uma aresta pode estar ligada ao nó errado — só o teste no nível do
+   grafo pega isso. Prova real, feita ao construir este lab: trocando
+   <code>{From: classifyNode, To: pageNode, Route: StringRoute(RoutePage)}</code> e
+   <code>{..., To: ticketNode, Route: StringRoute(RouteTicket)}</code> de lugar
+   (mesmas rotas, nós invertidos), <code>go test</code> passa a falhar assim:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>--- FAIL: TestGraph_Dispatch/page_chega_no_nó_page (0.00s)
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    triage_test.go:226: graph output = &quot;TICKET: auth-gateway queued for human triage (71.5% error rate)&quot;, want prefix &quot;PAGE:&quot; (wrong node reached — mis-wired edge?)
+</span></code></pre></div>
+<p>Revertendo a troca, os 4 subtestes voltam a passar. Todos os testes
+   rodam offline, sem <code>.env</code> e sem rede — <code>TestGraph_Dispatch</code> só exercita
+   o modo determinístico (<code>ADK_LAB_ROUTER=llm</code> não é testável sem chave de
+   API, por isso <code>make test</code> nunca precisa dele).</p>
+<ol>
+<li><strong>Modo determinístico, os três destinos.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;auth-gateway outage 71.5&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>make<span class="w"> </span>run-08
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Agent -&gt; PAGE: auth-gateway escalated to on-call (71.5% error rate)
+</span></code></pre></div></p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;checkout-api latency 4.2&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>make<span class="w"> </span>run-08
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Agent -&gt; TICKET: checkout-api queued for human triage (4.2% error rate)
+</span></code></pre></div></p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;search-indexer noise 0.3&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>make<span class="w"> </span>run-08
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Agent -&gt; IGNORED: search-indexer treated as noise (0.3% error rate)
+</span></code></pre></div></p>
+<p>Os três valores de <code>ErrorRatePct</code> são consistentes com
+   <code>serviceFleet</code> do Lab 01 (<code>labs/01-tools/sre.go:76</code>): <code>auth-gateway</code>
+   está em <code>outage</code> (71.5%, aqui vira <code>page</code>), <code>checkout-api</code> está
+   <code>degraded</code> (4.2%, vira <code>ticket</code>), <code>search-indexer</code> está <code>healthy</code>
+   (0.3%, vira <code>ignore</code>).</p>
+<ol>
+<li><strong>Modo LLM-as-router.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">ADK_LAB_ROUTER</span><span class="o">=</span>llm<span class="w"> </span>make<span class="w"> </span>run-08
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>auth-gateway outage 71.5
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Agent -&gt; {&quot;route&quot;:&quot;page&quot;}
+</span></code></pre></div></p>
+<p>O texto que aparece — <code>{"route":"page"}</code> — <strong>não</strong> é o output do nó
+   <code>page</code>; é o texto bruto que o classificador (um <code>llmagent</code> de verdade)
+   respondeu. O grafo, por trás disso, dispatchou corretamente para o nó
+   <code>page</code>: instrumentando <code>pageNode</code>/<code>ticketNode</code>/<code>ignoreNode</code> com um
+   print temporário (removido antes de commitar) confirma, para os três
+   alertas do passo 2, que exatamente um nó terminal roda e com o <code>Alert</code>
+   certo — <code>DEBUG page node ran with {auth-gateway outage 71.5}</code> para o
+   primeiro, e o equivalente para os outros dois. O motivo do console
+   mostrar só o JSON cru está documentado no Troubleshooting; o mesmo
+   comportamento acontece rodando o exemplo oficial equivalente
+   (<code>reference/adk-go/examples/workflow/routing/llm</code>) — não é um bug
+   deste lab.</p>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><em>(fácil)</em> Acrescente uma quarta classe — por exemplo <code>RouteEscalate</code>,
+   para um alerta de serviço conhecido com <code>ErrorRatePct &gt;= 90</code> (uma
+   faixa acima de <code>page</code>, para incidentes que precisam de um segundo
+   on-call). Adicione o <code>case</code> em <code>classify</code> (<code>triage.go</code>), um novo nó
+   terminal em <code>main.go</code>, e a aresta
+   <code>{From: classifyNode, To: escalateNode, Route: workflow.StringRoute(RouteEscalate)}</code>.
+   Rode os testes de novo — <code>TestGraph_Dispatch</code> não vai cobrir a classe
+   nova sozinho; adicione um caso de teste para ela também, confirmando
+   que a propriedade "cada classe chega no nó certo" continua valendo.
+   Agora esqueça de propósito de adicionar a aresta nova (só o <code>case</code> em
+   <code>classify</code>) e rode <code>go test</code> — o que acontece é exatamente o
+   Exercício 2, só que descoberto pelo teste em vez de por você: sem uma
+   aresta para <code>RouteEscalate</code> e com <code>Default</code> presente, o alerta cai em
+   <code>review</code>, silenciosamente, e um teste que espera o prefixo <code>ESCALATE:</code>
+   falha limpo. É o cenário exato que <code>Default</code> foi desenhado para
+   amortecer.</p>
+</li>
+<li>
+<p><em>(quebrado de propósito)</em> Ver
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/08-routing/solucao/exercicio-2-sem-default"><code>solucao/exercicio-2-sem-default/</code></a>.
+   Remova a aresta <code>workflow.Default</code> do grafo determinístico e mande uma
+   entrada que não casa nenhuma rota concreta — antes de olhar a solução,
+   responda: você espera que a execução erre, trave, ou termine em
+   silêncio? A resposta real, confirmada rodando com prints de depuração
+   dentro de cada nó: <strong>nem erra, nem trava</strong> — o processo termina
+   normalmente, sem <code>AGENT_ERROR</code>, e o nó <code>classify</code> roda sem problema
+   nenhum; só que nenhum nó sucessor é agendado depois dele. O texto que
+   sobra no console não é silêncio total — é o <code>Alert</code> cru que <code>classify</code>
+   já tinha gravado no seu próprio <code>Event.Output</code> antes de emitir a rota,
+   sem o prefixo <code>PAGE:</code>/<code>TICKET:</code>/<code>IGNORED:</code> que um nó terminal real
+   produziria. <code>workflow/scheduler.go:906-909</code> documenta isso
+   explicitamente: "the workflow silently dead-ends at this node... not
+   an error." Ver <code>solucao/README.md</code> para a transcrição completa.</p>
+</li>
+<li>
+<p><em>(fácil)</em> Troque <code>StringRoute</code> por <code>IntRoute</code> sobre um score numérico.
+   Em vez de <code>classify</code> devolver <code>"page"</code>/<code>"ticket"</code>/<code>"ignore"</code>, escreva
+   uma função <code>severityScore(a Alert) int</code> que devolva <code>0</code> (ignore),
+   <code>1</code> (ticket) ou <code>2</code> (page) — os mesmos limiares, só que como inteiro —
+   e troque as três arestas de <code>main.go</code> para
+   <code>{From: classifyNode, To: pageNode, Route: workflow.IntRoute(2)}</code>
+   (e equivalente para as outras duas). Como não existe <code>AddRoutes</code> para
+   <code>IntRoute</code>, cada aresta precisa ser escrita à mão com <code>AddRoute</code> ou o
+   literal <code>workflow.Edge{...}</code> — não tem atalho de mapa. Confirme que
+   <code>ev.Routes = []string{fmt.Sprint(score)}</code> (a mesma técnica do exemplo
+   de referência <code>routing/int/main.go:52</code>) ainda casa corretamente contra
+   <code>IntRoute</code>, porque a comparação, por baixo, é sempre por string.</p>
+</li>
+<li>
+<p><em>(o exercício central)</em> Ver
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/08-routing/solucao/exercicio-4-llm-router"><code>solucao/exercicio-4-llm-router/</code></a>.
+   Rode o LLM-as-router sobre 10 alertas fixos e meça: em quantas o
+   classificador concorda com <code>classify()</code>? Resultado real, obtido
+   rodando duas vezes: <strong>10/10</strong> nas duas — mas isso reflete que a
+   <code>Instruction</code> do classificador recebeu os mesmos limiares numéricos
+   que <code>classify()</code> usa, não uma capacidade geral do modelo de "sentir"
+   severidade. Tente reescrever a instrução removendo os números exatos
+   (deixando só descrições qualitativas) e rodar de novo — a taxa de
+   concordância deixa de ser 10/10; ver <code>solucao/README.md</code> para a
+   transcrição completa e a discussão.</p>
+</li>
+</ol>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a)</strong> <code>go test ./labs/08-routing/ -v</code> passa, sem rede e sem infra —
+  incluindo <code>TestGraph_Dispatch</code>, que roda o grafo determinístico inteiro
+  via <code>runner.NewInMemory</code> e confirma, para cada classe, que o <strong>nó</strong>
+  certo rodou (prefixo <code>PAGE:</code>/<code>TICKET:</code>/<code>IGNORED:</code> distinguível) — não
+  só que <code>classify()</code> devolve a string certa.</li>
+<li><strong>(b)</strong> Você provou isso na prática, não só leu a afirmação: mis-wire
+  duas arestas do grafo em <code>triage_test.go</code>, rode <code>go test</code>, confirme que
+  ele falha apontando o nó errado, e reverta. (Feito ao construir este
+  lab — ver Passo a passo 1 para a transcrição real da falha.)</li>
+<li><strong>(c)</strong> <code>make run-08</code> produz a saída determinística mostrada no Passo a
+  passo para os três destinos (<code>page</code>/<code>ticket</code>/<code>ignore</code>), sem variação
+  entre execuções.</li>
+<li><strong>(d)</strong> <code>ADK_LAB_ROUTER=llm make run-08</code> roda de ponta a ponta sem
+  erro. O critério aqui <strong>não</strong> é "o LLM classificou certo" — é "o grafo
+  despachou para o nó que a rota emitida indicava", uma propriedade
+  determinística sobre o mecanismo de despacho, independente de o modelo
+  ter acertado a classificação. Você sabe demonstrar isso (instrumentando
+  os nós terminais, como este README fez) mesmo quando o console só
+  mostra o JSON cru do classificador.</li>
+<li><strong>(e)</strong> Você rodou o Exercício 2 de verdade e sabe descrever, sem
+  ambiguidade, o que acontece com uma entrada sem rota casada e sem
+  <code>Default</code>: nem erro, nem travamento — o grafo termina normalmente,
+  silenciosamente, sem agendar nenhum nó sucessor.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADK_LAB_ROUTER=llm make run-08</code> mostra <code>Agent -&gt; {"route":"page"}</code> em vez do texto do nó <code>page</code></td>
+<td>Não é um bug deste lab — é como <code>cmd/launcher/console/console.go:204-268</code> renderiza a saída: ele imprime o texto de <strong>qualquer</strong> evento com <code>Content</code> não-nulo (incluindo o texto bruto do classificador LLM) e marca <code>printedContent = true</code>; a partir daí, o fallback que imprimiria <code>finalOutput</code> (<code>console.go:267-268</code>) nunca dispara, mesmo que o grafo tenha dispatchado corretamente para um nó terminal depois. O exemplo oficial equivalente (<code>reference/adk-go/examples/workflow/routing/llm</code>) tem exatamente o mesmo comportamento — confirmado rodando os dois lado a lado. Para ver o dispatch real acontecendo, instrumente os nós terminais com um print temporário (feito para escrever este README) ou escreva um teste com <code>runner.NewInMemory</code> inspecionando todos os eventos, não só o texto do console.</td>
+</tr>
+<tr>
+<td><code>API_KEY_INVALID</code> rodando <code>ADK_LAB_ROUTER=llm go run ./labs/08-routing console</code> direto (sem <code>make</code>)</td>
+<td>Uma chave antiga no seu shell (<code>GOOGLE_API_KEY</code>/<code>GEMINI_API_KEY</code> exportadas globalmente) está sombreando o valor do <code>.env</code> — <code>internal/labkit.LoadEnv</code> não sobrescreve variáveis já presentes no ambiente. Use <code>env -u GOOGLE_API_KEY -u GEMINI_API_KEY ADK_LAB_ROUTER=llm go run ./labs/08-routing console</code>, ou prefira <code>make run-08</code> (que roda <code>. ./.env</code> antes, sobrescrevendo a variável no subshell do Make).</td>
+</tr>
+<tr>
+<td><code>Warning: Both GOOGLE_API_KEY and GEMINI_API_KEY are set. Using GOOGLE_API_KEY.</code></td>
+<td>Aviso inofensivo do SDK genai — as duas variáveis apontam para o mesmo backend (Gemini API); <code>GOOGLE_API_KEY</code> vence. Não afeta o resultado dos labs.</td>
+</tr>
+<tr>
+<td><code>AGENT_ERROR: expected format "service message errorRatePct" ...</code></td>
+<td>Mesma validação de <code>parseAlert</code> do Lab 07 — o input precisa ser exatamente três campos separados por espaço.</td>
+</tr>
+<tr>
+<td>Um alerta de serviço desconhecido não cai em <code>review</code></td>
+<td>Comportamento esperado, não um bug: <code>classify</code> (<code>triage.go:81-93</code>) trata serviço desconhecido como fallback para <code>RouteTicket</code>, não como uma quarta rota sem aresta — só o Exercício 2 (com uma classe genuinamente sem aresta) alcança <code>review</code>/o dead-end silencioso.</td>
+</tr>
+<tr>
+<td><code>go run ./labs/08-routing console</code> (sem <code>ADK_LAB_ROUTER=llm</code>) não pede <code>.env</code>/API key</td>
+<td>Esperado — o modo determinístico não instancia nenhum modelo; <code>internal/labkit.MustModel</code> só é chamado dentro do <code>if os.Getenv("ADK_LAB_ROUTER") == "llm"</code> em <code>main.go</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p><a href="../09-fanout-fanin/">Lab 09 — Fan-out/fan-in</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

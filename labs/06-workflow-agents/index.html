@@ -1,0 +1,1854 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/06-workflow-agents/">
+      
+      
+        <link rel="prev" href="../05-rag-fundamentos/">
+      
+      
+        <link rel="next" href="../07-graph-basico/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 06 — Workflow agents clássicos - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-06-workflow-agents-classicos" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 06 — Workflow agents clássicos
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../07-graph-basico/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-human-in-the-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../12-rag-hibrido-avaliacao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../14-resiliencia-reflexao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-modos-multiagente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-telemetria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../19-capstone-sre/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-topologia-e-implicita-nao-declarada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A topologia é implícita, não declarada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#outputkey-e-a-unica-forma-de-um-agente-ver-o-anterior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OutputKey é a única forma de um agente "ver" o anterior
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-o-parallelagent-nao-ve-nada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que o parallelagent não vê nada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#loopagent-duas-saidas-independentes-e-o-que-acontece-quando-nenhuma-dispara" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        loopagent: duas saídas independentes, e o que acontece quando nenhuma dispara
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-limite-que-o-lab-07-resolve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O limite que o Lab 07 resolve
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-06-workflow-agents-classicos">Lab 06 — Workflow agents clássicos<a class="headerlink" href="#lab-06-workflow-agents-classicos" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Conhecer <code>agent/workflowagents</code> — <code>sequentialagent</code>, <code>parallelagent</code> e
+<code>loopagent</code> — como a orquestração pré-2.0 do ADK: composição fixa de
+sub-agentes, decidida em código, sem grafo. É deliberadamente mais simples
+(e mais limitada) do que o que vem no Módulo 4: não há routing condicional,
+não há fan-out dinâmico, não há dynamic nodes. <code>loopagent</code> só sai do loop
+quando um sub-agente chama <code>exitlooptool</code>, o que já antecipa o vocabulário
+de controle de fluxo (rotas, condições de parada) que os grafos do Módulo 4
+generalizam. Este lab é a ponte conceitual: dá para fazer bastante coisa
+sem grafo, mas dá para ver exatamente onde essa abordagem começa a doer —
+e o exercício final (4) pede para você tentar expressar um <code>if</code> com essas
+três formas e escrever, com suas próprias palavras, por que não dá.</p>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sequentialagent.New(cfg Config)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/sequentialagent/agent.go#L46"><code>agent/workflowagents/sequentialagent/agent.go:46</code></a></td>
+</tr>
+<tr>
+<td><code>sequentialagent.Config</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/sequentialagent/agent.go#L71"><code>agent/workflowagents/sequentialagent/agent.go:71</code></a></td>
+</tr>
+<tr>
+<td><code>parallelagent.New(cfg Config)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/parallelagent/agent.go#L45"><code>agent/workflowagents/parallelagent/agent.go:45</code></a></td>
+</tr>
+<tr>
+<td>sub-agente do parallel roda em goroutine própria, branch própria</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/parallelagent/agent.go#L82-L88"><code>agent/workflowagents/parallelagent/agent.go:82-88</code></a></td>
+</tr>
+<tr>
+<td><code>loopagent.New(cfg Config)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/loopagent/agent.go#L45"><code>agent/workflowagents/loopagent/agent.go:45</code></a></td>
+</tr>
+<tr>
+<td><code>loopagent.Config.MaxIterations</code> (0 = sem teto)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/loopagent/agent.go#L29-L34"><code>agent/workflowagents/loopagent/agent.go:29-34</code></a></td>
+</tr>
+<tr>
+<td><code>loopAgent.Run</code> — o <code>for {}</code> que decide quando parar</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/loopagent/agent.go#L75-L105"><code>agent/workflowagents/loopagent/agent.go:75-105</code></a></td>
+</tr>
+<tr>
+<td><code>agent.Config</code> (embutido em todo <code>workflowagents.Config.AgentConfig</code>)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/agent.go#L77"><code>agent/agent.go:77</code></a></td>
+</tr>
+<tr>
+<td><code>exitlooptool.New()</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/exitlooptool/tool.go#L33"><code>tool/exitlooptool/tool.go:33</code></a></td>
+</tr>
+<tr>
+<td><code>exitLoop</code> — o que a tool faz de verdade (<code>Actions().Escalate = true</code>)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/exitlooptool/tool.go#L26-L28"><code>tool/exitlooptool/tool.go:26-28</code></a></td>
+</tr>
+<tr>
+<td><code>llmagent.Config.OutputKey</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L334"><code>agent/llmagent/llmagent.go:334</code></a></td>
+</tr>
+<tr>
+<td>onde <code>OutputKey</code> grava no <code>session.State</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L541"><code>agent/llmagent/llmagent.go:541</code></a></td>
+</tr>
+<tr>
+<td><code>{chave?}</code> ausente na Instruction resolve para <code>""</code>, não erro</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/instruction_processor.go#L150-L155"><code>internal/llminternal/instruction_processor.go:150-155</code></a></td>
+</tr>
+<tr>
+<td><code>CheckResult</code> / <code>runPreflightChecks</code> / <code>summarize</code> (fixture <strong>deste lab</strong>, não do ADK)</td>
+<td><a href="checks.go#L11"><code>checks.go:11</code></a>, <a href="checks.go#L68"><code>checks.go:68</code></a>, <a href="checks.go#L128"><code>checks.go:128</code></a></td>
+</tr>
+<tr>
+<td><code>check_deploy_readiness</code> (tool que expõe o fixture a <code>risk_assessor</code>)</td>
+<td><a href="main.go#L92"><code>main.go:92</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>As três variantes têm a mesma forma de construtor — <code>New(cfg Config)
+  (agent.Agent, error)</code> — e cada uma devolve um <code>agent.Agent</code> comum, plugável
+  como sub-agente de qualquer outro agente. Só <code>agent.Config.Name</code> é
+  obrigatório (não-vazio, único na árvore); tudo o mais em <code>agent.Config</code>
+  (<code>Description</code>, <code>SubAgents</code>, callbacks) é opcional.</li>
+<li><code>loopagent</code> não tem uma condição de parada declarativa: o loop roda até um
+  sub-agente chamar a tool de <code>exitlooptool.New()</code>, que sinaliza o fim via
+  <code>ctx.Actions().Escalate = true</code> (mesmo mecanismo interno usado por
+  <code>transfer_to_agent</code>), <strong>ou</strong> até <code>MaxIterations</code> passagens completas pela
+  lista de sub-agentes, o que vier primeiro.</li>
+<li>Note o nome do pacote: <code>agent/workflowagents</code> (plural) aqui é distinto de
+  <code>agent/workflowagent</code> (singular), que aparece no Módulo 4 para envelopar um
+  grafo como agente — pacotes com propósitos diferentes apesar do nome
+  parecido.</li>
+</ul>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="a-topologia-e-implicita-nao-declarada">A topologia é implícita, não declarada<a class="headerlink" href="#a-topologia-e-implicita-nao-declarada" title="Permanent link">&para;</a></h3>
+<p>Nos Labs 07+ (Módulo 4), um grafo declara nós e arestas — inclusive arestas
+condicionais. Aqui, a "topologia" é só qual construtor você escolheu:</p>
+<pre class="mermaid"><code>flowchart TD
+    subgraph seq["sequentialagent — cada um vê o anterior"]
+        direction LR
+        S1["risk_assessor&lt;br/&gt;OutputKey: risk_assessment"] --&gt; S2["rollout_planner&lt;br/&gt;lê {risk_assessment?}&lt;br/&gt;OutputKey: rollout_plan"] --&gt; S3["comms_drafter&lt;br/&gt;lê {risk_assessment?} {rollout_plan?}"]
+    end
+
+    subgraph par["parallelagent — nenhum vê o outro"]
+        direction TB
+        P0["mesma entrada do usuário"] --&gt; P1["risk_assessor"]
+        P0 --&gt; P2["rollout_planner&lt;br/&gt;lê {risk_assessment?} = vazio"]
+        P0 --&gt; P3["comms_drafter&lt;br/&gt;lê {risk_assessment?} {rollout_plan?} = vazios"]
+    end
+
+    subgraph loop["loopagent — repete a lista inteira"]
+        direction LR
+        L1["risk_assessor"] --&gt; L2["rollout_planner"] --&gt; L3["comms_drafter&lt;br/&gt;+ exit_loop tool"]
+        L3 -- "não aprovou&lt;br/&gt;(sem Escalate)" --&gt; L1
+        L3 -- "aprovou (Escalate=true)&lt;br/&gt;OU passagem nº MaxIterations" --&gt; LEND(["fim"])
+    end</code></pre>
+<p>Repare no que <strong>não</strong> existe em nenhuma das três caixas acima: uma aresta
+rotulada "se o deploy estiver bloqueado, vá para X; senão, vá para Y".
+<code>sequentialagent</code> sempre roda os três, na mesma ordem, sempre. <code>parallelagent</code>
+sempre roda os três, ao mesmo tempo, sempre. <code>loopagent</code> sempre roda a lista
+inteira, do início, a cada passagem — não existe "pule o risk_assessor na
+segunda vez porque já sei o risco". A única forma de aproximar um <code>if</code> com
+estas três primitivas é aninhar um <code>llmagent</code> "roteador" que decide, por
+prosa e <code>transfer_to_agent</code>, qual sub-árvore chamar — o que o Lab 02 já
+mostra sendo frágil (depende do modelo interpretar a instrução certo) e que
+os grafos do Lab 07+ substituem por uma aresta condicional <strong>de verdade</strong>,
+avaliada em código Go, não em linguagem natural. Ver Exercício 4.</p>
+<h3 id="outputkey-e-a-unica-forma-de-um-agente-ver-o-anterior"><code>OutputKey</code> é a única forma de um agente "ver" o anterior<a class="headerlink" href="#outputkey-e-a-unica-forma-de-um-agente-ver-o-anterior" title="Permanent link">&para;</a></h3>
+<p><code>OutputKey</code> (<code>llmagent.go:334</code>) grava o texto final de um turno em
+<code>session.State[chave]</code> (<code>llmagent.go:541</code>) como um <code>StateDelta</code> no evento —
+a mesma mecânica de state do Lab 03: não é uma variável mutável, é a soma
+dos deltas dos eventos já acontecidos, na ordem em que aconteceram. A
+Instruction do próximo agente lê essa chave por template: <code>{risk_assessment?}</code>.
+O <code>?</code> é obrigatório aqui pelo mesmo motivo do Lab 02/03 — sem ele, o agente
+falha com <code>state key does not exist</code> se a chave ainda não existe; com ele,
+uma chave ausente resolve para <code>""</code> silenciosamente
+(<code>instruction_processor.go:150-155</code>).</p>
+<p>No <code>sequentialagent</code>, isso funciona porque a ordem é <strong>garantida</strong>:
+<code>risk_assessor</code> termina, grava <code>risk_assessment</code>, <em>depois</em>
+<code>rollout_planner</code> começa e lê essa chave já preenchida.</p>
+<h3 id="por-que-o-parallelagent-nao-ve-nada">Por que o <code>parallelagent</code> não vê nada<a class="headerlink" href="#por-que-o-parallelagent-nao-ve-nada" title="Permanent link">&para;</a></h3>
+<p><code>parallelagent.run</code> (<code>agent.go:82-88</code>) lança uma goroutine por sub-agente,
+<strong>todas antes de qualquer uma delas terminar</strong> — cada goroutine monta seu
+próprio <code>InvocationContext</code> (com uma branch de sessão própria) e chama
+<code>subAgent.Run(subCtx)</code> imediatamente. Não existe uma barreira esperando
+<code>risk_assessor</code> terminar antes de <code>rollout_planner</code> montar sua Instruction:
+os três leem o <code>session.State</code> (para resolver <code>{risk_assessment?}</code> etc.) no
+mesmo instante em que começam, e nesse instante nenhum dos três ainda
+escreveu nada. <code>rollout_planner</code> e <code>comms_drafter</code>, no modo <code>parallel</code> deste
+lab, sempre veem <code>{risk_assessment?}</code> (e <code>{rollout_plan?}</code>) como string
+vazia — não por azar de escalonamento, mas porque a arquitetura do
+<code>parallelagent</code> não dá NENHUMA garantia de ordem entre sub-agentes que rodam
+concorrentemente sobre a mesma sessão. É o motivo de a tool
+<code>check_deploy_readiness</code> estar <strong>só</strong> no <code>risk_assessor</code>, e não nos três:
+dar a mesma tool a todos disfarçaria essa limitação — cada um investigaria
+por conta própria e o resultado pareceria coordenado, quando na verdade
+seria trabalho redundante. Com a tool num só, a incapacidade de os outros
+dois enxergarem o resultado dele fica visível. Ver Exercício 2 para
+reproduzir isso e confirmar contra a saída real.</p>
+<h3 id="loopagent-duas-saidas-independentes-e-o-que-acontece-quando-nenhuma-dispara"><code>loopagent</code>: duas saídas independentes, e o que acontece quando nenhuma dispara<a class="headerlink" href="#loopagent-duas-saidas-independentes-e-o-que-acontece-quando-nenhuma-dispara" title="Permanent link">&para;</a></h3>
+<p><code>loopAgent.Run</code> (<code>agent.go:75-105</code>) é dois mecanismos empilhados, não um:</p>
+<ol>
+<li><strong><code>Actions.Escalate</code></strong> — checado logo depois de <strong>cada evento</strong> de
+   <strong>cada</strong> sub-agente (<code>agent.go:88</code>), não só no fim de uma passagem. A
+   única forma de um evento carregar <code>Escalate=true</code> é uma tool chamar
+   <code>ctx.Actions().Escalate = true</code> — é literalmente tudo que
+   <code>exitlooptool.exitLoop</code> faz (<code>tool.go:26-28</code>), junto com
+   <code>SkipSummarization = true</code> (que evita um turno extra de "resumo" depois
+   da chamada da tool — na prática, quando o modelo chama <code>exit_loop</code>
+   diretamente, sem texto antes, você não vê nenhum texto novo impresso
+   naquela passagem; ver Passo a passo).</li>
+<li><strong><code>MaxIterations</code></strong> — conta <strong>passagens completas pela lista inteira de
+   sub-agentes</strong> (<code>agent.go:97-100</code>), não chamadas de LLM individuais. Com 3
+   sub-agentes e <code>MaxIterations: 3</code> (o valor deste lab), o corpo do loop
+   pode chamar o modelo até 9 vezes antes de parar por teto.</li>
+</ol>
+<p>Por que este lab põe <strong>os três</strong> agentes no corpo do loop, e não só um
+crítico? Porque é o arranjo que torna o item 2 visível. Com um agente só, os
+dois mecanismos ficam indistinguíveis — "3 iterações" e "3 chamadas de
+modelo" viram a mesma coisa, e você não descobre que <code>MaxIterations</code> conta
+passagens. Com três, o teto de 3 vira até 9 chamadas, e a diferença aparece
+sozinha na saída. O custo é que o loop refaz trabalho que já estava pronto;
+o Exercício 3 explora justamente isso.</p>
+<p>Se nenhuma tool com <code>Escalate=true</code> existir em nenhum sub-agente <strong>e</strong>
+<code>MaxIterations == 0</code> (o zero value — "se não seta, roda pra sempre" é
+literal, não default-safe), o <code>for {}</code> de <code>agent.go:79</code> não tem nenhuma
+condição de parada alcançável: cada passagem individual termina normalmente
+(o sub-agente responde), mas o loop em volta dela nunca decide parar. Isso
+não é um bug — é a consequência direta e documentada
+(<code>loopagent/agent.go:29-34</code>) de omitir as duas saídas ao mesmo tempo. O
+Exercício 3, com solução em
+<a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/06-workflow-agents/solucao/exercicio-3-loop"><code>solucao/exercicio-3-loop/</code></a>, reproduz
+exatamente isso e mostra a saída real: 17 respostas do modelo em 25s, sem
+nenhuma delas parar o processo sozinha.</p>
+<h3 id="o-limite-que-o-lab-07-resolve">O limite que o Lab 07 resolve<a class="headerlink" href="#o-limite-que-o-lab-07-resolve" title="Permanent link">&para;</a></h3>
+<p>As três formas aqui são <em>fixas em tempo de construção</em>: você escolhe
+<code>sequentialagent</code>, <code>parallelagent</code> ou <code>loopagent</code> ao escrever <code>main.go</code>, e
+essa escolha não muda com o conteúdo da conversa. Não existe "rode
+<code>rollout_planner</code> só se <code>risk_assessor</code> disse CLEARED, senão pare aqui e
+avise" — a mais perto que se chega é <code>rollout_planner</code> receber um
+<code>risk_assessment</code> que diz BLOCKED e reagir em <strong>prosa</strong>, o que só funciona
+porque a <code>Instruction</code> deste lab pede explicitamente esse comportamento
+(veja o <code>"DO NOT DEPLOY YET"</code> na Instruction de <code>rollout_planner</code>,
+<code>main.go:131</code>) — é o modelo decidindo obedecer, não o framework decidindo
+não chamar o agente. O Lab 07 introduz um grafo de verdade: nós e arestas
+declarados em código Go, com arestas condicionais avaliadas por uma função
+sua (não pelo LLM), que é exatamente o <code>if</code> que este lab prova, no
+Exercício 4, não existir aqui.</p>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<p>Este lab não tem "ingest" nem infraestrutura — é só <code>go run</code> com um
+<code>ADK_LAB_WORKFLOW</code> diferente.</p>
+<ol>
+<li><strong>Rodar os testes puros (sem LLM).</strong></li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/06-workflow-agents/<span class="w"> </span>-v
+</span></code></pre></div>
+<p><code>runPreflightChecks</code>/<code>summarize</code> são funções puras sobre o fixture
+   <code>deployFleet</code> (<code>checks.go</code>) — mesmos 4 serviços do <code>serviceFleet</code> do Lab
+   01 (<code>checkout-api</code>, <code>payments-worker</code>, <code>search-indexer</code>, <code>auth-gateway</code>),
+   com os mesmos valores de <code>Status</code>/<code>Region</code>/<code>ErrorRatePct</code>, e consistente
+   com o corpus do Lab 05: <code>checkout-api</code> falha <code>recent_deploy_incident</code>
+   porque <code>postmortem-2026-05-checkout-deploy.md</code> documenta um SEV1 causado
+   por deploy; <code>auth-gateway</code> está em <code>outage</code> mas seu postmortem
+   (<code>postmortem-2026-03-auth-outage.md</code>, cache de JWKS) não foi causado por
+   deploy, então passa nesse check específico.</p>
+<ol>
+<li><strong>Modo <code>sequential</code> (default) — o caminho feliz do encadeamento.</strong></li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;vamos fazer deploy do checkout-api&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>make<span class="w"> </span>run-06
+</span></code></pre></div>
+<p>Rodado de verdade: <code>risk_assessor</code> chamou <code>check_deploy_readiness</code>,
+   reportou 1 aprovado / 2 falhos / <strong>BLOQUEADO</strong>; <code>rollout_planner</code>, lendo
+   <code>{risk_assessment?}</code> já preenchido, abriu a resposta com <strong>"DO NOT DEPLOY
+   YET"</strong> e nomeou os dois checks bloqueantes, em vez de um plano de rollout
+   normal; <code>comms_drafter</code>, lendo os dois anteriores, escreveu um comunicado
+   também dizendo BLOQUEADO e "não há um plano de rollback ativo... porque
+   o deploy está bloqueado". As três respostas concordam porque cada uma
+   literalmente leu a anterior.</p>
+<ol>
+<li><strong>Modo <code>parallel</code> — a mesma pergunta, isolada três vezes.</strong></li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">ADK_LAB_WORKFLOW</span><span class="o">=</span>parallel<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;echo &quot;vamos fazer deploy do checkout-api&quot; | make run-06&#39;</span>
+</span></code></pre></div>
+<p>Rodado de verdade (ordem de chegada real, não determinística):
+   <code>rollout_planner</code> respondeu primeiro — <strong>"Não tenho uma avaliação de
+   risco... não posso planejar o rollout de forma responsável sem esses
+   dados"</strong>; <code>comms_drafter</code> em seguida — <strong>"Não foi possível gerar a
+   mensagem... estão faltando o Risk Assessment e o Rollout Plan"</strong>; só
+   então <code>risk_assessor</code> terminou de investigar e reportou BLOQUEADO — tarde
+   demais para os outros dois, que já haviam respondido. Ver Exercício 2.</p>
+<ol>
+<li><strong>Modo <code>loop</code> — dois cenários reais, dois desfechos diferentes.</strong></li>
+</ol>
+<p>Com um serviço bloqueado (<code>checkout-api</code>):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">ADK_LAB_WORKFLOW</span><span class="o">=</span>loop<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;echo &quot;vamos fazer deploy do checkout-api&quot; | make run-06&#39;</span>
+</span></code></pre></div>
+<p>Rodado de verdade: <strong>3 passagens completas</strong> (o teto de <code>MaxIterations</code>
+   deste lab). Em nenhuma das três <code>comms_drafter</code> chamou <code>exit_loop</code> — o
+   texto da 3ª passagem diz explicitamente <em>"não chamarei a função
+   exit_loop"</em>, porque <code>rollout_planner</code>, vendo um risco BLOQUEADO, nunca
+   produziu um plano com estágio de canary + comando de rollback (só o
+   "DO NOT DEPLOY YET"), e a condição de aprovação exige os dois. <strong>Saiu
+   por <code>MaxIterations</code>, não por <code>exitlooptool</code>.</strong></p>
+<p>Com um serviço saudável (<code>search-indexer</code>):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">ADK_LAB_WORKFLOW</span><span class="o">=</span>loop<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;echo &quot;vamos fazer deploy do search-indexer&quot; | make run-06&#39;</span>
+</span></code></pre></div>
+<p>Rodado de verdade: <code>risk_assessor</code> reportou CLEARED, <code>rollout_planner</code>
+   escreveu um plano completo (canary 5%/30min → 25%/50% → 100%, com
+   <code>kubectl rollout undo</code> e <code>helm rollback</code> como comandos de rollback), e
+   depois disso <strong>nenhum texto novo apareceu no console</strong> — <code>comms_drafter</code>
+   aprovou na 1ª passagem chamando <code>exit_loop</code> diretamente (sem prosa antes),
+   e <code>SkipSummarization=true</code> (ver Teoria) suprimiu qualquer turno de texto
+   subsequente. <strong>Saiu por <code>exitlooptool</code>, na 1ª passagem</strong> — o processo
+   voltou ao prompt sem um "aprovado!" visível, o que é surpreendente na
+   primeira vez que você vê, e é exatamente o comportamento documentado da
+   tool, não um bug deste lab.</p>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><em>(fácil)</em> Em <code>main.go</code>, dentro do <code>case "", "sequential":</code>, troque a
+   ordem de <code>SubAgents</code> no <code>sequentialagent.Config</code> para
+   <code>[]agent.Agent{rolloutPlanner, riskAssessor, commsDrafter}</code> e rode de
+   novo com <code>checkout-api</code>. <code>rollout_planner</code> agora roda <strong>primeiro</strong>, antes
+   de <code>risk_assessment</code> existir — sua Instruction lê <code>{risk_assessment?}</code>
+   vazio. Observe a resposta real: ela deveria dizer explicitamente que não
+   tem avaliação de risco para trabalhar (a Instruction pede isso), em vez
+   de inventar uma. Esse é o efeito de <code>OutputKey</code> na prática: a ordem da
+   lista <strong>é</strong> a topologia, não uma sugestão. Reverta a ordem depois.</p>
+</li>
+<li>
+<p><em>(fácil)</em> Rode o modo <code>parallel</code> (Passo a passo, item 3) e leia as três
+   respostas. Confirme, na resposta de <code>rollout_planner</code> e de
+   <code>comms_drafter</code>, que elas dizem — em texto, não por inferência sua — que
+   não têm a informação do agente anterior. Depois some <code>Description</code> de
+   cada um dos três com <code>grep -n "Description:" main.go</code>: seria razoável um
+   humano lendo só essas descrições esperar que os três "conversassem"
+   entre si no modo <code>parallel</code>? Escreva, em uma frase, por que a resposta é
+   não — a isolação está na composição (<code>parallelagent</code>), não em nada que
+   as Instructions ou Descriptions dos agentes dizem.</p>
+</li>
+<li>
+<p><em>(quebrado de propósito, antecipado)</em> Um <code>loopagent</code> <strong>sem</strong>
+   <code>MaxIterations</code> e <strong>sem</strong> <code>exitlooptool</code> em nenhum sub-agente. O que
+   acontece, e por quê? Não adivinhe — rode a solução, que já embrulha isso
+   num timeout de demonstração para não gastar cota de API para sempre:</p>
+</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>go<span class="w"> </span>run<span class="w"> </span>./labs/06-workflow-agents/solucao/exercicio-3-loop
+</span></code></pre></div>
+<p>Antes de rodar, leia o comentário de topo de
+   <a href="solucao/exercicio-3-loop/main.go"><code>solucao/exercicio-3-loop/main.go</code></a> —
+   ele explica exatamente qual linha de <code>loopagent.Run</code> nunca é alcançada
+   neste caso, e por quê o timeout ali NÃO é parte da lição, só uma
+   necessidade prática de rodar a demo. Solução comentada:
+   <a href="solucao/"><code>solucao/README.md</code></a>.</p>
+<ol>
+<li><em>(o exercício central)</em> Tente expressar, só com <code>sequentialagent</code>,
+   <code>parallelagent</code> e <code>loopagent</code> (sem escrever um <code>llmagent</code> roteador que
+   decide por prosa), a seguinte regra: "se <code>risk_assessor</code> disser BLOCKED,
+   rode só <code>comms_drafter</code> avisando do bloqueio; se disser CLEARED, rode
+   <code>rollout_planner</code> e depois <code>comms_drafter</code>". Você vai esbarrar em: (a)
+   <code>sequentialagent</code>/<code>parallelagent</code>/<code>loopagent</code> sempre rodam <strong>toda</strong> a
+   <code>SubAgents</code> que você deu a eles — não existe um campo tipo <code>SkipIf</code> em
+   <code>agent.Config</code> (<code>agent.go:77-107</code>, releia a lista de campos: não tem); e
+   (b) <code>loopagent</code> decide "continuar ou não" só pelo binário
+   <code>Escalate</code>/não-<code>Escalate</code> de uma tool, não por qual branch tomar em
+   seguida — não dá para usar o mesmo mecanismo para escolher <strong>entre</strong>
+   <code>rollout_planner</code> e "pular direto pro aviso". Escreva, com suas próprias
+   palavras (2-3 frases), por que essas três primitivas não têm uma aresta
+   condicional embutida — e o que teria que existir no framework para ter
+   uma (dica: é exatamente o que o Lab 07 chama de nó condicional).</li>
+</ol>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a)</strong> <code>go test ./labs/06-workflow-agents/ -v</code> passa, sem rede e sem
+  infra — <code>runPreflightChecks</code>/<code>summarize</code> são funções puras. Verificado:
+  <code>TestRunPreflightChecks_KnownService</code>, <code>TestRunPreflightChecks_UnknownService</code>,
+  <code>TestSummarize</code> e <code>TestSummarize_MatchesRunPreflightChecks</code> — 4 tipos de
+  teste, incluindo o caso de slice vazio (<code>summarize(nil)</code> = <code>(0, 0,
+  false)</code>, sem pânico).</li>
+<li><strong>(b)</strong> Os três modos rodam de ponta a ponta contra a API real —
+  <code>sequential</code> (default), <code>ADK_LAB_WORKFLOW=parallel</code> e
+  <code>ADK_LAB_WORKFLOW=loop</code> — sem erro de execução. Saída real de cada um no
+  Passo a passo, itens 2-4.</li>
+<li><strong>(c)</strong> Você consegue apontar, sem ambiguidade, qual das três formas
+  <strong>não</strong> consegue expressar um <code>if</code> — a resposta é "nenhuma das três",
+  não "a <code>loopagent</code>, porque tem uma tool de saída" (a tool de saída decide
+  só <em>quando parar</em>, nunca <em>qual caminho seguir</em>). Se você concluiu isso
+  sem olhar a Teoria, o Exercício 4 vai confirmar formalmente.</li>
+<li><strong>(d)</strong> No modo <code>loop</code>, você sabe dizer, para uma pergunta sobre
+  <code>checkout-api</code> (bloqueado) e uma sobre <code>search-indexer</code> (saudável), qual
+  dos dois mecanismos de saída disparou em cada caso — <code>MaxIterations</code> no
+  primeiro, <code>exitlooptool</code> no segundo. Ambos observados de verdade neste
+  README (Passo a passo, item 4).</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unknown ADK_LAB_WORKFLOW "..."</code> e o processo sai com status 1</td>
+<td>Só <code>""</code>, <code>"sequential"</code>, <code>"parallel"</code> e <code>"loop"</code> são aceitos (<code>main.go</code>, <code>switch mode</code>) — checar erro de digitação na env var.</td>
+</tr>
+<tr>
+<td>No modo <code>loop</code>, o processo volta ao prompt sem nenhum texto novo de <code>comms_drafter</code></td>
+<td>Comportamento esperado quando o modelo aprova chamando <code>exit_loop</code> diretamente, sem prosa antes: <code>SkipSummarization=true</code> (<code>exitlooptool/tool.go:28</code>) suprime o turno de resumo que viria depois da tool call. Não é um bug — é o mesmo caso do Passo a passo, item 4, com <code>search-indexer</code>.</td>
+</tr>
+<tr>
+<td>No modo <code>loop</code>, 3 passagens completas e nunca sai por <code>exit_loop</code></td>
+<td>Esperado quando <code>risk_assessor</code> reporta BLOCKED: <code>rollout_planner</code>, seguindo sua própria Instruction, nunca escreve um plano com canary+rollback quando o risco está bloqueado (escreve "DO NOT DEPLOY YET" em vez disso) — e a condição de aprovação de <code>comms_drafter</code> exige exatamente canary+rollback. Sai por <code>MaxIterations</code>. Ver Passo a passo, item 4.</td>
+</tr>
+<tr>
+<td>No modo <code>parallel</code>, <code>rollout_planner</code>/<code>comms_drafter</code> dizem explicitamente que não têm a informação de que precisam</td>
+<td>Não é um erro — é o ponto do Exercício 2. Isolação entre sub-agentes concorrentes é uma propriedade do <code>parallelagent</code> (goroutines lançadas antes de qualquer uma terminar), não algo que este lab tenta esconder.</td>
+</tr>
+<tr>
+<td><code>go run ./labs/06-workflow-agents/solucao/exercicio-3-loop</code> "trava"</td>
+<td>Não trava — está rodando de verdade um <code>loopagent</code> sem teto, chamando o modelo repetidamente. Ele mesmo se encerra em ~25s (o <code>demoTimeout</code> da demo, não do ADK). Ctrl+C encerra antes, se preferir.</td>
+</tr>
+<tr>
+<td><code>API_KEY_INVALID</code> mesmo com <code>.env</code> correto</td>
+<td>O ambiente do shell sombreia o <code>.env</code> — <code>labkit.LoadEnv</code> só define uma variável que ainda não existe no processo. <code>make run-06</code> não sofre disso (<code>set -a &amp;&amp; . ./.env</code>); um <code>go run</code> direto sim. Use <code>env -u GOOGLE_API_KEY -u GEMINI_API_KEY go run ./labs/06-workflow-agents</code>. Mesmo aviso do Lab 05.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p><a href="../07-graph-basico/">Lab 07 — Graph workflow básico</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

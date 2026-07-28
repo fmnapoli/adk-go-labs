@@ -1,0 +1,2280 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/11-human-in-the-loop/">
+      
+      
+        <link rel="prev" href="../10-dynamic-nodes/">
+      
+      
+        <link rel="next" href="../12-rag-hibrido-avaliacao/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 11 — Human-in-the-loop - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-11-human-in-the-loop" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 11 — Human-in-the-loop
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../06-workflow-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../07-graph-basico/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#de-onde-vem-o-interruptid-e-por-que-ele-existe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        De onde vem o InterruptID, e por que ele existe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-que-o-console-launcher-faz-com-um-interrupt-pendente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que o console launcher faz com um interrupt pendente
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#handoff-re-entry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Handoff × re-entry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-que-ctxresumedinput-devolve-exatamente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que ctx.ResumedInput devolve, exatamente
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-hitl-duravel-exige-sessionservice-persistente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que HITL durável exige session.Service persistente
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../12-rag-hibrido-avaliacao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../14-resiliencia-reflexao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-modos-multiagente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-telemetria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../19-capstone-sre/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#de-onde-vem-o-interruptid-e-por-que-ele-existe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        De onde vem o InterruptID, e por que ele existe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-que-o-console-launcher-faz-com-um-interrupt-pendente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que o console launcher faz com um interrupt pendente
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#handoff-re-entry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Handoff × re-entry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-que-ctxresumedinput-devolve-exatamente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que ctx.ResumedInput devolve, exatamente
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-hitl-duravel-exige-sessionservice-persistente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que HITL durável exige session.Service persistente
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-11-human-in-the-loop">Lab 11 — Human-in-the-loop<a class="headerlink" href="#lab-11-human-in-the-loop" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Pausar um grafo no meio da execução para esperar uma resposta humana, com
+<code>workflow.NewRequestInputEvent</code> e <code>session.RequestInput</code> — cuja <code>InterruptID</code>
+correlaciona o pedido de input com a resposta que volta depois, possivelmente
+num processo diferente. O lab cobre as duas formas de retomar: handoff
+(um <code>FunctionResponse</code> do usuário mirando o <code>InterruptID</code>, processado como
+qualquer outro turno) e re-entry (o nó é reativado e lê a resposta via
+<code>ctx.ResumedInput(interruptID)</code>, sem esperar um turno de conversa novo). A
+prova de durabilidade real: matar o processo com o grafo pausado, subir de
+novo, retomar pelo <code>InterruptID</code> e o nó continuar exatamente de onde parou —
+sem isso, HITL seria só um <code>select</code> bloqueante, não algo que sobrevive a um
+restart.</p>
+<p>Grafo deste lab: <code>plan → approve (HITL) → execute</code> — um plano de restart de
+serviço (<code>plan</code>, reusando os mesmos 4 serviços/números de
+<a href="../01-tools/sre.go"><code>labs/01-tools/sre.go</code></a>'s <code>serviceFleet</code>) que pausa
+esperando aprovação humana (<code>approve</code>) antes de <code>execute</code> disparar o
+restart. Sem LLM, sem chave — o motor de workflow não precisa de nenhum dos
+dois para pausar e retomar.</p>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NewRequestInputEvent(ctx, req) *session.Event</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L72"><code>workflow/request_input.go:72</code></a></td>
+</tr>
+<tr>
+<td><code>ResumeOrRequestInput(ctx, emit, req) (any, error)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L123"><code>workflow/request_input.go:123</code></a></td>
+</tr>
+<tr>
+<td><code>session.RequestInput</code> (<code>InterruptID</code>, <code>ResponseSchema</code>, <code>Payload</code>)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L178"><code>session/session.go:178</code></a></td>
+</tr>
+<tr>
+<td><code>NodeConfig.RerunOnResume *bool</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L66"><code>workflow/config.go:66</code></a></td>
+</tr>
+<tr>
+<td><code>Workflow.Resume(ctx, state, responses)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/resume.go#L73"><code>workflow/resume.go:73</code></a></td>
+</tr>
+<tr>
+<td><code>ErrInvalidResumeResponse</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/resume.go#L34"><code>workflow/resume.go:34</code></a></td>
+</tr>
+<tr>
+<td><code>ErrNothingToResume</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/resume.go#L43"><code>workflow/resume.go:43</code></a></td>
+</tr>
+<tr>
+<td><code>Context.ResumedInput(interruptID string) (any, bool)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L208"><code>agent/context.go:208</code></a></td>
+</tr>
+<tr>
+<td><code>Workflow.ReconstructRunState(sess, invocationID)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/persistence.go#L80"><code>workflow/persistence.go:80</code></a></td>
+</tr>
+<tr>
+<td><code>RunState</code> / <code>NodeState.Interrupts</code> / <code>NodeState.ResumedInputs</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/state.go#L156"><code>workflow/state.go:156</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/state.go#L117"><code>:117</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/state.go#L150"><code>:150</code></a></td>
+</tr>
+<tr>
+<td><code>workflowAgent.run</code> / <code>.detectResume</code> (dispatch Run × Resume)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L96"><code>agent/workflowagent/workflow.go:96</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L125"><code>:125</code></a></td>
+</tr>
+<tr>
+<td><code>resolveInvocationID</code> (reusa o invocation ID que pausou)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/runner/run_node.go#L370"><code>runner/run_node.go:370</code></a></td>
+</tr>
+<tr>
+<td><code>WorkflowInputFunctionCallName</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L36"><code>workflow/request_input.go:36</code></a></td>
+</tr>
+<tr>
+<td>console launcher: <code>collectPendingInterrupts</code> / <code>buildInterruptResponse</code> / <code>workflowInputResponseFromUserInput</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/hitl.go#L42"><code>cmd/launcher/console/hitl.go:42</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/hitl.go#L108"><code>:108</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/hitl.go#L167"><code>:167</code></a></td>
+</tr>
+<tr>
+<td>console launcher sempre cria sessão nova (sem retomar por ID)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/console.go#L94"><code>cmd/launcher/console/console.go:94</code></a></td>
+</tr>
+<tr>
+<td><code>Approval</code>, <code>parseApproval</code> (fixture <strong>deste lab</strong>)</td>
+<td><a href="approval.go"><code>approval.go</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>ResumeOrRequestInput</code> (usada pelo nó <code>approve</code> deste lab) encapsula o
+  padrão comum: se <code>ctx.ResumedInput(req.InterruptID)</code> tiver algo
+  (re-entry), devolve direto; caso contrário, emite o <code>RequestInputEvent</code> e
+  devolve <code>workflow.ErrNodeInterrupted</code>, o sentinel que o motor lê para
+  pausar o nó (<code>NodeWaiting</code>) em vez de tratar como falha.</li>
+<li>Handoff e re-entry não são dois mecanismos separados — são duas formas de
+  o motor entregar a MESMA resposta validada ao grafo depois do resume;
+  <code>NodeConfig.RerunOnResume</code> é a única chave que escolhe entre elas
+  (<code>&amp;false</code> = handoff, <code>&amp;true</code> = re-entry, <code>nil</code> = handoff hoje). Este lab
+  alterna com <code>ADK_LAB_HITL=handoff|reentry</code> (default <code>handoff</code>).</li>
+<li>Durabilidade vem do par sessão + workflow state persistidos juntos: o
+  <code>InterruptID</code> sozinho não ajuda se o <code>session.Service</code> em uso for
+  <code>session.InMemoryService()</code> (Lab 03) — este lab só prova durabilidade de
+  verdade rodando sobre <code>session/database</code> (SQLite).</li>
+</ul>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="de-onde-vem-o-interruptid-e-por-que-ele-existe">De onde vem o <code>InterruptID</code>, e por que ele existe<a class="headerlink" href="#de-onde-vem-o-interruptid-e-por-que-ele-existe" title="Permanent link">&para;</a></h3>
+<p><code>InterruptID</code> é a chave de correlação entre "um nó pediu um input" e "uma
+resposta chegou depois, talvez num turno diferente, talvez num PROCESSO
+diferente". <code>NewRequestInputEvent</code>
+(<a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L72-L114"><code>request_input.go:72-114</code></a>,
+lido por inteiro antes deste lab) gera um UUID automaticamente se
+<code>req.InterruptID</code> vier vazio — mas o godoc recomenda um prefixo legível
+mais um UUID (<code>"approve_restart-" + uuid.NewString()</code>, o padrão de
+<a href="https://github.com/google/adk-go/blob/v2.1.0/examples/workflow/hitl_simple/main.go#L59-L61"><code>examples/workflow/hitl_simple</code></a>)
+ou, quando o mesmo nó pode reativar várias vezes na MESMA corrida
+(re-entry), um id estável <strong>dentro da corrida</strong> — <code>ctx.InvocationID()</code>, o
+padrão de
+<a href="https://github.com/google/adk-go/blob/v2.1.0/examples/workflow/hitl_rerun/main.go#L56-L61"><code>examples/workflow/hitl_rerun</code></a>
+e o que <code>approveFn</code> (<code>main.go</code>) usa aqui:</p>
+<div class="language-go highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nx">InterruptID</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;approve_restart-&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">ctx</span><span class="p">.</span><span class="nx">InvocationID</span><span class="p">(),</span>
+</span></code></pre></div>
+<p>Isso funciona nos dois modos deste lab porque <code>resolveInvocationID</code>
+(<code>runner/run_node.go:370-383</code>, chamada tanto no caminho de agente comum
+quanto no de <code>RunNode</code> — <code>runner/runner.go:285</code>) <strong>reusa</strong> o invocation ID
+da corrida que pausou sempre que o turno seguinte carrega um
+<code>FunctionResponse</code> cujo ID casa com um <code>FunctionCall</code> já no histórico —
+então <code>ctx.InvocationID()</code> é o MESMO valor em todas as reativações de UMA
+corrida, mas um valor NOVO a cada corrida fresca (evitando o problema que
+o godoc de <code>RequestInput.InterruptID</code> avisa: um ID fixo reusado entre
+corridas faz a Dev UI achar que a pergunta já foi respondida e não
+re-perguntar).</p>
+<p>O <code>InterruptID</code> viaja de três formas ao mesmo tempo, todas fixadas por
+<code>NewRequestInputEvent</code>:</p>
+<ol>
+<li><code>Event.RequestedInput.InterruptID</code> — o campo dedicado que
+   <code>Workflow.Resume</code> lê para casar uma resposta com o nó certo.</li>
+<li><code>Event.LLMResponse.Content</code> carrega um <code>FunctionCall</code> sintético
+   (<code>Name: WorkflowInputFunctionCallName</code>, <code>ID: InterruptID</code>) — é isso que
+   faz o dispatch genérico de FunctionResponse-por-ID do runtime (o mesmo
+   mecanismo do <code>toolconfirmation</code>) rotear a resposta humana de volta pro
+   agente de workflow certo, sem o workflow precisar de tratamento
+   especial no runner.</li>
+<li><code>Event.LongRunningToolIDs = []string{InterruptID}</code> — é o que faz
+   <code>Event.IsFinalResponse()</code> devolver <code>true</code> mesmo sem texto (
+   <code>session.go:212-221</code>), terminando o loop do agente depois de emitir o
+   pedido, e é o que <code>resolveInvocationID</code>/<code>findEventByFunctionCallID</code>
+   escaneiam pra saber "este <code>FunctionResponse</code> responde a um pedido que
+   pausou uma corrida".</li>
+</ol>
+<h3 id="o-que-o-console-launcher-faz-com-um-interrupt-pendente">O que o console launcher faz com um interrupt pendente<a class="headerlink" href="#o-que-o-console-launcher-faz-com-um-interrupt-pendente" title="Permanent link">&para;</a></h3>
+<p><code>cmd/launcher/console/hitl.go</code> (lido por inteiro antes deste lab) é o
+adaptador texto-puro entre esse protocolo de eventos e um humano digitando
+num terminal:</p>
+<ul>
+<li><code>collectPendingInterrupts</code> (<code>hitl.go:42-88</code>) varre os eventos do turno
+  que acabou de rodar por <code>FunctionCall</code>s referenciados em
+  <code>LongRunningToolIDs</code>, dedupando por ID (streaming SSE pode emitir o
+  mesmo <code>FunctionCall</code> mais de uma vez em chunks parciais).</li>
+<li><code>renderWorkflowInputPrompt</code>/<code>workflowInputResponseFromUserInput</code>
+  (<code>hitl.go:132-176</code>) fazem o par pergunta/resposta especificamente para
+  <code>WorkflowInputFunctionCallName</code>: imprimem <code>Message</code>/<code>Payload</code>/
+  <code>ResponseSchema</code>, e — <strong>achado real, testado rodando este lab</strong> — só
+  usam a linha digitada COMO O OBJETO INTEIRO se ela for JSON válido; uma
+  palavra solta (<code>approve</code>) vira <code>{"payload": "approve"}</code>, uma STRING sob
+  <code>"payload"</code>, não um objeto com <code>"decision"</code>. Contra
+  <code>approvalResponseSchema</code> (que exige um objeto), isso falha com
+  <code>ErrInvalidResumeResponse</code> (<code>type: approve has type "string", want
+  "object"</code> — texto real, ver Troubleshooting). Responder a este lab pelo
+  console exige digitar JSON: <code>{"decision":"approve"}</code>.</li>
+<li><code>console.go:149-198</code> guarda <code>pendingInterrupts</code> numa variável <strong>em
+  memória</strong>, local ao loop do REPL — é isso que permite ao console
+  resolver pause/resume inteiramente DENTRO de um processo (nenhuma
+  chamada a <code>Workflow.Resume</code> acontece "por fora"; ela é disparada pelo
+  <code>workflowAgent.run</code>/<code>detectResume</code> normal, <code>agent/workflowagent/workflow.go:96-156</code>,
+  quando o próximo turno chega com um <code>FunctionResponse</code>). Essa mesma
+  variável em memória é exatamente o que NÃO sobrevive a matar o processo
+  — daí o driver <code>resume &lt;id&gt;</code> deste lab (Passo a passo 6).</li>
+</ul>
+<h3 id="handoff-re-entry">Handoff × re-entry<a class="headerlink" href="#handoff-re-entry" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Handoff (<code>RerunOnResume = &amp;false</code>, default do motor)</th>
+<th>Re-entry (<code>RerunOnResume = &amp;true</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O nó que pediu o input roda de novo no resume?</td>
+<td><strong>Não.</strong> <code>Workflow.Resume</code> marca o nó <code>NodeCompleted</code> direto (<code>resume.go:167-179</code>)</td>
+<td><strong>Sim.</strong> O nó é reativado do zero (<code>resume.go:155-166</code>, via <code>scheduleResumedNode</code>)</td>
+</tr>
+<tr>
+<td>O que o nó recebe</td>
+<td>Nada — ele nunca roda de novo nesta corrida a partir daqui</td>
+<td>A resposta validada, via <code>ctx.ResumedInput(interruptID)</code></td>
+</tr>
+<tr>
+<td>O que o SUCESSOR recebe</td>
+<td>A resposta validada DIRETO, como se fosse o Output do nó que pausou (<code>resumeOutput</code>, <code>resume.go:237-244</code>)</td>
+<td>O que quer que o corpo do nó reativado devolva como Output — pode ser a resposta crua OU algo que o nó calculou a partir dela</td>
+</tr>
+<tr>
+<td>Quando escolher</td>
+<td>O nó que pausa é só um "portão" — nenhuma lógica depois do pedido, só encaminhar a resposta</td>
+<td>O nó precisa combinar a resposta com estado que só existe dentro do seu próprio corpo (o <code>plan</code> recebido como argumento, por exemplo), ou aplicar uma validação/transformação adicional sobre a resposta antes de passar adiante</td>
+</tr>
+<tr>
+<td>Risco característico</td>
+<td>Nenhum — o nó nunca reativa, então não há "rodar de novo" para se preocupar</td>
+<td>Repetir qualquer efeito colateral que esteja ANTES do ponto de pausa no corpo do nó (Exercício 4)</td>
+</tr>
+</tbody>
+</table>
+<p>A prova disso RODADA DE VERDADE, não só lida no código, é o Passo a passo 3
+abaixo: o MESMO cenário (<code>auth-gateway</code>, aprovado, sem <code>reason</code>) produz
+<code>Detail</code> diferente nos dois modos — só em re-entry o default de <code>Reason</code>
+(escrito dentro de <code>approveFn</code>, <code>main.go</code>) chega a <code>execute</code>, porque só em
+re-entry <code>approveFn</code> roda de novo depois do resume.</p>
+<h3 id="o-que-ctxresumedinput-devolve-exatamente">O que <code>ctx.ResumedInput</code> devolve, exatamente<a class="headerlink" href="#o-que-ctxresumedinput-devolve-exatamente" title="Permanent link">&para;</a></h3>
+<p>Em re-entry, <code>ctx.ResumedInput(interruptID)</code> devolve o MESMO valor que
+<code>Workflow.Resume</code> já validou contra <code>PendingRequest.ResponseSchema</code>
+(<code>resume.go:122-145</code>, a mesma validação que roda para handoff — a
+diferença entre os dois modos está só em ONDE esse valor vai depois, não
+em como ele é produzido). Como a validação passa por
+<code>typeutil.ConvertToWithJSONSchema[any, any]</code>
+(<code>internal/typeutil/convert.go:27</code>), o "any" de saída nunca é um struct Go
+— é o resultado de <code>json.Unmarshal</code> num <code>any</code> genérico: <code>map[string]any</code>
+para um objeto, <code>string</code>/<code>float64</code>/<code>bool</code>/<code>nil</code> para escalares. Por isso
+<code>parseApproval</code> (<code>approval.go</code>) recebe tipicamente um <code>map[string]any</code> com
+as chaves <code>"decision"</code>/<code>"reason"</code>, nunca um <code>Approval</code> já tipado — e por
+isso ele decodifica via <code>json.Marshal</code>+<code>json.Unmarshal</code> em vez de um type
+assertion direto.</p>
+<p><code>commonContext.ResumedInput</code>
+(<a href="https://github.com/google/adk-go/blob/v2.1.0/agent/common_context.go#L233-L240"><code>agent/common_context.go:233-240</code></a>)
+consulta primeiro um mapa local da ativação (<code>resumeInputs</code>) e cai para o
+<code>InvocationContext.ResumedInput</code> de base (que devolve <code>(nil, false)</code>) se
+não achar — é esse fallback que faz <code>ResumeOrRequestInput</code> saber
+"primeira passada, ainda não tenho resposta" sem precisar de um bool
+separado.</p>
+<h3 id="por-que-hitl-duravel-exige-sessionservice-persistente">Por que HITL durável exige <code>session.Service</code> persistente<a class="headerlink" href="#por-que-hitl-duravel-exige-sessionservice-persistente" title="Permanent link">&para;</a></h3>
+<p>Uma pausa é só um <code>NodeState{Status: NodeWaiting, Interrupts: [id]}</code>
+guardado dentro de <code>RunState</code> — e <code>RunState</code> não é um objeto Go vivo em
+memória entre turnos, ele é <strong>reconstruído a cada turno</strong> a partir do
+histórico de eventos da sessão, por
+<code>Workflow.ReconstructRunState(sess, invocationID)</code>
+(<code>workflow/persistence.go:80</code>, que escaneia <code>sess.Events()</code> procurando o
+evento de <code>RequestedInput</code> e qualquer <code>FunctionResponse</code> que já o tenha
+respondido). Isso significa que a "memória" de qual nó está pausado, com
+qual schema, esperando qual <code>InterruptID</code>, mora inteiramente no LOG DE
+EVENTOS da sessão — não em nenhuma variável Go do processo que rodou o
+<code>plan</code>/<code>approve</code>. Trocar <code>session.InMemoryService()</code> (Lab 03) por
+<code>session/database</code> (SQLite, mesmo backend do Lab 03) não muda uma linha do
+grafo — muda só onde esse log de eventos é gravado: em RAM (morre com o
+processo) ou em disco (sobrevive a <code>kill -9</code>). O Passo a passo 6 prova
+isso rodando os dois processos de verdade.</p>
+<pre class="mermaid"><code>sequenceDiagram
+    actor H as Humano
+    participant P1 as Processo A
+    participant DB as session/database (SQLite)
+    participant P2 as Processo B (novo)
+
+    H-&gt;&gt;P1: "auth-gateway"
+    P1-&gt;&gt;P1: plan → RestartPlan
+    P1-&gt;&gt;P1: approve emite RequestInput, pausa (ErrNodeInterrupted)
+    P1-&gt;&gt;DB: AppendEvent(evento de pausa, InterruptID=X)
+    P1--&gt;&gt;H: "Approve restart of auth-gateway? (...)"
+    Note over P1: kill -9 (Passo a passo 6)
+
+    H-&gt;&gt;P2: resume proof-restart
+    P2-&gt;&gt;DB: Get(sessão) — carrega o histórico
+    P2-&gt;&gt;P2: findPendingInterrupt acha X (sem resposta ainda)
+    P2--&gt;&gt;H: reimprime "Approve restart of auth-gateway? (...)"
+    H-&gt;&gt;P2: {"decision":"approve"}
+    P2-&gt;&gt;P2: ReconstructRunState + Resume(responses={X: ...})
+    alt handoff (RerunOnResume=&amp;false)
+        P2-&gt;&gt;P2: resposta validada vira Output de approve DIRETO
+    else re-entry (RerunOnResume=&amp;true)
+        P2-&gt;&gt;P2: approve reativa do zero, lê via ctx.ResumedInput(X)
+    end
+    P2-&gt;&gt;P2: execute roda
+    P2-&gt;&gt;DB: AppendEvent(ExecuteResult)
+    P2--&gt;&gt;H: "restart issued, ticket #1 (...)"</code></pre>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>TDD real sobre <code>parseApproval</code>.</strong></li>
+</ol>
+<p>Antes da implementação real, <code>parseApproval</code> (<code>approval.go</code>) foi deixada
+   como stub — sempre devolvia <code>Approval{Decision: DecisionApprove}</code>,
+   ignorando <code>raw</code> por completo:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/11-human-in-the-loop/<span class="w"> </span>-run<span class="w"> </span><span class="s1">&#39;TestParseApproval$&#39;</span><span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>=== RUN   TestParseApproval
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>=== RUN   TestParseApproval/approve_sem_motivo
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>=== RUN   TestParseApproval/approve_com_motivo
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    approval_test.go:95: parseApproval(map[string]interface {}{&quot;decision&quot;:&quot;approve&quot;, &quot;reason&quot;:&quot;on-call confirmou o alerta&quot;}) = {Decision:approve Reason:}, want {Decision:approve Reason:on-call confirmou o alerta}
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>=== RUN   TestParseApproval/reject_com_motivo
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    approval_test.go:95: parseApproval(map[string]interface {}{&quot;decision&quot;:&quot;reject&quot;, &quot;reason&quot;:&quot;aguardar postmortem&quot;}) = {Decision:approve Reason:}, want {Decision:reject Reason:aguardar postmortem}
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>=== RUN   TestParseApproval/Approval_já_tipado_passa_direto
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    approval_test.go:95: parseApproval(main.Approval{Decision:&quot;reject&quot;, Reason:&quot;duplicado&quot;}) = {Decision:approve Reason:}, want {Decision:reject Reason:duplicado}
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>=== RUN   TestParseApproval/ausente:_raw_nil
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    approval_test.go:84: parseApproval(&lt;nil&gt;) = {Decision:approve Reason:}, nil; want error containing &quot;missing response&quot;
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>=== RUN   TestParseApproval/malformada:_string_solta_em_vez_de_objeto
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    approval_test.go:84: parseApproval(&quot;approve&quot;) = {Decision:approve Reason:}, nil; want error containing &quot;malformed response&quot;
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>=== RUN   TestParseApproval/malformada:_array_em_vez_de_objeto
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    approval_test.go:84: parseApproval([]interface {}{&quot;approve&quot;}) = {Decision:approve Reason:}, nil; want error containing &quot;malformed response&quot;
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>=== RUN   TestParseApproval/malformada:_número_em_vez_de_objeto
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    approval_test.go:84: parseApproval(42) = {Decision:approve Reason:}, nil; want error containing &quot;malformed response&quot;
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>=== RUN   TestParseApproval/fora_do_enum:_decision_desconhecida
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    approval_test.go:84: parseApproval(map[string]interface {}{&quot;decision&quot;:&quot;maybe&quot;}) = {Decision:approve Reason:}, nil; want error containing &quot;\&quot;maybe\&quot; is not one of&quot;
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>=== RUN   TestParseApproval/fora_do_enum:_decision_vazia_(campo_ausente_do_map)
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    approval_test.go:84: parseApproval(map[string]interface {}{&quot;reason&quot;:&quot;sem decisão&quot;}) = {Decision:approve Reason:}, nil; want error containing &quot;\&quot;\&quot; is not one of&quot;
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>--- FAIL: TestParseApproval (0.00s)
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    --- PASS: TestParseApproval/approve_sem_motivo (0.00s)
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    --- FAIL: TestParseApproval/approve_com_motivo (0.00s)
+</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    --- FAIL: TestParseApproval/reject_com_motivo (0.00s)
+</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    --- FAIL: TestParseApproval/Approval_já_tipado_passa_direto (0.00s)
+</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    --- FAIL: TestParseApproval/ausente:_raw_nil (0.00s)
+</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>    --- FAIL: TestParseApproval/malformada:_string_solta_em_vez_de_objeto (0.00s)
+</span><span id="__span-2-28"><a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>    --- FAIL: TestParseApproval/malformada:_array_em_vez_de_objeto (0.00s)
+</span><span id="__span-2-29"><a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>    --- FAIL: TestParseApproval/malformada:_número_em_vez_de_objeto (0.00s)
+</span><span id="__span-2-30"><a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>    --- FAIL: TestParseApproval/fora_do_enum:_decision_desconhecida (0.00s)
+</span><span id="__span-2-31"><a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>    --- FAIL: TestParseApproval/fora_do_enum:_decision_vazia_(campo_ausente_do_map) (0.00s)
+</span><span id="__span-2-32"><a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>FAIL
+</span></code></pre></div></p>
+<p><code>approve_sem_motivo</code> já passava por acidente (é exatamente o que o stub
+   devolve). Com a implementação real — <code>json.Marshal</code>+<code>json.Unmarshal</code> em
+   vez de ler o mapa na mão, mais o <code>switch</code> sobre o enum — os dez casos
+   voltam a passar:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/11-human-in-the-loop/<span class="w"> </span>-run<span class="w"> </span><span class="s1">&#39;TestParseApproval$&#39;</span><span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>--- PASS: TestParseApproval (0.00s)
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    --- PASS: TestParseApproval/approve_sem_motivo (0.00s)
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    --- PASS: TestParseApproval/approve_com_motivo (0.00s)
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    --- PASS: TestParseApproval/reject_com_motivo (0.00s)
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    --- PASS: TestParseApproval/Approval_já_tipado_passa_direto (0.00s)
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    --- PASS: TestParseApproval/ausente:_raw_nil (0.00s)
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    --- PASS: TestParseApproval/malformada:_string_solta_em_vez_de_objeto (0.00s)
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    --- PASS: TestParseApproval/malformada:_array_em_vez_de_objeto (0.00s)
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    --- PASS: TestParseApproval/malformada:_número_em_vez_de_objeto (0.00s)
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    --- PASS: TestParseApproval/fora_do_enum:_decision_desconhecida (0.00s)
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    --- PASS: TestParseApproval/fora_do_enum:_decision_vazia_(campo_ausente_do_map) (0.00s)
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>PASS
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>ok   github.com/fmnapoli/adk-go-labs/labs/11-human-in-the-loop   0.003s
+</span></code></pre></div></p>
+<ol>
+<li><strong><code>plan.go</code>/<code>main.go</code>: o grafo <code>plan → approve → execute</code>.</strong></li>
+</ol>
+<p>Ver a seção Teoria acima para o porquê de cada peça. O nó <code>approve</code>
+   (<code>main.go:approveFn</code>) usa <code>workflow.ResumeOrRequestInput</code> — o MESMO
+   código nos dois modos; só <code>NodeConfig.RerunOnResume</code>, escolhido por
+   <code>ADK_LAB_HITL</code>, muda.</p>
+<ol>
+<li><strong>Handoff × re-entry, rodados de verdade, mesmo cenário.</strong></li>
+</ol>
+<p>Pelo console (default <code>full.NewLauncher</code>), respondendo com JSON puro
+   (ver Teoria — "console launcher" — sobre por que texto solto não
+   funciona aqui):</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;auth-gateway\n{&quot;decision&quot;:&quot;approve&quot;}\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_HITL</span><span class="o">=</span>handoff<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/11-human-in-the-loop<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>User -&gt; 
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Agent -&gt; 
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Agent -&gt; Approve restart of auth-gateway? (auth-gateway at 71.50% error rate (outage))
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  Payload: {
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    &quot;service&quot;: &quot;auth-gateway&quot;,
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    &quot;reason&quot;: &quot;auth-gateway at 71.50% error rate (outage)&quot;
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  }
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  Expected response schema: {&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;decision&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;enum&quot;:[&quot;approve&quot;,&quot;reject&quot;]},&quot;reason&quot;:{&quot;type&quot;:&quot;string&quot;}},&quot;required&quot;:[&quot;decision&quot;]}
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>User -&gt; 
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>Agent -&gt; {&quot;decision&quot;:&quot;approve&quot;,&quot;detail&quot;:&quot;restart issued, ticket #1 (reason: )&quot;}
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>User -&gt; 
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>EOF detected, exiting...
+</span></code></pre></div></p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;auth-gateway\n{&quot;decision&quot;:&quot;approve&quot;}\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_HITL</span><span class="o">=</span>reentry<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/11-human-in-the-loop<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>User -&gt; 
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Agent -&gt; 
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Agent -&gt; Approve restart of auth-gateway? (auth-gateway at 71.50% error rate (outage))
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  Payload: {
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    &quot;service&quot;: &quot;auth-gateway&quot;,
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    &quot;reason&quot;: &quot;auth-gateway at 71.50% error rate (outage)&quot;
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>  }
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>  Expected response schema: {&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;decision&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;enum&quot;:[&quot;approve&quot;,&quot;reject&quot;]},&quot;reason&quot;:{&quot;type&quot;:&quot;string&quot;}},&quot;required&quot;:[&quot;decision&quot;]}
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>User -&gt; 
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>Agent -&gt; {&quot;decision&quot;:&quot;approve&quot;,&quot;detail&quot;:&quot;restart issued, ticket #1 (reason: no reason given (defaulted by approve node — only runs in re-entry mode))&quot;}
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>User -&gt; 
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>EOF detected, exiting...
+</span></code></pre></div></p>
+<p>Mesmo input, mesmo prompt, mesma resposta — a ÚNICA diferença é o
+   <code>reason</code> dentro de <code>detail</code>: vazio em handoff, preenchido pelo default
+   de <code>approveFn</code> em re-entry. Prova automatizada equivalente:
+   <code>TestGraph_Handoff_SkipsApproveNodeOnResume</code> e
+   <code>TestGraph_Reentry_RerunsApproveNodeOnResume</code> (<code>approval_test.go</code>).</p>
+<ol>
+<li><strong><code>ErrInvalidResumeResponse</code> e <code>ErrNothingToResume</code>, reproduzidos de
+   verdade.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/11-human-in-the-loop/<span class="w"> </span>-run<span class="w"> </span><span class="s1">&#39;TestGraph_ErrInvalidResumeResponse|TestGraph_ErrNothingToResume&#39;</span><span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>=== RUN   TestGraph_ErrInvalidResumeResponse
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    approval_test.go:281: texto real do erro: workflow: resume response does not match request schema: interrupt &quot;approve_restart-e-de024dd1-0204-4634-b27a-9d3fb40953e7&quot;: validating root: validating /properties/decision: enum: maybe does not equal any of: [approve reject]
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>--- PASS: TestGraph_ErrInvalidResumeResponse (0.00s)
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>=== RUN   TestGraph_ErrNothingToResume
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    approval_test.go:316: texto real do erro: workflow: no waiting node matched the supplied responses
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>--- PASS: TestGraph_ErrNothingToResume (0.00s)
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>PASS
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>ok   github.com/fmnapoli/adk-go-labs/labs/11-human-in-the-loop   0.008s
+</span></code></pre></div></p>
+<p><code>TestGraph_ErrInvalidResumeResponse</code> submete <code>{"decision":"maybe"}</code> —
+   fora do enum de <code>approvalResponseSchema</code> — contra o <code>approve</code> pausado;
+   <code>TestGraph_ErrNothingToResume</code> resume um <code>InterruptID</code> já consumido uma
+   segunda vez, com um payload válido. Os dois erros também aparecem pelo
+   console de verdade (ver Exercícios 1 e 2).</p>
+<ol>
+<li><strong>Exercício 4, rodado de verdade (efeito colateral não idempotente).</strong></li>
+</ol>
+<p>Ver <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/11-human-in-the-loop/solucao/exercicio-4-quebrado"><code>solucao/exercicio-4-quebrado/</code></a> e
+   <a href="solucao/"><code>solucao/README.md</code></a> para a transcrição completa —
+   resumo na seção Exercícios abaixo.</p>
+<ol>
+<li><strong>A prova que importa: matar o processo com o grafo pausado, subir de
+   novo, retomar.</strong></li>
+</ol>
+<p>Nenhum launcher do ADK aceita retomar uma sessão por ID — mesmo achado
+   do Lab 03 (<code>console.go:94</code>, <code>sessionService.Create</code> sem <code>SessionID</code>,
+   sempre). O driver <code>resume &lt;id&gt;</code> deste lab (<code>main.go:runResume</code>) é o
+   mecanismo real: <code>Get</code>-então-<code>Create</code> no <code>session.Service</code>, mais
+   consciência de HITL (<code>findPendingInterrupt</code>, que — diferente do Lab 03
+   — precisa varrer o histórico INTEIRO da sessão recarregada, não só
+   confiar numa variável em memória do turno anterior, porque essa
+   variável não existe mais depois de um <code>kill -9</code>).</p>
+<p><strong>Processo A</strong> — compilado (<code>go build</code>, não <code>go run</code>, para que o PID
+   observado seja o do binário de verdade, não o do wrapper <code>go run</code>),
+   rodando sobre SQLite, recebe o serviço, pausa, e é morto com
+   <code>kill -9</code> (confirmado morto, não um EOF gracioso):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>go<span class="w"> </span>build<span class="w"> </span>-o<span class="w"> </span>hitl11<span class="w"> </span>./labs/11-human-in-the-loop
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>mkfifo<span class="w"> </span>fifo
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nv">ADK_LAB_SESSION</span><span class="o">=</span>sqlite<span class="w"> </span>./hitl11<span class="w"> </span>resume<span class="w"> </span>proof-restart<span class="w"> </span>&lt;fifo<span class="w"> </span>&gt;outA.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="nv">CPID</span><span class="o">=</span><span class="nv">$!</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nb">exec</span><span class="w"> </span><span class="m">3</span>&gt;fifo<span class="w">                  </span><span class="c1"># segura a ponta de escrita ABERTA</span>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;auth-gateway&quot;</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">3</span><span class="w">      </span><span class="c1"># escreve sem fechar o FD</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>sleep<span class="w"> </span><span class="m">3</span>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="nb">kill</span><span class="w"> </span>-0<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CPID</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;A vivo, pausado no approve&quot;</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="nb">kill</span><span class="w"> </span>-9<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CPID</span><span class="s2">&quot;</span>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="nb">exec</span><span class="w"> </span><span class="m">3</span>&gt;<span class="p">&amp;</span>-
+</span></code></pre></div>
+<p><strong>O <code>exec 3&gt;fifo</code> não é frescura — sem ele a prova não prova nada.</strong> Um
+   FIFO entrega EOF ao leitor assim que o último escritor fecha. Se você
+   fizer só <code>echo "auth-gateway" &gt;fifo</code>, o <code>echo</code> abre, escreve e
+   <strong>fecha</strong>; o <code>hitl11</code> vê EOF na leitura seguinte, sai do loop de
+   entrada e termina normalmente com código 0 — <strong>antes</strong> do <code>sleep</code>
+   acabar. O <code>kill -9</code> que vem depois erra o alvo ("processo
+   inexistente") e você fica com uma prova que parece ter matado o
+   processo e não matou. Mantendo o descritor 3 aberto no shell, o leitor
+   nunca vê EOF, fica de fato bloqueado esperando a resposta humana, e o
+   <code>kill -9</code> mata um processo vivo. Confira sempre com <code>kill -0</code> antes de
+   matar; se ele falhar, o processo já tinha saído sozinho e o resto do
+   experimento é encenação. A ordem também importa: abrir um FIFO para
+   escrita <strong>bloqueia</strong> até existir um leitor, então o <code>exec 3&gt;fifo</code> tem
+   de vir <strong>depois</strong> de subir o processo A, nunca antes.</p>
+<p>Saída real de <code>outA.log</code> (o processo nunca chegou a ler a segunda
+   linha — foi morto enquanto esperava por ela):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>sessão &quot;proof-restart&quot; criada (não existia)
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>User -&gt; 
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Agent -&gt; {&quot;service&quot;:&quot;auth-gateway&quot;,&quot;reason&quot;:&quot;auth-gateway at 71.50% error rate (outage)&quot;}
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>Agent -&gt; Approve restart of auth-gateway? (auth-gateway at 71.50% error rate (outage))
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>User -&gt; 
+</span></code></pre></div>
+<p>Confirmação de que o <code>kill -9</code> matou um processo <strong>vivo</strong> — o <code>kill -0</code>
+   antes dele é o que separa esta prova de uma encenação:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>A (PID 2170584) VIVO, pausado no approve
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>bash: linha 11: 2170584 Morto   ADK_LAB_SESSION=sqlite ./hitl11 resume proof-restart
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>&gt;&gt;&gt; A morto por SIGKILL, confirmado
+</span></code></pre></div>
+<p><strong>Processo B</strong> — invocação NOVA do binário (nenhum estado Go
+   compartilhado com A, só o arquivo <code>data/hitl.db</code> em disco), mesmo
+   <code>&lt;session-id&gt;</code>:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;{&quot;decision&quot;:&quot;approve&quot;,&quot;reason&quot;:&quot;confirmado apos kill -9, processo novo&quot;}\n&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_SESSION</span><span class="o">=</span>sqlite<span class="w"> </span>./hitl11<span class="w"> </span>resume<span class="w"> </span>proof-restart
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>sessão &quot;proof-restart&quot; retomada — 3 evento(s) já gravado(s)
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>Agent -&gt; Approve restart of auth-gateway? (auth-gateway at 71.50% error rate (outage))
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>User -&gt; 
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>Agent -&gt; {&quot;decision&quot;:&quot;approve&quot;,&quot;detail&quot;:&quot;restart issued, ticket #1 (reason: confirmado apos kill -9, processo novo)&quot;}
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>User -&gt; 
+</span></code></pre></div></p>
+<p>O processo B nunca viu o processo A rodar — abriu o <code>session.Service</code>
+   do zero, chamou <code>Get</code> (não <code>Create</code>: "3 evento(s) já gravado(s)" prova
+   que achou a sessão no disco), reconstruiu o <code>RunState</code> a partir do log
+   de eventos persistido, reimprimiu o MESMO prompt de aprovação (o
+   <code>Message</code> veio do <code>FunctionCall.Args</code> gravado por A), aceitou a
+   resposta do operador e completou <code>execute</code> — exatamente onde A parou.
+   Prova automatizada equivalente (mesmo mecanismo, sem depender de matar
+   um processo de verdade em CI):
+   <code>TestGraph_SurvivesAcrossIndependentSessionServiceInstances</code>
+   (<code>approval_test.go</code>), que abre DUAS instâncias independentes de
+   <code>session/database</code> sobre o MESMO arquivo sqlite.</p>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li><em>(fácil)</em> <strong>Provoque <code>ErrInvalidResumeResponse</code> de verdade.</strong> Pelo
+   console, em qualquer modo, responda ao prompt de <code>approve</code> com um JSON
+   cujo <code>decision</code> não seja <code>"approve"</code> nem <code>"reject"</code>:</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;auth-gateway\n{&quot;decision&quot;:&quot;maybe&quot;}\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_HITL</span><span class="o">=</span>handoff<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/11-human-in-the-loop<span class="w"> </span>console
+</span></code></pre></div>
+<p>Observe o <code>AGENT_ERROR:</code> — o mesmo texto de
+   <code>TestGraph_ErrInvalidResumeResponse</code> (Passo a passo 4), só que chegando
+   pelo caminho do console em vez de um teste. Confirme, lendo
+   <code>resume.go:122-145</code>, que essa validação acontece ANTES de <code>approveFn</code>
+   ou <code>parseApproval</code> verem o valor — é o <code>ResponseSchema</code> que barra, não
+   o código deste lab.</p>
+<ol>
+<li>
+<p><em>(fácil)</em> <strong>Provoque <code>ErrNothingToResume</code>.</strong> Depois de um resume bem
+   sucedido (aprove um <code>auth-gateway</code> até <code>execute</code> completar), tente
+   responder ao MESMO <code>InterruptID</code> de novo. Pelo console isso não é
+   natural de disparar (depois que o turno completa, <code>pendingInterrupts</code>
+   fica vazio e a próxima linha vira um turno NOVO, não um resume) — use
+   <code>go test -run TestGraph_ErrNothingToResume -v</code> (Passo a passo 4) ou
+   escreva um pequeno programa que chame <code>r.Run</code> duas vezes com o mesmo
+   <code>*genai.Content</code> de <code>FunctionResponse</code>. Leia <code>resume.go:174-179</code>:
+   handoff limpa <code>NodeState.Interrupts</code> no primeiro resume bem sucedido —
+   é essa limpeza que faz a segunda tentativa não achar nenhum nó
+   esperando.</p>
+</li>
+<li>
+<p><em>(o exercício central)</em> <strong>Migre de handoff para re-entry, descreva a
+   diferença observada.</strong> Rode
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/11-human-in-the-loop/solucao/exercicio-3-reentry"><code>solucao/exercicio-3-reentry/</code></a> — ele
+   roda os DOIS modos, no mesmo processo, para o MESMO cenário (aprovado,
+   sem <code>reason</code>), e imprime os dois <code>ExecuteResult</code> lado a lado:</p>
+</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>go<span class="w"> </span>run<span class="w"> </span>./labs/11-human-in-the-loop/solucao/exercicio-3-reentry
+</span></code></pre></div>
+<p>Antes de rodar, preveja: os dois <code>Detail</code> vão ser iguais ou diferentes?
+   Por quê? (Resposta na seção Teoria — "Handoff × re-entry" — e no
+   próprio output do programa.)</p>
+<ol>
+<li><em>(quebrado de propósito)</em> <strong>Resume não idempotente.</strong> Ver
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/11-human-in-the-loop/solucao/exercicio-4-quebrado"><code>solucao/exercicio-4-quebrado/</code></a> e
+   <a href="solucao/"><code>solucao/README.md</code></a> para a transcrição completa —
+   resumo: um nó re-entry único junta "pedir aprovação" e "executar", mas
+   o efeito colateral (<code>restart real-execution #N</code>) está ANTES do ponto de
+   pausa no corpo da função. Antes de olhar a solução, responda: o que
+   acontece quando esse nó é reativado no resume — o efeito colateral roda
+   de novo, ou só a parte depois de <code>ResumeOrRequestInput</code>? Rode com e sem
+   <code>FIX=1</code> para confirmar, e proponha a correção (a mesma que <code>FIX=1</code>
+   aplica: mover o efeito colateral pra DEPOIS de confirmar a aprovação).</li>
+</ol>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a)</strong> <code>go test ./labs/11-human-in-the-loop/ -v</code> passa, sem rede e sem
+  infra — incluindo <code>TestParseApproval</code> (10 subtestes: ausente, malformada
+  ×3, fora do enum ×2, caminho feliz ×4), <code>TestGraph_Handoff_SkipsApproveNodeOnResume</code>,
+  <code>TestGraph_Reentry_RerunsApproveNodeOnResume</code>,
+  <code>TestGraph_ErrInvalidResumeResponse</code>, <code>TestGraph_ErrNothingToResume</code> e
+  <code>TestGraph_SurvivesAcrossIndependentSessionServiceInstances</code>.</li>
+<li><strong>(b)</strong> Você viu <code>TestParseApproval</code> falhar contra o stub ANTES da
+  implementação real (Passo a passo 1 tem a transcrição vermelha completa,
+  9 de 10 subtestes falhando) e passar depois (transcrição verde).</li>
+<li><strong>(c)</strong> <code>go build ./...</code>, <code>go vet ./...</code> e <code>golangci-lint run ./...</code>
+  (0 issues) passam para o módulo inteiro, não só este lab.</li>
+<li><strong>(d)</strong> Handoff e re-entry rodaram de ponta a ponta pelo console, com o
+  MESMO input, e produziram <code>detail</code> observavelmente diferente (Passo a
+  passo 3) — não uma alegação, as duas transcrições completas estão
+  coladas acima.</li>
+<li><strong>(e)</strong> A prova de restart aconteceu de verdade: um processo compilado
+  (não <code>go run</code>) pausou sobre SQLite, foi confirmadamente morto com
+  <code>kill -9</code> (não EOF), e um processo NOVO, com <code>Get</code> (não <code>Create</code>) na
+  mesma sessão, retomou e completou <code>execute</code> — as duas transcrições reais
+  estão coladas no Passo a passo 6, mais o teste automatizado equivalente.</li>
+<li><strong>(f)</strong> <code>ErrInvalidResumeResponse</code> e <code>ErrNothingToResume</code> foram
+  reproduzidos rodando código de verdade (não inventados) — o texto exato
+  dos dois erros está colado no Passo a passo 4.</li>
+<li><strong>(g)</strong> O Exercício 4 foi rodado nos dois estados (quebrado e <code>FIX=1</code>) e
+  você sabe apontar, sem ambiguidade, ONDE no código o efeito colateral
+  precisa se mover para deixar de repetir.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENT_ERROR: ... type: approve has type "string", want "object"</code> ao responder pelo console com uma palavra solta (ex.: <code>approve</code>)</td>
+<td><code>workflowInputResponseFromUserInput</code> (<code>hitl.go:167-176</code>) só usa a linha como o objeto de resposta se ela for JSON válido; texto solto vira <code>{"payload": "&lt;linha&gt;"}</code> — uma STRING sob <code>"payload"</code>, que não bate com <code>approvalResponseSchema</code> (exige um objeto com <code>"decision"</code>). Responda com JSON: <code>{"decision":"approve"}</code>.</td>
+</tr>
+<tr>
+<td><code>workflow: resume response does not match request schema: ... enum: maybe does not equal any of: [approve reject]</code></td>
+<td><code>ErrInvalidResumeResponse</code> de propósito (Exercício 1) — <code>decision</code> fora do enum.</td>
+</tr>
+<tr>
+<td><code>workflow: no waiting node matched the supplied responses</code></td>
+<td><code>ErrNothingToResume</code> de propósito (Exercício 2) — o <code>InterruptID</code> já foi consumido por um resume anterior.</td>
+</tr>
+<tr>
+<td><code>plan: X is healthy (...), no restart needed</code></td>
+<td><code>planFn</code> (<code>main.go</code>) recusa restart de serviço saudável — use <code>checkout-api</code> (degraded) ou <code>auth-gateway</code> (outage) do fixture.</td>
+</tr>
+<tr>
+<td><code>sessão "X" criada (não existia)</code> no modo <code>resume</code> quando eu esperava retomar</td>
+<td>O <code>&lt;session-id&gt;</code> não existe ainda nesse <code>ADK_LAB_SESSION</code> — confira se está usando o MESMO id e o MESMO backend (<code>ADK_LAB_SESSION=sqlite</code>) das duas vezes; <code>ADK_LAB_SESSION=memory</code> (o default) não sobrevive a um processo novo, por definição.</td>
+</tr>
+<tr>
+<td><code>BROKEN: node reactivated 2 time(s), side effect fired 2 time(s) for 1 approved restart</code> no Exercício 4</td>
+<td>Comportamento CORRETO do exercício sem <code>FIX=1</code> — é a repetição que o exercício pede para observar (ver Teoria/<code>solucao/README.md</code>).</td>
+</tr>
+<tr>
+<td><code>restart real-execution #1</code> aparece de novo depois do resume no Exercício 4 quebrado</td>
+<td>Mesma coisa — o efeito colateral roda ANTES do ponto de pausa, então toda reativação repete.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p><a href="../12-rag-hibrido-avaliacao/">Lab 12 — Hybrid search, reranking e avaliação</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

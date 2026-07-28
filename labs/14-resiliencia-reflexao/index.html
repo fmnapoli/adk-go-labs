@@ -1,0 +1,1965 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/14-resiliencia-reflexao/">
+      
+      
+        <link rel="prev" href="../13-rag-agentico-grafo/">
+      
+      
+        <link rel="next" href="../15-guardrails/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 14 — Resiliência e reflexão - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-14-resiliencia-e-reflexao" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 14 — Resiliência e reflexão
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../06-workflow-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../07-graph-basico/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-human-in-the-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../12-rag-hibrido-avaliacao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-modos-multiagente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-telemetria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../19-capstone-sre/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-jitter-existe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que jitter existe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-shouldretry-importa-mais-que-maxattempts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que ShouldRetry importa mais que MaxAttempts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#timeout-e-por-ativacao-nao-por-grafo-e-por-que-ele-nao-conserta-sozinho" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timeout é por ativação, não por grafo — e por que ele não conserta sozinho
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retry-de-no-reflexao-guiada-onde-cada-mecanismo-intercepta-a-falha" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retry de nó × reflexão guiada: onde cada mecanismo intercepta a falha
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-pegadinha-retryandreflect-nao-tem-shouldretry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A pegadinha: retryandreflect não tem ShouldRetry
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-14-resiliencia-e-reflexao">Lab 14 — Resiliência e reflexão<a class="headerlink" href="#lab-14-resiliencia-e-reflexao" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Abrir o Módulo 6 endurecendo o grafo contra falha de nó com duas primitivas
+por nó — <code>workflow.NodeConfig.RetryConfig</code> (backoff exponencial com
+jitter, orçado por <code>MaxAttempts</code>) e <code>NodeConfig.Timeout</code> (bound de uma
+única ativação) — e depois contrastar essa forma de resiliência com outra,
+estruturalmente diferente: o plugin <code>plugin/retryandreflect</code>, que opera no
+nível de <strong>tool call</strong> dentro de um <code>llmagent</code>, não no nível de nó do
+grafo. O ponto central do lab é a diferença entre as duas:</p>
+<ul>
+<li><strong>Retry de nó é mecânico.</strong> O scheduler reagenda a MESMA ativação com o
+  MESMO input depois de esperar um delay — nenhum LLM (se houver algum no
+  grafo) chega a saber que uma tentativa falhou.</li>
+<li><strong>Reflexão é guiada.</strong> Quando uma tool falha dentro de um <code>llmagent</code>,
+  <code>retryandreflect</code> transforma o erro em uma resposta de tool sintética —
+  texto que o PRÓPRIO MODELO lê no próximo passo de geração — e é o modelo,
+  não um scheduler, quem decide se muda algo na próxima chamada.</li>
+</ul>
+<p>A metade de retry/timeout não usa LLM nenhum — é grafo puro, o que a torna
+inteiramente testável como asserção determinística. Só a metade
+<code>retryandreflect</code> precisa de modelo de verdade.</p>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workflow.NodeConfig</code> (struct) / campo <code>RetryConfig</code> / campo <code>Timeout</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L55"><code>workflow/config.go:55</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L78"><code>:78</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L84"><code>:84</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.RetryConfig</code> (struct)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L110"><code>workflow/config.go:110</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.DefaultRetryConfig()</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L44"><code>workflow/config.go:44</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.CalculateDelay(cfg, failedAttempts)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/retry.go#L24"><code>workflow/retry.go:24</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.ShouldRetry(cfg, err, failedAttempts)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/retry.go#L59"><code>workflow/retry.go:59</code></a></td>
+</tr>
+<tr>
+<td><code>(*scheduler).handleCompletion</code> — o ponto que lê <code>ShouldRetry</code>/<code>CalculateDelay</code> e agenda o retry</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L796-L816"><code>workflow/scheduler.go:796-816</code></a></td>
+</tr>
+<tr>
+<td><code>(*scheduler).startNode</code> — onde <code>cfg.Timeout</code> vira <code>context.WithTimeout</code> por ativação</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L389-L392"><code>workflow/scheduler.go:389-392</code></a></td>
+</tr>
+<tr>
+<td><code>retryandreflect.New(opts ...PluginOption)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L96"><code>plugin/retryandreflect/plugin.go:96</code></a></td>
+</tr>
+<tr>
+<td><code>WithMaxRetries</code> / <code>WithErrorIfRetryExceeded</code> / <code>WithTrackingScope</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L73"><code>plugin.go:73</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L82"><code>:82</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L89"><code>:89</code></a></td>
+</tr>
+<tr>
+<td><code>(*retryAndReflect).onToolError</code> → <code>handleToolError</code> (a lógica real)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L143"><code>plugin.go:143</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L147"><code>:147</code></a></td>
+</tr>
+<tr>
+<td><code>(*retryAndReflect).afterTool</code> — reseta o contador só em sucesso REAL</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L128"><code>plugin.go:128</code></a></td>
+</tr>
+<tr>
+<td><code>reflection.md</code> / <code>exceeded.md</code> — os dois templates que viram o texto que o modelo lê</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/reflection.md"><code>reflection.md</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/exceeded.md"><code>exceeded.md</code></a></td>
+</tr>
+<tr>
+<td><code>runner.PluginConfig{Plugins, CloseTimeout}</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L61"><code>runner/runner.go:61</code></a></td>
+</tr>
+<tr>
+<td><code>launcher.Config.PluginConfig</code> — como um plugin chega até o <code>runner.Runner</code> a partir do launcher</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/launcher.go#L64"><code>cmd/launcher/launcher.go:64</code></a></td>
+</tr>
+<tr>
+<td><code>plugin.Config</code> / <code>plugin.New</code> / <code>plugin.Config.OnEventCallback</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/plugin.go#L26"><code>plugin/plugin.go:26</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/plugin.go#L50"><code>:50</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/plugin/plugin.go#L31"><code>:31</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.NewFunctionNode</code> / <code>workflow.NewEmittingFunctionNode</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L61"><code>function_node.go:61</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L91"><code>:91</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.Chain(nodes ...Node) []Edge</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L71"><code>edgebuilder.go:71</code></a></td>
+</tr>
+<tr>
+<td><code>workflowagent.New(cfg)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L47"><code>agent/workflowagent/workflow.go:47</code></a></td>
+</tr>
+<tr>
+<td><code>llmagent.Config</code> / <code>llmagent.New(cfg)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L182"><code>llmagent.go:182</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L35"><code>:35</code></a></td>
+</tr>
+<tr>
+<td><code>functiontool.New[TArgs, TResults](cfg, handler)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/functiontool/function.go#L79"><code>function.go:79</code></a></td>
+</tr>
+<tr>
+<td><code>runner.New(cfg)</code> / <code>runner.NewInMemory(appName, a)</code> / <code>(*Runner).Run</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L90"><code>runner.go:90</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L129"><code>:129</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L181"><code>:181</code></a></td>
+</tr>
+<tr>
+<td><code>flakyCall</code>, <code>classifyErr</code>, <code>ErrTransient</code>, <code>ErrPermanent</code> — <strong>deste lab, não do ADK</strong></td>
+<td><a href="flaky.go#L31"><code>flaky.go:31</code></a>, <a href="flaky.go#L46"><code>flaky.go:46</code></a>, <a href="flaky.go#L12"><code>flaky.go:12</code></a>, <a href="flaky.go#L19"><code>flaky.go:19</code></a></td>
+</tr>
+<tr>
+<td><code>buildResilientGraph</code>, <code>buildFlakyNode</code>, <code>buildReflectionAgent</code>, <code>restartService</code>, <code>newTraceStderrPlugin</code> — <strong>deste lab</strong></td>
+<td><a href="main.go"><code>main.go</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>NodeConfig.RetryConfig</code> e <code>NodeConfig.Timeout</code> são campos independentes
+  do MESMO <code>NodeConfig</code> — um nó pode ter só retry, só timeout, os dois, ou
+  nenhum. Este lab configura os dois SÓ no nó do meio (<code>flaky-call</code>); os
+  outros dois nós do grafo (<code>prepare</code>, <code>finalize</code>) ficam com
+  <code>NodeConfig{}</code> zero, para deixar claro qual nó está sendo endurecido.</li>
+<li><code>DefaultRetryConfig()</code> devolve uma cópia de uma política pronta — mas sua
+  própria <code>ShouldRetry</code> (<code>defaultShouldRetry</code>, <code>config.go:32-34</code>) retry EM
+  QUALQUER erro, exceto <code>workflow.ErrInputValidation</code>. Usá-la sem
+  sobrescrever <code>ShouldRetry</code> retry-aria até um erro permanente deste lab
+  (<code>ErrPermanent</code>) — ver Teoria.</li>
+<li><code>retryandreflect</code> não tem NENHUM campo equivalente a <code>ShouldRetry</code>: ele
+  reflete sobre QUALQUER erro de tool, até <code>maxRetries</code> vezes, sem olhar se
+  o erro é recuperável — ver Teoria e Exercício 2.</li>
+<li>Os dois mecanismos chegam ao runtime por caminhos estruturalmente
+  diferentes: <code>RetryConfig</code>/<code>Timeout</code> vivem no <code>NodeConfig</code> de um nó do
+  grafo; <code>retryandreflect</code> chega via <code>launcher.Config.PluginConfig</code> (ou
+  <code>runner.Config.PluginConfig</code>, se você monta o <code>runner.Runner</code> na mão) —
+  não existe um <code>NodeConfig</code> de tool call.</li>
+</ul>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="por-que-jitter-existe">Por que jitter existe<a class="headerlink" href="#por-que-jitter-existe" title="Permanent link">&para;</a></h3>
+<p><code>CalculateDelay</code> (<code>retry.go:24-55</code>) calcula o delay base
+(<code>InitialDelay * BackoffFactor^(failedAttempts-1)</code>, com cap em <code>MaxDelay</code>)
+e, se <code>Jitter &gt; 0</code>, amostra o delay final de
+<code>base * (1 ± Jitter)</code> (<code>retry.go:45-52</code>, <code>randomOffset :=
+(randVal*2.0-1.0) * cfg.Jitter * delay</code>). Sem jitter, todo cliente que
+falhou no MESMO instante (um blip de rede que afeta N requisições
+simultâneas) reagenda para o MESMO instante futuro — a segunda onda de
+tentativas chega no dependente exatamente tão sincronizada quanto a
+primeira, só que agora com o dependente ainda se recuperando do primeiro
+pico. <code>DefaultRetryConfig()</code> usa <code>Jitter: 1.0</code> (jitter total,
+<code>config.go:28</code>) de propósito: o delay final pode cair em qualquer ponto de
+<code>[0, 2*base]</code>, espalhando as tentativas em vez de sincronizá-las de novo.
+<code>TestCalculateDelay_JitterFallsWithinBand</code> (<code>flaky_test.go</code>) prova a banda
+— <code>[base*0.7, base*1.3]</code> para <code>Jitter=0.3</code> — chamando <code>CalculateDelay</code> 50
+vezes e confirmando que o resultado varia, não que ele cai sempre no mesmo
+valor "no meio" da banda.</p>
+<h3 id="por-que-shouldretry-importa-mais-que-maxattempts">Por que <code>ShouldRetry</code> importa mais que <code>MaxAttempts</code><a class="headerlink" href="#por-que-shouldretry-importa-mais-que-maxattempts" title="Permanent link">&para;</a></h3>
+<p><code>MaxAttempts</code> só limita QUANTAS vezes; <code>ShouldRetry</code> decide SE. Um
+<code>MaxAttempts</code> generoso sobre um <code>ShouldRetry</code> que retry tudo (o
+<code>alwaysRetry</code> do Exercício 3) transforma um erro permanente — um que NUNCA
+muda porque o input não muda — em <code>MaxAttempts</code> tentativas inteiras, cada
+uma pagando o backoff completo antes da próxima, todas fadadas ao mesmo
+resultado. <code>classifyErr</code> (<code>flaky.go:46</code>) é o <code>ShouldRetry</code> deste lab: só
+retry <code>ErrTransient</code> (via <code>errors.Is</code>, então funciona através de qualquer
+número de camadas de <code>fmt.Errorf("%w", ...)</code>) — nil, <code>ErrPermanent</code>,
+qualquer erro desconhecido e <code>context.DeadlineExceeded</code> são todos
+não-retryable. É deliberadamente um allowlist, não um blocklist: só reage
+ao que reconhece como seguro repetir, em vez de tentar listar tudo que é
+perigoso.</p>
+<p>Os modos <code>default</code> e <code>tuned</code> (<code>main.go</code>'s <code>buildResilientGraph</code>)
+constroem a partir de <code>DefaultRetryConfig()</code> e SOBRESCREVEM <code>ShouldRetry</code>
+com <code>classifyErr</code> — não porque o valor default esteja quebrado (ele é
+documentado, <code>config.go:131</code>, como "if not specified, default to true"),
+mas porque "true sempre" é exatamente o antipadrão que este lab existe
+para ensinar a evitar. <code>config.go</code>'s próprio comentário de doc em
+<code>DefaultRetryConfig</code> recomenda esse padrão — construir o default, então
+sobrescrever campos — e é o que os dois modos fazem.</p>
+<h3 id="timeout-e-por-ativacao-nao-por-grafo-e-por-que-ele-nao-conserta-sozinho"><code>Timeout</code> é por ativação, não por grafo — e por que ele não conserta sozinho<a class="headerlink" href="#timeout-e-por-ativacao-nao-por-grafo-e-por-que-ele-nao-conserta-sozinho" title="Permanent link">&para;</a></h3>
+<p><code>NodeConfig.Timeout</code>, quando &gt; 0, vira <code>context.WithTimeout</code> no contexto
+de UMA ativação do nó (<code>scheduler.go:389-392</code>,
+<code>perNodeCtx.WithAgentTimeout(cfg.Timeout)</code>) — não um timeout do grafo
+inteiro, e não compartilhado entre tentativas de retry (cada retry recebe
+seu PRÓPRIO contexto, com seu próprio timer, do zero). O modo <code>timeout</code>
+deste lab (<code>buildResilientGraph</code>, <code>main.go</code>) configura <code>Timeout: 80ms</code> no
+nó <code>flaky-call</code> e faz o corpo do nó dormir <code>400ms</code> antes de checar
+<code>flakyCall</code> — um <code>select</code> explícito entre <code>time.After(workDuration)</code> e
+<code>ctx.Done()</code> (<code>buildFlakyNode</code>, <code>main.go</code>) é o que torna o timeout
+OBSERVÁVEL: um <code>time.Sleep</code> puro ignoraria o contexto por ativação e o nó
+"sucederia" bem depois do scheduler já ter desistido dele.</p>
+<p>O ponto sutil: este modo NÃO tem <code>RetryConfig</code>. Não é descuido —
+<code>classifyErr</code> classifica <code>context.DeadlineExceeded</code> como NÃO retryable
+(<code>TestClassifyErr</code>, <code>flaky_test.go</code>), porque retry sob o MESMO timeout
+curto contra uma dependência que é sempre tão lenta nunca teria sucesso —
+é o mesmo raciocínio de "retry em erro permanente é só custo", aplicado a
+um timeout sistemático em vez de um erro de negócio.</p>
+<h3 id="retry-de-no-reflexao-guiada-onde-cada-mecanismo-intercepta-a-falha">Retry de nó × reflexão guiada: onde cada mecanismo intercepta a falha<a class="headerlink" href="#retry-de-no-reflexao-guiada-onde-cada-mecanismo-intercepta-a-falha" title="Permanent link">&para;</a></h3>
+<p>As duas primitivas interceptam a falha em pontos estruturalmente
+diferentes do sistema:</p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph node["Retry de nó (workflow.RetryConfig) — MECÂNICO"]
+        N1["nó falha"] --&gt; N2["scheduler.handleCompletion\n(scheduler.go:796-816)"]
+        N2 --&gt;|"ShouldRetry(cfg, err, attempt)"| N3{"retry?"}
+        N3 --&gt;|sim| N4["scheduleRetry: MESMO nó,\nMESMO input, depois do delay"]
+        N4 -.-&gt;|"nenhum LLM percebeu"| N1
+        N3 --&gt;|não| N5["nó falha de vez;\ngrafo falha"]
+    end
+    subgraph tool["retryandreflect — GUIADO"]
+        T1["tool call falha"] --&gt; T2["onToolError → handleToolError\n(plugin.go:143-181)"]
+        T2 --&gt;|"currentRetries &lt;= maxRetries"| T3["createToolReflectionResponse:\nerro + reflection.md viram uma\nresposta de tool SINTÉTICA"]
+        T3 --&gt; T4["o MODELO lê a resposta\nno próximo passo de geração"]
+        T4 --&gt;|"o modelo decide"| T1
+        T2 --&gt;|"currentRetries &gt; maxRetries"| T5["createToolRetryExceedMsg\n(exceeded.md): pare de usar esta tool"]
+    end</code></pre>
+<p>No caminho de nó, <code>handleCompletion</code> (<code>scheduler.go:796-816</code>) chama
+<code>ShouldRetry</code>/<code>CalculateDelay</code> e, se aprovado, <code>scheduleRetry</code> reagenda a
+MESMA <code>Node</code> com o MESMO <code>input</code> (<code>ns.Input</code>, capturado antes da primeira
+tentativa) — não existe um passo onde um LLM (se o grafo tiver um em outro
+nó) é informado de que essa tentativa falhou. O grafo inteiro do modo
+<code>default</code>/<code>tuned</code> roda sem produzir um único evento visível entre a
+primeira falha e o eventual sucesso — só o <code>console</code> mostra a resposta
+final.</p>
+<p>No caminho de <code>retryandreflect</code>, a falha nunca chega a ser um "erro de
+turno" do jeito que o retry de nó trata: <code>handleToolError</code> (<code>plugin.go:147</code>)
+intercepta o erro ANTES dele propagar, e — se dentro do orçamento de
+<code>maxRetries</code> — devolve <code>nil</code> como erro e um <code>map[string]any</code> como
+resultado (<code>createToolReflectionResponse</code>, <code>plugin.go:224-249</code>, preenchido
+do template <code>reflection.md</code> com <code>ToolName</code>, <code>ErrorDetails</code>, <code>ArgsSummary</code>,
+<code>RetryCount</code>/<code>MaxRetries</code>). Do ponto de vista do <code>llmagent</code>, a tool call
+"teve sucesso" — só que o "resultado" é uma instrução para o modelo
+analisar o próprio erro e tentar diferente. É o MODELO, no próximo passo
+de geração dentro do mesmo turno, que lê esse texto e decide a próxima
+chamada — mesma tool, args diferentes; outra tool; ou desistir e explicar
+ao usuário. Ver Passo a passo para a transcrição real onde isso acontece.</p>
+<h3 id="a-pegadinha-retryandreflect-nao-tem-shouldretry">A pegadinha: <code>retryandreflect</code> não tem <code>ShouldRetry</code><a class="headerlink" href="#a-pegadinha-retryandreflect-nao-tem-shouldretry" title="Permanent link">&para;</a></h3>
+<p>Procurando no código inteiro do plugin (<code>plugin.go</code>, lido por completo
+antes de escrever este lab): não existe NENHUM campo ou opção equivalente
+a <code>workflow.RetryConfig.ShouldRetry</code>. <code>handleToolError</code> (<code>plugin.go:147</code>)
+só verifica duas coisas antes de decidir se reflete — se o erro é
+<code>tool.ErrConfirmationRequired</code>/<code>ErrConfirmationRejected</code> (HITL, não uma
+falha real — <code>plugin.go:149</code>) e se <code>currentRetries &lt;= r.maxRetries</code>
+(<code>plugin.go:172</code>). Nunca olha o TIPO do erro. Isso significa que um erro
+genuinamente permanente — a tool falhando por um motivo que nenhuma
+tentativa nova, com nenhum argumento, jamais resolveria — ainda consome
+<code>maxRetries</code> rodadas inteiras de reflexão antes do plugin desistir. Ver
+Exercício 2 para a transcrição real disso acontecendo (<code>restart_service</code>
+chamado com um serviço que não existe na frota).</p>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<p>Todos os comandos abaixo usam <code>env -u GOOGLE_API_KEY -u GEMINI_API_KEY</code>
+porque este shell tinha as duas variáveis exportadas por fora do repo,
+sombreando o <code>.env</code> — ver Troubleshooting. Os quatro primeiros modos não
+precisam de modelo nenhum; só <code>ADK_LAB_RETRY=reflect</code> precisa.</p>
+<ol>
+<li><strong>TDD sobre <code>flaky.go</code> — as funções puras.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/14-resiliencia-reflexao/<span class="w"> </span>-run<span class="w"> </span><span class="s1">&#39;TestFlakyCall|TestClassifyErr&#39;</span><span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>--- PASS: TestFlakyCall (0.00s)
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    --- PASS: TestFlakyCall/attempt=1 (0.00s)
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    --- PASS: TestFlakyCall/attempt=2 (0.00s)
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    --- PASS: TestFlakyCall/attempt=3 (0.00s)
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    --- PASS: TestFlakyCall/attempt=4 (0.00s)
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    --- PASS: TestFlakyCall/attempt=100 (0.00s)
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>--- PASS: TestClassifyErr (0.00s)
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    --- PASS: TestClassifyErr/nil_is_never_retryable (0.00s)
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    --- PASS: TestClassifyErr/bare_ErrTransient_retries (0.00s)
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    --- PASS: TestClassifyErr/ErrTransient_wrapped_once_(%w)_still_retries_—_errors.Is_unwraps (0.00s)
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    --- PASS: TestClassifyErr/ErrTransient_wrapped_through_two_layers_of_%w_still_retries (0.00s)
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    --- PASS: TestClassifyErr/bare_ErrPermanent_does_not_retry (0.00s)
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    --- PASS: TestClassifyErr/ErrPermanent_wrapped_(%w)_does_not_retry (0.00s)
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    --- PASS: TestClassifyErr/an_unrecognized_error_does_not_retry_(allowlist,_not_blocklist) (0.00s)
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    --- PASS: TestClassifyErr/context.DeadlineExceeded_does_not_retry_—_same_short_timeout_would_just_fail_again (0.00s)
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>PASS
+</span></code></pre></div></p>
+<ol>
+<li><strong>O teste que mede o backoff de verdade.</strong> É a única forma de provar que
+   o backoff é exponencial e não constante — não basta ler
+   <code>BackoffFactor: 2.0</code> no config, é preciso medir o relógio de parede.
+   <code>TestNodeRetry_BackoffIsExponentialNotConstant</code> roda o MESMO nó, com
+   <code>Jitter: 0</code> (determinístico), uma vez com <code>BackoffFactor: 1.0</code> e outra
+   com <code>2.0</code>, ambas falhando 4 vezes antes de suceder:</li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/14-resiliencia-reflexao/<span class="w"> </span>-run<span class="w"> </span>TestNodeRetry_BackoffIsExponentialNotConstant<span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>backoffFactor=1.0 (constant): 61.214419ms   backoffFactor=2.0 (exponential): 226.542465ms   (expected ~60ms vs ~225ms)
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>--- PASS: TestNodeRetry_BackoffIsExponentialNotConstant (0.29s)
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>PASS
+</span></code></pre></div></p>
+<p>60ms/225ms batem quase exatos com a matemática (<code>InitialDelay=15ms</code>:
+   constante = <code>4*15ms</code>; exponencial = <code>15ms*(1+2+4+8)</code>). A margem do
+   teste (<code>exponential &gt;= 2*constant</code>) é bem mais folgada que a razão real
+   (3.75x) — ver o comentário no teste para o quanto uma máquina
+   precisaria estar carregada para isso falhar por acaso.</p>
+<ol>
+<li><strong>Os quatro modos offline, rodados de verdade.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;checkout-api\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_RETRY</span><span class="o">=</span>none<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/14-resiliencia-reflexao<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Agent -&gt;
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>AGENT_ERROR: flaky-call: attempt 1/2 failed (dependency still recovering): transient dependency error
+</span></code></pre></div>
+   Sem <code>RetryConfig</code>, a primeira falha é definitiva — <code>attempt 1/2</code> prova
+   que só UMA tentativa rodou.</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;checkout-api\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_RETRY</span><span class="o">=</span>default<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/14-resiliencia-reflexao<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Agent -&gt; finalize: checkout-api (lease acquired on attempt 3) — cleared to proceed
+</span></code></pre></div></p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;checkout-api\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_RETRY</span><span class="o">=</span>tuned<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/14-resiliencia-reflexao<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Agent -&gt; finalize: checkout-api (lease acquired on attempt 3) — cleared to proceed
+</span></code></pre></div>
+   Mesmo resultado que <code>default</code> — os dois convergem no mesmo <code>attempt 3</code>,
+   porque <code>flakyFailCount=2</code> é o mesmo para os dois — mas <code>tuned</code> chega lá
+   em dezenas de milissegundos em vez de segundos (<code>TestResilientGraph_DefaultAndTunedConvergeWithinBudget</code>
+   mede os dois; ver flaky_test.go).</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">time</span><span class="w"> </span><span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;checkout-api\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_RETRY</span><span class="o">=</span>timeout<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/14-resiliencia-reflexao<span class="w"> </span>console<span class="o">)</span>
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Agent -&gt;
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>AGENT_ERROR: flaky-call: attempt 1: dependency did not respond before the node timeout: context deadline exceeded
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>...
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>0,268 total
+</span></code></pre></div>
+   <strong>O timeout estourando de verdade</strong>: o processo inteiro (incluindo
+   <code>go run</code> compilando) levou 268ms — o nó em si falhou perto dos 80ms
+   configurados, nunca perto dos 400ms que <code>workDuration</code> simula. Sem
+   <code>RetryConfig</code> (ver Teoria), essa é a única tentativa.</p>
+<ol>
+<li><strong>O modo <code>reflect</code> — plugin <code>retryandreflect</code> contra um modelo real.</strong>
+   Este modo troca o <code>console</code> padrão por um driver próprio
+   (<code>newTraceStderrPlugin</code>, <code>main.go</code>) que imprime CADA <code>FunctionCall</code> e
+   <code>FunctionResponse</code>, não só o texto final — o <code>console</code> padrão só
+   imprime <code>p.Text</code> de <code>LLMResponse.Content.Parts</code>
+   (<code>cmd/launcher/console/console.go:226-229</code>), então uma tool call e sua
+   resposta (inclusive a reescrita pelo plugin) ficam invisíveis nele por
+   padrão.</li>
+</ol>
+<p>A tool <code>restart_service</code> (<code>main.go</code>) exige um <code>changeTicket</code> no formato
+   <code>INC-######</code> — um formato que o schema descreve vagamente
+   ("Change ticket reference authorizing this restart") mas nunca
+   documenta por extenso; só o texto do ERRO, na primeira falha, revela o
+   formato exato:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;restart checkout-api please\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_RETRY</span><span class="o">=</span>reflect<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/14-resiliencia-reflexao<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>  [tool call]     restart_service({&quot;changeTicket&quot;:&quot;CHG-0000&quot;,&quot;service&quot;:&quot;checkout-api&quot;})
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  [tool response] restart_service -&gt; {&quot;error_details&quot;:&quot;restart_service: missing or invalid changeTicket \&quot;CHG-0000\&quot; for \&quot;checkout-api\&quot; — the on-call runbook requires a change ticket in the exact form INC-###### (the literal prefix \&quot;INC-\&quot; followed by exactly 6 digits) before any production restart&quot;, ...
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  &quot;reflection_guidance&quot;:&quot;...This is retry attempt **1 of 2**. Analyze the error and the arguments you provided. Do not repeat the exact same call. Consider the following before your next attempt:\n\n1.  **Invalid Parameters**: ...&quot;,
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  &quot;response_type&quot;:&quot;ERROR_HANDLED_BY_REFLECT_AND_RETRY_PLUGIN&quot;,&quot;retry_count&quot;:1}
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  [tool call]     restart_service({&quot;changeTicket&quot;:&quot;INC-123456&quot;,&quot;service&quot;:&quot;checkout-api&quot;})
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  [tool response] restart_service -&gt; {&quot;region&quot;:&quot;sa-east-1&quot;,&quot;restarted&quot;:true,&quot;service&quot;:&quot;checkout-api&quot;}
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>O serviço `checkout-api` foi reiniciado com sucesso na região `sa-east-1` (Ticket: INC-123456).
+</span></code></pre></div></p>
+<p><strong>O que mudou entre as duas chamadas, de verdade, não hipoteticamente</strong>:
+   a primeira usou <code>"CHG-0000"</code> (prefixo errado, formato errado); depois
+   de ler o erro E a <code>reflection_guidance</code> (que pede explicitamente para
+   NÃO repetir a mesma chamada), o modelo gerou <code>"INC-123456"</code> — um valor
+   que satisfaz <code>^INC-\d{6}$</code> exatamente, extraído do texto do erro, não
+   do schema. Rodado uma segunda vez (mesma pergunta, processo novo), o
+   padrão se repete com um ticket inventado diferente (<code>"CHG-12345"</code> →
+   <code>"INC-123456"</code>) — o formato final está sempre certo, o valor
+   específico varia, exatamente o comportamento de um modelo lendo e
+   reagindo, não de um script determinístico.</p>
+<ol>
+<li><strong>O exercício quebrado, rodado de verdade</strong> — ver Exercícios, item 3.</li>
+</ol>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><em>(fácil)</em> <strong><code>none</code> vs. <code>default</code> vs. <code>tuned</code>, custo real.</strong> Rode os três
+   comandos do Passo a passo 3 e compare: quantas tentativas cada um fez
+   (leia o <code>attempt N</code> na mensagem final ou de erro) e quanto tempo de
+   parede cada um levou (<code>time (...)</code>). <code>none</code> é o mais barato em tempo —
+   e também o único que nunca resolve o blip. Em que cenário real isso
+   seria a troca certa?</p>
+</li>
+<li>
+<p><em>(médio)</em> <strong>A pegadinha do <code>retryandreflect</code> sem <code>ShouldRetry</code>, ao
+   vivo.</strong> Rode:</p>
+</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;restart shadow-billing please\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_RETRY</span><span class="o">=</span>reflect<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/14-resiliencia-reflexao<span class="w"> </span>console
+</span></code></pre></div>
+<p><code>shadow-billing</code> não existe em <code>restartFleet</code> (<code>main.go</code>) —
+   <code>restartService</code> devolve <code>ErrPermanent</code> toda vez, para QUALQUER
+   <code>changeTicket</code>. Conte quantas rodadas de reflexão (<code>retry_count</code>)
+   acontecem antes do plugin desistir, e compare com o que <code>classifyErr</code>
+   (o <code>ShouldRetry</code> do modo de grafo) teria feito com o MESMO erro — ver
+   Teoria, "A pegadinha". O modelo muda o <code>service</code> entre as tentativas
+   (leia a transcrição) — por que isso não ajuda, e o que isso revela
+   sobre a diferença entre "o modelo tenta algo diferente" e "o modelo
+   tenta a coisa CERTA"?</p>
+<ol>
+<li><em>(o exercício central)</em> <strong>Torne o nó com retry idempotente.</strong> Este é o
+   exercício em que você edita código, não só lê saída.</li>
+</ol>
+<p><code>restartService</code> (em <code>main.go</code>) hoje é um <code>restart</code> que o retry pode
+   repetir. Isso é benigno porque o fixture é falso. Troque-o por uma ação
+   que <strong>não</strong> pode ser repetida impunemente — o padrão que o Lab 19 vai
+   precisar: um nó que abre um ticket de mudança, ou incrementa um
+   contador de "reinícios executados", ou grava uma linha num arquivo sob
+   <code>data/</code>. Faça o nó falhar de forma transitória nas duas primeiras
+   tentativas, com <code>RetryConfig{MaxAttempts: 5}</code>, e <strong>conte quantas vezes
+   o efeito colateral aconteceu</strong>.</p>
+<p>Você vai ver 3. O retry do ADK é mecânico: ele reexecuta a função do
+   nó, não desfaz o que ela já fez. Se o efeito colateral acontece <strong>antes</strong>
+   do ponto que falha, ele acontece uma vez por tentativa.</p>
+<p>Agora conserte, e note que há duas correções possíveis com propriedades
+   diferentes:</p>
+<ul>
+<li><strong>Chave de idempotência</strong> — derive um ID estável da entrada (o mesmo
+     truque do UUIDv5 sobre <code>Chunk.ID</code> do Lab 05) e faça a ação virar
+     no-op quando esse ID já foi visto. Funciona mesmo se o processo
+     morrer no meio, desde que o registro seja durável.</li>
+<li><strong>Reordenar</strong> — mova o efeito colateral para <strong>depois</strong> do ponto que
+     pode falhar. Barato, mas só resolve se houver um único ponto de
+     falha; com dois, você voltou ao problema.</li>
+</ul>
+<p>Implemente as duas e diga qual você levaria para produção, e por quê.
+   Isto é a mesma lição do Exercício 4 do Lab 11 (resume não idempotente)
+   vista de outro ângulo: <strong>qualquer mecanismo que reexecuta código —
+   retry, resume, reflexão — transforma "efeito colateral" em "efeito
+   colateral vezes N".</strong></p>
+<ol>
+<li><em>(quebrado de propósito)</em> <strong><code>ShouldRetry</code> sempre <code>true</code>, sobre um erro
+   permanente.</strong> Ver
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/14-resiliencia-reflexao/solucao/exercicio-3-quebrado"><code>solucao/exercicio-3-quebrado/</code></a> —
+   <code>alwaysRetry</code> ignora completamente o erro recebido. Antes de rodar:
+   quantas tentativas você espera, e quanto tempo?</li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>go<span class="w"> </span>run<span class="w"> </span>./labs/14-resiliencia-reflexao/solucao/exercicio-3-quebrado
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>attempts made: 5 (MaxAttempts=5 — every single one of them, since ShouldRetry never says no)
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>wall-clock elapsed: 3.002985804s (200ms + 400ms + 800ms + 1600ms backoff between attempts 1-5, spent for zero chance of success)
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>final error: restart_service: unknown service &quot;shadow-billing&quot;: permanent client error: service does not exist
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>was it ever going to succeed? no — errAlwaysUnknownService never changes, and neither does the input
+</span></code></pre></div></p>
+<p>Ao contrário do exercício quebrado do Lab 13 (LLM real, sem limite de
+   iteração, gasta dinheiro de verdade), este é 100% offline: o custo é só
+   tempo de parede, medido acima — 3 segundos inteiros de espera para um
+   resultado que a primeira tentativa já sabia.</p>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a)</strong> <code>go test ./labs/14-resiliencia-reflexao/ -v</code> passa por completo:
+  <code>TestFlakyCall</code>, <code>TestClassifyErr</code> (8 subtestes, cobrindo transitório,
+  permanente, <code>nil</code>, erro embrulhado e <code>context.DeadlineExceeded</code>),
+  <code>TestResilientGraph_*</code> (4 modos, offline), <code>TestNodeRetry_BackoffIsExponentialNotConstant</code>,
+  <code>TestCalculateDelay_ZeroJitterIsDeterministic</code>,
+  <code>TestCalculateDelay_JitterFallsWithinBand</code> e
+  <code>TestFlakyNode_AttemptCounterIsPerNode</code> — todos sem rede, sem LLM.</li>
+<li><strong>(b)</strong> Os quatro modos offline (<code>none</code>/<code>default</code>/<code>tuned</code>/<code>timeout</code>)
+  rodaram de verdade (Passo a passo 3), incluindo o <code>timeout</code> estourando
+  com <code>context deadline exceeded</code> visível na saída.</li>
+<li><strong>(c)</strong> O modo <code>reflect</code> rodou contra um modelo real (Passo a passo 4),
+  com a transcrição mostrando o valor de <code>changeTicket</code> mudando entre a
+  primeira chamada (rejeitada) e a segunda (aceita) — reflexão de verdade,
+  não simulada.</li>
+<li><strong>(d)</strong> O exercício quebrado (Exercícios, item 3) foi rodado de verdade,
+  com o custo medido em tentativas E tempo de parede.</li>
+<li><strong>(e)</strong> <code>go build ./...</code>, <code>go vet ./...</code> / <code>go vet -tags=integration
+  ./...</code>, <code>golangci-lint run ./...</code> / <code>golangci-lint run
+  --build-tags=integration ./...</code> (0 issues nos dois modos) passam para o
+  módulo inteiro.</li>
+<li><strong>(f)</strong> <code>make test</code> passa sem nenhuma infra no ar — nenhum teste deste
+  lab toca rede ou modelo.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Warning: Both GOOGLE_API_KEY and GEMINI_API_KEY are set</code> seguido de <code>API key not valid</code> no modo <code>reflect</code></td>
+<td>O shell tinha as duas variáveis exportadas de fora do repo, sombreando o <code>.env</code> (mesmo sintoma do Lab 13) — <code>env -u GOOGLE_API_KEY -u GEMINI_API_KEY go run ...</code> força a releitura do <code>.env</code>.</td>
+</tr>
+<tr>
+<td><code>unknown ADK_LAB_RETRY mode "..."</code></td>
+<td>Só <code>none</code>, <code>default</code>, <code>tuned</code>, <code>timeout</code> e <code>reflect</code> são reconhecidos (<code>buildResilientGraph</code>, <code>main.go</code>) — falha alto e explícito em vez de cair silenciosamente num modo default.</td>
+</tr>
+<tr>
+<td><code>ADK_LAB_RETRY</code> não setado roda o modo <code>default</code>, não falha</td>
+<td>Escolha deliberada (<code>main.go</code>'s <code>main</code>) — <code>default</code> é o modo mais representativo de "resiliência configurada corretamente" para quem só quer ver o lab rodar sem escolher um modo primeiro.</td>
+</tr>
+<tr>
+<td>No modo <code>reflect</code>, o console só mostra o texto final, nenhuma tool call aparece</td>
+<td>Comportamento do <code>console</code> PADRÃO (<code>cmd/launcher/console/console.go:226-229</code> só imprime <code>p.Text</code>) — não é um bug deste lab. <code>newTraceStderrPlugin</code> (<code>main.go</code>) é o que imprime <code>[tool call]</code>/<code>[tool response]</code>; ele já está registrado junto com <code>retryandreflect</code> no modo <code>reflect</code> (<code>main.go</code>'s <code>main</code>), então se você não vê essas linhas, confira se está rodando <code>ADK_LAB_RETRY=reflect</code> e não outro modo.</td>
+</tr>
+<tr>
+<td>O modo <code>timeout</code> "falha rápido demais" comparado ao <code>default</code></td>
+<td>Esperado — <code>timeout</code> não tem <code>RetryConfig</code> (ver Teoria: <code>classifyErr</code> trata <code>context.DeadlineExceeded</code> como não-retryable), então é sempre UMA tentativa, perto dos 80ms configurados. Não é um bug, é a demonstração de que retry sob o MESMO timeout curto não ajudaria.</td>
+</tr>
+<tr>
+<td><code>restart_service</code> sempre falha com "unknown service" no modo <code>reflect</code></td>
+<td>Confira o nome do serviço pedido contra <code>restartFleet</code> (<code>main.go</code>): <code>checkout-api</code>, <code>payments-worker</code>, <code>search-indexer</code>, <code>auth-gateway</code> — os mesmos quatro de <code>labs/01-tools/sre.go</code>. Qualquer outro nome é <code>ErrPermanent</code> de propósito — ver Exercício 2.</td>
+</tr>
+<tr>
+<td><code>golangci-lint</code>/<code>go vet</code> reclamando de <code>restartFleet</code>'s tipo anônimo (<code>map[string]struct{ Region string }</code>)</td>
+<td>Não deveria — <code>go vet</code>/<code>golangci-lint run ./...</code> e <code>--build-tags=integration</code> rodam limpos neste lab (0 issues nos dois modos, verificado). Se isso aparecer depois de uma edição, é uma regressão real, não uma configuração de linter faltando.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p><a href="../15-guardrails/">Lab 15 — Guardrails</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

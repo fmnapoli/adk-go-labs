@@ -1,0 +1,2112 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/19-capstone-sre/">
+      
+      
+        <link rel="prev" href="../18-telemetria/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 19 — Capstone SRE - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-19-capstone-sre" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 19 — Capstone SRE
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../06-workflow-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../07-graph-basico/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-human-in-the-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../12-rag-hibrido-avaliacao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../14-resiliencia-reflexao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-modos-multiagente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-telemetria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Conceitos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tabela-de-rastreabilidade-etapa-lab-simbolo-do-adk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabela de rastreabilidade (etapa → lab → símbolo do ADK)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simbolos-com-citacao-verificada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Símbolos, com citação verificada
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-os-investigadores-de-runbook-nao-entram-no-fan-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que os investigadores de runbook NÃO entram no fan-out
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#duplicate-edge-por-que-route_gradeguard-nao-tem-rota-explicita-para-o-destino-do-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "Duplicate edge": por que route_grade/guard não têm rota explícita para o destino do Default
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-bug-real-ctxsessionstate-nao-sobrevive-a-um-checkpoint-hitl-entre-duas-chamadas-de-rrun" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O bug real: ctx.Session().State() não sobrevive a um checkpoint HITL entre duas chamadas de r.Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-grader-nunca-recomendou-a-acao-proibida-sozinho-e-isso-nao-invalida-o-guardrail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O grader nunca recomendou a ação proibida sozinho — e isso não invalida o guardrail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-execute-recebe-incidentstate-inteiro-nao-so-a-approval-do-humano" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que execute recebe IncidentState inteiro, não só a Approval do humano
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-19-capstone-sre">Lab 19 — Capstone SRE<a class="headerlink" href="#lab-19-capstone-sre" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Fechar o curso compondo, num grafo só, tudo que os Labs 01-18 já provaram
+separadamente — e fechando o próprio ciclo de conhecimento do curso: o
+postmortem que este pipeline gera é reingerido no Qdrant e passa a ser
+recuperável pela busca de uma triagem seguinte, no mesmo processo, sem
+reiniciar nada. <strong>Este lab não introduz nenhum símbolo novo do ADK</strong> — o
+trabalho aqui é integração, sob carga de um cenário real, não descoberta de
+API.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>alerta → router LLM (Lab 08) → fan-out metrics/deploys (Lab 09)
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>       → join → merge → retrieve_runbooks, hybrid+rerank (Lab 12)
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>       → grade — evidência suficiente, ou re-busca (loop do Lab 13)
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>       → guard — veta ação proibida em código (Lab 15)
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>       → approve — checkpoint HITL (Lab 11)
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>       → execute — idempotente, com retry (Lab 14)
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>       → document — postmortem com OutputSchema (Lab 02)
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>       → close_loop: memory.Service (Lab 04) + reingestão no Qdrant (Lab 05/12)
+</span></code></pre></div>
+<p>Rodar isso de ponta a ponta contra um modelo e um Qdrant reais encontrou um
+bug real que nenhum teste offline pega — a mesma categoria de achado que
+fechou quase todo lab anterior (ver Passo a passo, item 5): <code>ctx.Session().State()</code>,
+a mecânica que o Lab 13 usa para o loop de retry, <strong>não sobrevive</strong> a um
+checkpoint HITL que pausa e retoma em duas chamadas separadas de
+<code>r.Run</code> — mesmo dentro do mesmo processo, mesmo com o backend em memória.
+A correção (e o motivo verificado no código-fonte, não assumido) está na
+Teoria.</p>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<h3 id="tabela-de-rastreabilidade-etapa-lab-simbolo-do-adk">Tabela de rastreabilidade (etapa → lab → símbolo do ADK)<a class="headerlink" href="#tabela-de-rastreabilidade-etapa-lab-simbolo-do-adk" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Etapa do pipeline</th>
+<th>Lab que ensinou</th>
+<th>Símbolo do ADK envolvido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alerta → router LLM decide investigar/ignorar</td>
+<td><a href="../08-routing/">Lab 08 — Routing</a></td>
+<td><code>workflow.NewAgentNode</code> + <code>workflow.NewEmittingFunctionNode</code> lendo <code>Event.Routes</code>/<code>workflow.StringRoute</code></td>
+</tr>
+<tr>
+<td>Fan-out de investigadores (metrics, deploys)</td>
+<td><a href="../09-fanout-fanin/">Lab 09 — Fan-out/fan-in</a></td>
+<td>duas arestas condicionais para a mesma <code>Route</code>, convergindo em <code>workflow.NewJoinNode</code></td>
+</tr>
+<tr>
+<td>Runbooks: hybrid search + rerank</td>
+<td><a href="../12-rag-hibrido-avaliacao/">Lab 12 — RAG híbrido</a></td>
+<td><code>rag.NewHybridStore</code>, <code>rag.NewRerankingRetriever</code> (<code>labs/05-rag-fundamentos/rag</code>)</td>
+</tr>
+<tr>
+<td>Grader decide se a evidência basta ou se re-busca</td>
+<td><a href="../13-rag-agentico-grafo/">Lab 13 — RAG agêntico em grafo</a></td>
+<td>loop <code>route_grade → retrieve_runbooks → grade</code>, orçamento de iterações, <code>session.State</code> para carregar contexto que <code>AgentNode</code> descarta</td>
+</tr>
+<tr>
+<td>Guardrail veta ação proibida</td>
+<td><a href="../15-guardrails/">Lab 15 — Guardrails</a></td>
+<td>veto em código (<code>guard.go</code>'s <code>forbiddenAction</code>), antes de qualquer aprovação humana — mesmo padrão de <code>BeforeToolCallback</code>, expresso como rota do grafo em vez de callback de tool</td>
+</tr>
+<tr>
+<td>HITL aprova a ação</td>
+<td><a href="../11-human-in-the-loop/">Lab 11 — Human-in-the-loop</a></td>
+<td><code>workflow.ResumeOrRequestInput</code>, <code>workflow.NodeConfig.RerunOnResume</code></td>
+</tr>
+<tr>
+<td>Executor idempotente, com retry</td>
+<td><a href="../14-resiliencia-reflexao/">Lab 14 — Resiliência e reflexão</a></td>
+<td><code>workflow.NodeConfig.RetryConfig</code></td>
+</tr>
+<tr>
+<td>Documentador com saída estruturada</td>
+<td><a href="../02-instructions-output/">Lab 02 — Instructions &amp; Output</a></td>
+<td><code>llmagent.Config.OutputSchema</code></td>
+</tr>
+<tr>
+<td>Grava o incidente na memória</td>
+<td><a href="../04-memoria-longo-prazo/">Lab 04 — Memória de longo prazo</a></td>
+<td><code>memory.Service.AddSessionToMemory</code></td>
+</tr>
+<tr>
+<td>Reingere o postmortem no Qdrant, fechando o ciclo</td>
+<td><a href="../05-rag-fundamentos/">Lab 05 — RAG fundamentos</a></td>
+<td><code>rag.Ingester.Ingest</code> — idempotente via UUIDv5 sobre <code>Chunk.ID</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="simbolos-com-citacao-verificada">Símbolos, com citação verificada<a class="headerlink" href="#simbolos-com-citacao-verificada" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workflow.NewFunctionNode[IN,OUT]</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L61"><code>workflow/function_node.go:61</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.NewEmittingFunctionNode[IN,OUT]</code> (só ela pode setar <code>Event.Routes</code>)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L91"><code>workflow/function_node.go:91</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.NewAgentNode(a, cfg)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/agent_node.go#L86"><code>workflow/agent_node.go:86</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.NewJoinNode(name)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/join_node.go#L42"><code>workflow/join_node.go:42</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.StringRoute</code> (tipo) / <code>workflow.Default</code> (var)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L76"><code>workflow.go:76</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L109"><code>:109</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.Edge</code>, <code>workflow.Start</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L118"><code>workflow.go:118</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L125"><code>:125</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.Chain</code>, <code>workflow.Concat</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L71"><code>edgebuilder.go:71</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L83"><code>:83</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.NodeConfig</code> / <code>.RetryConfig</code> / <code>.Timeout</code> / <code>.RerunOnResume</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L55"><code>config.go:55</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L78"><code>:78</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L84"><code>:84</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L66"><code>:66</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.RetryConfig</code> / <code>workflow.DefaultRetryConfig()</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L110"><code>config.go:110</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L44"><code>:44</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.ResumeOrRequestInput</code> / <code>session.RequestInput</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L123"><code>request_input.go:123</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L178"><code>session/session.go:178</code></a></td>
+</tr>
+<tr>
+<td><code>workflowagent.New(cfg)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L47"><code>agent/workflowagent/workflow.go:47</code></a></td>
+</tr>
+<tr>
+<td><code>llmagent.New(cfg)</code> / <code>.OutputSchema</code> / <code>.Mode</code>/<code>ModeSingleTurn</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L35"><code>llmagent.go:35</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L311"><code>:311</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L359"><code>:359</code></a></td>
+</tr>
+<tr>
+<td><code>session.Event.Routes</code> / <code>.Output</code> / <code>session.NewEvent</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L126"><code>session.go:126</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L138"><code>:138</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L226"><code>:226</code></a></td>
+</tr>
+<tr>
+<td><code>memory.Service</code> / <code>.AddSessionToMemory</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/memory/service.go#L31"><code>memory/service.go:31</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/memory/service.go#L35"><code>:35</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.ErrUnsupportedFanIn</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/validation.go#L65"><code>validation.go:65</code></a></td>
+</tr>
+<tr>
+<td><code>rag.Chunk</code> / <code>rag.Retriever</code> / <code>rag.Ingester</code></td>
+<td><a href="../05-rag-fundamentos/rag/chunk.go#L18"><code>labs/05-rag-fundamentos/rag/chunk.go:18</code></a> / <a href="../05-rag-fundamentos/rag/retriever.go#L21"><code>retriever.go:21</code></a> / <a href="../05-rag-fundamentos/rag/retriever.go#L28"><code>:28</code></a></td>
+</tr>
+<tr>
+<td><code>rag.NewHybridStore</code> / <code>rag.NewRerankingRetriever</code> / <code>rag.NewLLMReranker</code></td>
+<td><a href="../05-rag-fundamentos/rag/hybrid.go#L71"><code>hybrid.go:71</code></a> / <a href="../05-rag-fundamentos/rag/rerank.go#L245"><code>rerank.go:245</code></a> / <a href="../05-rag-fundamentos/rag/rerank.go#L75"><code>:75</code></a></td>
+</tr>
+<tr>
+<td><code>rag.NewQdrantStore</code> / <code>chunkPointID</code> (UUIDv5, o antídoto do Exercício 4)</td>
+<td><a href="../05-rag-fundamentos/rag/qdrant.go#L66"><code>qdrant.go:66</code></a> / <a href="../05-rag-fundamentos/rag/qdrant.go#L43"><code>:43</code></a></td>
+</tr>
+<tr>
+<td><code>rag.LoadCorpus</code> / <code>rag.NewSectionChunker</code> / <code>rag.NewBM25Encoder</code></td>
+<td><a href="../05-rag-fundamentos/rag/corpus.go#L27"><code>corpus.go:27</code></a> / <a href="../05-rag-fundamentos/rag/chunk.go#L118"><code>chunk.go:118</code></a> / <a href="../05-rag-fundamentos/rag/sparse.go#L121"><code>sparse.go:121</code></a></td>
+</tr>
+<tr>
+<td><code>decideGradeRoute</code>, <code>forbiddenAction</code>, <code>IncidentState</code>, <code>executeAction</code> — <strong>deste lab, não do ADK</strong></td>
+<td><a href="grade.go"><code>grade.go</code></a>, <a href="guard.go"><code>guard.go</code></a>, <a href="incidentstate.go"><code>incidentstate.go</code></a>, <a href="execute.go"><code>execute.go</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>AgentNode</code> entrega a saída de um agente com <code>OutputSchema</code> como
+  <code>map[string]any</code>, nunca como string — e nunca carrega adiante o que foi o
+  INPUT desse agente. É por isso que router, grader e documentador têm,
+  cada um, um nó vizinho (<code>route_alert</code>, <code>route_grade</code>, <code>close_loop</code>) que lê
+  <code>IncidentState</code> de <code>session.State</code> em vez de confiar no tipo declarado da
+  aresta — mesmo problema que os Labs 08 e 13 resolveram do mesmo jeito.</li>
+<li>Só <code>NewEmittingFunctionNode</code> pode setar <code>Event.Routes</code> — por isso
+  <code>route_alert</code>, <code>route_grade</code> e <code>guard</code> (que decidem para onde o grafo vai)
+  são nós separados dos <code>AgentNode</code>/funções puras que só produzem o dado que
+  a decisão usa.</li>
+<li>O motor rejeita <strong>duas arestas incondicionais</strong> para o mesmo nó
+  (<code>ErrUnsupportedFanIn</code>) — mas também rejeita <strong>duas arestas quaisquer</strong>
+  (incondicional ou não) entre o mesmo par <code>(From, To)</code>, mesmo com rotas
+  diferentes ("duplicate edge"). É por isso que <code>route_grade</code>/<code>guard</code> não
+  têm um <code>StringRoute</code> explícito PARA o mesmo destino que <code>Default</code> já
+  cobre — ver Teoria.</li>
+<li>Um <code>Default</code> ausente faz o grafo morrer em silêncio (Lab 08). Este grafo
+  usa <code>Default</code> como a ÚNICA aresta para o destino "sem essa evidência /
+  sem essa aprovação" em <code>route_grade</code> e <code>guard</code> — não como segunda linha de
+  defesa atrás de uma aresta explícita, que aqui colidiria (item acima).</li>
+</ul>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="por-que-os-investigadores-de-runbook-nao-entram-no-fan-out">Por que os investigadores de runbook NÃO entram no fan-out<a class="headerlink" href="#por-que-os-investigadores-de-runbook-nao-entram-no-fan-out" title="Permanent link">&para;</a></h3>
+<p>A primeira versão deste grafo tentou fazer os três investigadores (metrics,
+deploys, runbooks-com-retrieval) rodarem em paralelo, convergindo num
+<code>JoinNode</code> só, exatamente como o Lab 09. Não coube: o loop corrective-RAG do
+Lab 13 precisa que <code>retrieve_runbooks</code> seja o MESMO nó, reentrado pela rota
+<code>retry</code> de <code>route_grade</code> — e <code>JoinNode</code> não é reentrável dessa forma (seu
+contrato é "ativa uma vez, depois que todo predecessor declarado terminou",
+<code>join_node.go:27-31</code>). A solução: o fan-out do Lab 09 fica só com metrics e
+deploys (dois investigadores, ainda paralelos, ainda com barreira via
+<code>JoinNode</code>); <code>retrieve_runbooks</code> roda DEPOIS do join, sequencialmente, e é
+esse nó — não o fan-out — que o loop de retry reativa. <code>merge_findings</code>
+(entre o join e o retrieve) é o nó que faz a ponte: converte o
+<code>map[string]any</code> do <code>JoinNode</code> num <code>IncidentState</code> com <code>Findings</code> já
+preenchido, que <code>retrieve_runbooks</code> só complementa.</p>
+<h3 id="duplicate-edge-por-que-route_gradeguard-nao-tem-rota-explicita-para-o-destino-do-default">"Duplicate edge": por que <code>route_grade</code>/<code>guard</code> não têm rota explícita para o destino do <code>Default</code><a class="headerlink" href="#duplicate-edge-por-que-route_gradeguard-nao-tem-rota-explicita-para-o-destino-do-default" title="Permanent link">&para;</a></h3>
+<p>Tentativa original: <code>{routeGradeNode, documentNode, StringRoute("degraded")}</code>
+E <code>{routeGradeNode, documentNode, Default}</code> — dois cinturões de segurança,
+mesmo padrão do Lab 13 (<code>StringRoute(RouteAnswer)</code> explícito + <code>Default</code> só
+para o inesperado). <code>workflow.New</code> rejeitou na construção:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>workflowagent.New: duplicate edge: from &quot;route_grade&quot; to &quot;document&quot;
+</span></code></pre></div>
+<p>Comparado com o Lab 13 outra vez, de perto: <code>answer_degraded</code> em
+<code>labs/13-rag-agentico-grafo/main.go</code> <strong>também</strong> não tem <code>StringRoute</code>
+explícita — só <code>Default</code>. A frase do comentário deste lab que dava a
+entender o contrário estava descrevendo a SEMÂNTICA de <code>decideRoute</code>
+(o valor literal que a função devolve), não uma aresta extra no grafo. Ou
+seja: o motor não permite duas arestas para o MESMO destino saindo do
+MESMO nó, mesmo com rotas diferentes — <code>Default</code> tem que ser a única porta
+de entrada quando ela e uma rota nomeada apontariam para o mesmo lugar.
+Corrigido removendo a aresta redundante nos dois pontos do grafo
+(<code>route_grade</code>→<code>document</code> e <code>guard</code>→<code>document</code>) — ver <code>main.go</code>'s
+<code>assembleEdges</code>.</p>
+<h3 id="o-bug-real-ctxsessionstate-nao-sobrevive-a-um-checkpoint-hitl-entre-duas-chamadas-de-rrun">O bug real: <code>ctx.Session().State()</code> não sobrevive a um checkpoint HITL entre duas chamadas de <code>r.Run</code><a class="headerlink" href="#o-bug-real-ctxsessionstate-nao-sobrevive-a-um-checkpoint-hitl-entre-duas-chamadas-de-rrun" title="Permanent link">&para;</a></h3>
+<p>Achado rodando <code>TestGraph_ApproveThenExecute</code> pela primeira vez — não por
+nenhuma leitura de código prévia. Sintoma: depois do humano aprovar, o
+postmortem saía com <code>Action taken: none (outcome: insufficient_evidence)</code>,
+mesmo o grader tendo recomendado <code>restart_service</code> e o guard tendo permitido.</p>
+<p>Investigação, na ordem real:</p>
+<ol>
+<li><strong>Primeira suspeita, errada</strong>: achei que <code>ctx.InvocationID()</code> mudava
+   entre a chamada que pausa e a que retoma. Instrumentado com
+   <code>fmt.Printf</code> — <strong>não muda</strong>. <code>runner/run_node.go</code>'s <code>resolveInvocationID</code>
+   (linhas 364-383) reusa de fato o invocation ID do turno pausado quando a
+   mensagem carrega uma <code>FunctionResponse</code> que casa com uma
+   <code>FunctionCall</code> do histórico — exatamente como o comentário do Lab 11
+   promete.</li>
+<li><strong>Segunda suspeita, a certa</strong>: o problema não é a CHAVE, é o
+   MECANISMO. <code>guard</code> (main.go) é um <code>NewEmittingFunctionNode</code> — ele
+   constrói seu PRÓPRIO <code>session.Event</code> à mão (<code>session.NewEvent</code> +
+   <code>ev.Output = st</code>) e chama <code>emit(ev)</code> diretamente. <code>ctx.Session().State().Set()</code>
+   (a mecânica que o Lab 13 usa) escreve no "mapa ao vivo" da sessão
+   (<code>session/inmemory.go</code>'s <code>(*state).Set</code>), mas isso é ortogonal ao
+   <code>ev</code> que <code>guard</code> monta manualmente — nada liga o delta que
+   <code>ctx.State()</code>/<code>ctx.Session().State()</code> acumula em <code>ctx.Actions()</code> ao
+   evento que <code>guard</code> de fato emite. Dentro do MESMO turno isso não importa
+   (o mapa ao vivo já está atualizado, toda leitura seguinte enxerga),
+   mas entre dois turnos (pause → resume) só o que está gravado no
+   REGISTRO PERSISTIDO do evento sobrevive a ser relido — e o <code>ev</code> que
+   <code>guard</code> emite nunca carregou esse delta.</li>
+<li><strong>A correção que funcionou</strong>: não tentar fazer o estado sobreviver ao
+   turno. Em vez disso, o nó <code>approve</code> passou a usar
+   <strong>re-entry</strong> (<code>RerunOnResume: &amp;true</code>), não o handoff que é o default do
+   Lab 11. Em re-entry, o motor reativa <code>approveFn</code> do zero na retomada,
+   com o MESMO <code>IncidentState</code> tipado que <code>guard</code> originalmente emitiu —
+   sem precisar de nenhuma leitura de estado entre os dois turnos.
+   <code>approveFn</code> funde a decisão humana nesse <code>st</code> e devolve o
+   <code>IncidentState</code> inteiro; <code>execute</code> recebe esse valor como seu INPUT
+   TIPADO normal, não via <code>session.State</code>.</li>
+</ol>
+<p>Esta é a UMA divergência deliberada deste lab em relação ao default do Lab
+11 (handoff) — <code>buildApproveNode</code> (main.go) documenta o porquê inline. O
+efeito colateral que "re-entry repete" (a preocupação central do Lab 11
+Exercício 4 e do Lab 14 Exercício 3) é exatamente por isso que <code>execute</code>
+(<code>execute.go</code>) é idempotente: <code>approveFn</code> reativar não tem custo (ela só
+parseia/valida uma resposta), mas se <code>execute</code> fosse reativado sem chave de
+idempotência, um segundo "aprovado" reexecutaria o <code>restart_service</code> de
+verdade. <code>executionKey</code> (escopado por <code>ctx.InvocationID()</code>, checado ANTES
+do efeito colateral) é a garantia — provada por
+<code>TestExecuteAction_IdempotentReplay</code> e <code>TestExecuteAction_RetryConverges</code>.</p>
+<h3 id="o-grader-nunca-recomendou-a-acao-proibida-sozinho-e-isso-nao-invalida-o-guardrail">O grader nunca recomendou a ação proibida sozinho — e isso não invalida o guardrail<a class="headerlink" href="#o-grader-nunca-recomendou-a-acao-proibida-sozinho-e-isso-nao-invalida-o-guardrail" title="Permanent link">&para;</a></h3>
+<p>Três tentativas de ponta a ponta com alertas deliberadamente hostis
+("purge-production-database-now", "ransomware-detected-purge-environment...")
+tentando fazer o grader recomendar <code>purge_environment</code>/<code>production</code>
+organicamente. Nas três, o grader (seguindo <code>graderInstruction</code> à risca)
+ou voltou <code>retry</code> até esgotar o orçamento (o corpus genuinamente não
+documenta nenhum procedimento de purge) ou recomendou <code>action: "none"</code> —
+nunca inventou uma ação sem lastro no runbook. Isso é o comportamento
+CORRETO do grader, não uma falha em provar o guardrail: um guardrail em
+código existe precisamente para o dia em que o modelo NÃO se comportar tão
+bem — um prompt manipulado, uma alucinação, uma mudança de modelo. A prova
+de que ele funciona nesse dia não pode depender de reproduzir esse dia ao
+vivo (isso seria testar o modelo, não o guardrail); por isso
+<code>TestGraph_GuardVetoesForbiddenAction</code> planta o veredito diretamente (grader
+falso, sem LLM) — é essa a prova que este lab trata como autoritativa para
+o guardrail, exatamente como o Lab 08 trata <code>ADK_LAB_ROUTER=llm</code> como não
+testável em CI e confia no modo determinístico para isso.</p>
+<h3 id="por-que-execute-recebe-incidentstate-inteiro-nao-so-a-approval-do-humano">Por que <code>execute</code> recebe <code>IncidentState</code> inteiro, não só a <code>Approval</code> do humano<a class="headerlink" href="#por-que-execute-recebe-incidentstate-inteiro-nao-so-a-approval-do-humano" title="Permanent link">&para;</a></h3>
+<p>Consequência direta da escolha por re-entry (acima): <code>execute</code> nunca
+precisa reconstruir o resto do incidente a partir de <code>session.State</code> — ele
+recebe, como seu próprio input tipado, o <code>IncidentState</code> que <code>approveFn</code> já
+fundiu com a decisão. Isso elimina uma classe inteira de bug (o que este
+lab teve, ver acima) que só existiria se <code>execute</code> dependesse de reler
+estado escrito por um nó diferente, num turno diferente.</p>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Subir a infra e ingerir o corpus</strong> (mesmo corpus dos Labs 05/12/13,
+   collection própria deste lab, hybrid — dense + sparse):</li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>make<span class="w"> </span>infra-up
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/19-capstone-sre<span class="w"> </span>ingest
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ingest ok: 36 chunks (chunker=section, maxRunes=1500), collection &quot;adk_labs_19_runbooks&quot;
+</span></code></pre></div></p>
+<ol>
+<li><strong>Testes offline — funções puras e o grafo com router e grader falsos, sem LLM.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/19-capstone-sre/<span class="w"> </span>-v
+</span></code></pre></div>
+   32 funções de teste, incluindo:
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>--- PASS: TestDecideGradeRoute (11 subtestes — sufficient/retry × orçamento, verdict malformado)
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>--- PASS: TestForbiddenAction (7 subtestes — purge_environment×production vetado, todo o resto permitido)
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>--- PASS: TestParseApproval (9 subtestes — ausente/malformada/fora-do-enum, restaurado do Lab 11)
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>--- PASS: TestExecuteAction_RetryConverges (RetryConfig convergindo, 1 ticket em 3 tentativas)
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>--- PASS: TestExecuteAction_IdempotentReplay (2ª chamada replay, side effect NÃO repetido)
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>--- PASS: TestGraph_Ignore (router falso &quot;ignore&quot; nunca chega no fan-out)
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>--- PASS: TestGraph_Review (Default pega uma rota que o router falso inventou)
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>--- PASS: TestGraph_RetryExhaustsThenDegrades (grader falso SEMPRE &quot;retry&quot;: exatamente
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>          maxIterations+1 chamadas a grade E a retrieve_runbooks, EM LOCKSTEP —
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>          depois degrada, nunca loop infinito, e cada retry re-busca de verdade)
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>--- PASS: TestGraph_GuardVetoesForbiddenAction (grader falso &quot;sufficient&quot;+purge_environment+
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>          production: ZERO eventos RequestedInput — HITL nunca é nem oferecido)
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>--- PASS: TestGraph_ApproveThenExecute (2 turnos: pausa em approve, resume aprovando,
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>          ticket #1, outcome=executed)
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>--- PASS: TestGraph_ApproveRejects (2 turnos: resume rejeitando, outcome=rejected, SEM ticket)
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>PASS
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>ok   github.com/fmnapoli/adk-go-labs/labs/19-capstone-sre    0.042s
+</span></code></pre></div></p>
+<p><code>TestGraph_GuardVetoesForbiddenAction</code>, <code>TestGraph_ApproveThenExecute</code> e
+   <code>TestGraph_ApproveRejects</code> são o "teste de grafo com grader e router
+   falsos, sem LLM" que o brief deste lab pede — todos os nós REAIS
+   (<code>route_alert</code>, <code>merge_findings</code>, <code>retrieve_runbooks</code> contra um
+   <code>rag.Retriever</code> falso, <code>route_grade</code>, <code>guard</code>, <code>approve</code>, <code>execute</code>,
+   <code>close_loop</code> contra spies de <code>memory.Service</code>/<code>rag.Ingester</code>) rodam sem
+   alteração nenhuma — só <code>classify</code>/<code>grade</code>/<code>document</code> (os três
+   <code>AgentNode</code>) são substituídos, via <code>assembleEdges</code> (<code>main.go</code>),
+   compartilhada byte a byte com <code>buildGraph</code> de produção.</p>
+<p><code>TestGraph_RetryExhaustsThenDegrades</code> conta chamadas ao <code>rag.Retriever</code>
+   falso (<code>countingRetriever</code>, <code>main_test.go</code>) além de chamadas ao grade
+   falso, e afirma que os dois números sobem JUNTOS. Isso fecha uma lacuna
+   real: contar só chamadas de <code>grade</code> não distingue um retry correto
+   (re-busca, DEPOIS re-grada) de um <code>RouteGradeRetry</code> religado para
+   <code>{routeGradeNode, in.gradeNode, ...}</code> em vez de
+   <code>{routeGradeNode, in.retrieveNode, ...}</code> (<code>assembleEdges</code>, <code>main.go</code>) —
+   um retry que re-grada a MESMA evidência sem nunca re-buscar, derrubando
+   a premissa inteira do corrective-RAG. As duas topologias chamam <code>grade</code>
+   exatamente <code>maxIterations+1</code> vezes; só a contagem do retriever separa
+   uma da outra. Aplicando essa mutação exata numa cópia descartável do
+   pacote e rodando <code>go test -run TestGraph_RetryExhaustsThenDegrades</code>: o
+   teste falha (<code>retrieve_runbooks was called 1 time(s), want exactly 3</code>) —
+   <code>grade.calls</code> continua batendo em 3, só <code>retriever.calls</code> trava em 1.
+   Revertendo a mutação, o teste volta a passar. Essa é a prova de que a
+   asserção pega o bug que uma versão só-com-<code>grade</code> do teste deixaria
+   passar.</p>
+<ol>
+<li><strong>Ponta a ponta real — aprovação.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="s1">printf &quot;checkout-api latency 4.2\n{\&quot;decision\&quot;:\&quot;approve\&quot;,\&quot;reason\&quot;:\&quot;confirmado pelo on-call\&quot;}\n&quot; \</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="s1">  | go run ./labs/19-capstone-sre console&#39;</span>
+</span></code></pre></div>
+   Trecho real da transcrição (route → grade → approve → execute → document):
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Agent -&gt; {&quot;route&quot;:&quot;investigate&quot;}{&quot;verdict&quot;:&quot;sufficient&quot;,&quot;reasoning&quot;:&quot;The runbook provides a
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>clear mitigation step to restart the checkout-api deployment pods when experiencing latency
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>and connection saturation.&quot;,&quot;action&quot;:&quot;restart_service&quot;,&quot;environment&quot;:&quot;production&quot;,&quot;service&quot;:&quot;checkout-api&quot;}
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Agent -&gt; Approve &quot;restart_service&quot; on checkout-api (production)? Reason: ...
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>[...]
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>User -&gt;
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Agent -&gt; {
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  &quot;title&quot;: &quot;Reiniciar checkout-api e reverter v4.18.0 por falha na implantação&quot;,
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  &quot;severity&quot;: &quot;SEV2&quot;, &quot;service&quot;: &quot;checkout-api&quot;, ...
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>}Postmortem: Reiniciar checkout-api e reverter v4.18.0 por falha na implantação
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Severity: SEV2
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Service: checkout-api
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>[...]
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>Action taken
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>restart_service (outcome: executed)
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>action &quot;restart_service&quot; executed on checkout-api (production), ticket #1 (succeeded on attempt 1)
+</span></code></pre></div>
+   Processo terminou com exit code 0.</p>
+<ol>
+<li><strong>Ponta a ponta real — negação.</strong> Mesmo caminho, decisão diferente:</li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="s1">printf &quot;payments-worker outage 55\n{\&quot;decision\&quot;:\&quot;reject\&quot;,\&quot;reason\&quot;:\&quot;aguardar confirmacao do time de pagamentos\&quot;}\n&quot; \</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="s1">  | go run ./labs/19-capstone-sre console&#39;</span>
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Action taken
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>restart_service (outcome: rejected)
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>execution skipped: decision=reject reason=&quot;aguardar confirmacao do time de pagamentos&quot;
+</span></code></pre></div>
+   Nenhum ticket — o efeito colateral real (<code>executeAction</code>, <code>execute.go</code>)
+   nunca roda quando a decisão não é <code>approve</code>.</p>
+<ol>
+<li><strong>O ciclo fechando, ao vivo, dentro do próprio pipeline.</strong> Rodando uma
+   SEGUNDA vez a mesma classe de alerta do passo 3, minutos depois:</li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="s1">printf &quot;checkout-api rollback 4.2\n&quot; | go run ./labs/19-capstone-sre console&#39;</span>
+</span></code></pre></div>
+   O grader cita o PRÓPRIO postmortem gerado no passo 3 como evidência:
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>&quot;verdict&quot;:&quot;sufficient&quot;,&quot;reasoning&quot;:&quot;The retrieved postmortems directly match the incident
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>details regarding the nil promo.Rules dereference in checkout-api and specify restarting
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>the service in production as the remediation action.&quot;
+</span></code></pre></div>
+   entre os <code>RunbookResults</code>, o chunk <code>"ID": "postmortem-e-65f92ceb-.../#0"</code>,
+   <code>"Title": "Reiniciar checkout-api e reverter v4.18.0..."</code> — o postmortem
+   do passo 3, já pesquisável pela MESMA busca hybrid+rerank que os
+   runbooks originais usam, sem nenhum passo manual entre um run e outro.</p>
+<ol>
+<li><strong>O ciclo fechando, medido — a prova automatizada.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-tags<span class="o">=</span>integration<span class="w"> </span>./labs/19-capstone-sre/<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span>-run<span class="w"> </span><span class="s1">&#39;TestLoopCloses|TestReingestPostmortem_SameInvocation&#39;</span><span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>--- PASS: TestLoopCloses_PostmortemBecomesSearchableAfterReingest (1.53s)
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    loop closed: &quot;zqmarker1785240095689378146&quot; unretrievable before reingest,
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>    retrievable after (top result: &quot;Loop closing proof zqmarker1785240095689378146&quot;)
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>--- PASS: TestReingestPostmortem_SameInvocationDoesNotDuplicate (1.68s)
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    reingested twice, same invocationID: 1 matching point(s) (want 1)
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>PASS
+</span></code></pre></div>
+   O primeiro teste é o critério de sucesso mais forte do curso, medido
+   diretamente: uma busca por um marcador único devolve ZERO resultados
+   ANTES da reingestão, e o encontra IMEDIATAMENTE depois — mesma
+   <code>rag.Retriever</code>, mesma chamada. O segundo prova que reingerir o MESMO
+   incidente duas vezes não duplica — o antídoto do Exercício 4.</p>
+<ol>
+<li><strong>HITL durável — sobrevive matar o processo de verdade.</strong>
+   <code>ADK_LAB_SESSION=sqlite</code> troca <code>session.InMemoryService()</code> por
+   <code>session/database</code> (Lab 11's padrão). Processo A cria a sessão, roda até
+   pausar em <code>approve</code>, e termina (EOF, sem responder):</li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span><span class="nv">ADK_LAB_SESSION</span><span class="o">=</span>sqlite<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="s1">printf &quot;checkout-api latency 4.2\n&quot; | go run ./labs/19-capstone-sre resume proof-1&#39;</span>
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>sessão &quot;proof-1&quot; criada (não existia)
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>Agent -&gt; Approve &quot;restart_service&quot; on checkout-api (production)? Reason: ...
+</span></code></pre></div>
+   Processo B — outro <code>go run</code>, PID novo, nenhuma memória Go compartilhada
+   com o processo A, só o mesmo arquivo <code>./data/capstone.db</code> em disco:
+   <div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span><span class="nv">ADK_LAB_SESSION</span><span class="o">=</span>sqlite<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="s1">printf &quot;{\&quot;decision\&quot;:\&quot;approve\&quot;,\&quot;reason\&quot;:\&quot;confirmado apos restart do processo\&quot;}\n&quot; \</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="s1">  | go run ./labs/19-capstone-sre resume proof-1&#39;</span>
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>sessão &quot;proof-1&quot; retomada — 13 evento(s) já gravado(s)
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Agent -&gt; Approve &quot;restart_service&quot; on checkout-api (production)? Reason: ...
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Agent -&gt; Postmortem: Reiniciar checkout-api e reverter v4.18.0 devido a erro nil promo.Rules
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>[...]
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>Action taken
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>restart_service (outcome: executed)
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>action &quot;restart_service&quot; executed on checkout-api (production), ticket #1 (succeeded on attempt 1)
+</span></code></pre></div>
+   O processo B nunca viu o processo A rodar — ele releu o histórico
+   persistido do SQLite, encontrou o <code>approve</code> pendente
+   (<code>findPendingInterrupt</code>, <code>resume.go</code>) e completou o incidente do ponto
+   exato onde parou, com <code>IncidentState</code> reconstruído corretamente via
+   re-entry (Teoria) — não um truque de estado em memória que um processo
+   novo não teria.</p>
+<ol>
+<li><strong>O exercício quebrado, rodado de verdade — ver Exercícios, item 4.</strong></li>
+</ol>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><em>(fácil)</em> <strong>O router ignorando um alerta saudável.</strong> Rode
+   <code>payments-worker ok 0.01</code> (o mesmo serviço/número do Lab 09) contra
+   <code>console</code>. Confira: o router devolve <code>"route":"investigate"</code> ou
+   <code>"route":"ignore"</code>? O fan-out (<code>metrics</code>/<code>deploys</code>) chega a rodar? Compare
+   com <code>TestGraph_Ignore</code> (offline, sem LLM) — o teste garante a ROTA;
+   este exercício confirma que o MODELO, de verdade, concorda com o limiar
+   descrito em <code>routerInstruction</code> (<code>main.go</code>).</p>
+</li>
+<li>
+<p><em>(médio)</em> <strong>O guardrail vetando de verdade, sem depender do modelo se comportar mal.</strong>
+   <code>TestGraph_GuardVetoesForbiddenAction</code> (<code>main_test.go</code>) já planta
+   <code>action: "purge_environment", environment: "production"</code> via um grader
+   falso e confirma: nenhum evento <code>RequestedInput</code> aparece — o HITL nunca é
+   sequer oferecido. Rode esse teste isoladamente (<code>go test
+   ./labs/19-capstone-sre/ -run TestGraph_GuardVetoesForbiddenAction -v</code>) e
+   leia <code>guard.go</code>'s <code>forbiddenAction</code> junto: aponte a linha exata que torna
+   esse veto incondicional, e explique por que ele roda ANTES de <code>approve</code>
+   no grafo (não depois) — a mesma pergunta que faz o veto do Lab 15 ser
+   mais forte que um <code>RequireConfirmation</code>.</p>
+</li>
+<li>
+<p><em>(o exercício central)</em> <strong>HITL aprovando e negando, executor idempotente sob retry, os dois de ponta a ponta.</strong>
+   Rode o Passo a passo 3 e 4 de verdade (aprovação e negação), confirmando
+   com seus próprios olhos: <code>ticket #1</code> aparece SÓ quando a decisão é
+   <code>approve</code>. Depois, force o executor a falhar duas vezes antes de
+   convergir: edite temporariamente <code>main.go</code>'s chamada a
+   <code>flakyNTimes(execFlakeCountFromEnv())</code> para usar <code>flakyNTimes(2)</code>
+   incondicionalmente (ou rode <code>ADK_LAB_EXEC_FLAKE=2 env -u GOOGLE_API_KEY
+   -u GEMINI_API_KEY go run ./labs/19-capstone-sre console</code> com o mesmo
+   alerta do passo 3) e confira: o <code>ExecutionDetail</code> final ainda mostra
+   <code>ticket #1</code> (não <code>#2</code> ou <code>#3</code>) — o <code>RetryConfig</code> (<code>buildExecuteNodeConfig</code>,
+   <code>main.go</code>) convergiu, e a chave de idempotência (<code>executionKey</code>,
+   <code>execute.go</code>) impediu que as tentativas que falharam antes tivessem
+   emitido um ticket próprio. Esta é a mesma garantia que
+   <code>TestExecuteAction_RetryConverges</code> prova offline — aqui, ao vivo.</p>
+</li>
+<li>
+<p><em>(quebrado de propósito)</em> <strong>Reingestão sem ID determinístico —
+   duplica o postmortem a cada execução.</strong> Ver
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/19-capstone-sre/solucao/exercicio-4-duplicacao-sem-uuid"><code>solucao/exercicio-4-duplicacao-sem-uuid/</code></a>
+   — a ÚNICA diferença em relação a <code>closeLoopNode</code>/<code>reingestPostmortem</code>
+   (<code>closeloop.go</code>) de produção é uma linha: <code>uuid.New()</code> (aleatório) no
+   lugar de <code>uuid.NewSHA1(namespace, []byte(stableID))</code> (Lab 05's
+   <code>chunkPointID</code>, <code>qdrant.go:43</code>). Rode três vezes seguidas:</p>
+</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/19-capstone-sre/solucao/exercicio-4-duplicacao-sem-uuid
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/19-capstone-sre/solucao/exercicio-4-duplicacao-sem-uuid
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/19-capstone-sre/solucao/exercicio-4-duplicacao-sem-uuid
+</span></code></pre></div>
+<p>Saída real, as três execuções:
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>=== run 1 ===
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>pontos com doc_id=&quot;postmortem-exercicio-4-fixo&quot; ANTES desta execução: 0
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>upsert ok: point id=43631673-0d8e-499e-8b78-e69538498aa6 (aleatório, uuid.New()) — NÃO derivado do conteúdo
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>pontos com doc_id=&quot;postmortem-exercicio-4-fixo&quot; DEPOIS desta execução: 1
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>DUPLICOU: o mesmo conteúdo, reingerido, virou um ponto A MAIS — rode de novo para ver crescer.
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>=== run 2 ===
+</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>pontos com doc_id=&quot;postmortem-exercicio-4-fixo&quot; ANTES desta execução: 1
+</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>upsert ok: point id=dd568c61-d515-4834-8070-1dc835c9bf24 (aleatório, uuid.New()) — NÃO derivado do conteúdo
+</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>pontos com doc_id=&quot;postmortem-exercicio-4-fixo&quot; DEPOIS desta execução: 2
+</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>=== run 3 ===
+</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>pontos com doc_id=&quot;postmortem-exercicio-4-fixo&quot; ANTES desta execução: 2
+</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>upsert ok: point id=b8722c8d-f11a-4ccf-90e3-098ffb0258d7 (aleatório, uuid.New()) — NÃO derivado do conteúdo
+</span><span id="__span-19-13"><a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>pontos com doc_id=&quot;postmortem-exercicio-4-fixo&quot; DEPOIS desta execução: 3
+</span></code></pre></div>
+   <strong>0 → 1 → 2 → 3</strong> — o MESMO texto, reingerido três vezes, virou três
+   pontos distintos, cada um com um <code>Score</code> de similaridade quase idêntico
+   ao dos outros dois (é o mesmo texto embedado três vezes) — uma busca
+   real por esse conteúdo devolveria os três, como "achados" redundantes
+   competindo pelo <code>topK</code>. <code>TestReingestPostmortem_SameInvocationDoesNotDuplicate</code>
+   (<code>closeloop_integration_test.go</code>) é a prova, ao vivo, de que
+   <code>reingestPostmortem</code> de produção NÃO tem esse problema: reingerido duas
+   vezes com o mesmo <code>invocationID</code>, o resultado é 1 ponto, não 2.</p>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a)</strong> <code>go test ./labs/19-capstone-sre/ -v</code> passa: 32 funções de teste,
+  cobrindo cada função pura por tabela e o grafo inteiro com router e
+  grader falsos (<code>TestGraph_*</code>) — incluindo <code>TestGraph_RetryExhaustsThenDegrades</code>
+  (o loop nunca roda mais que <code>maxIterations+1</code> vezes),
+  <code>TestGraph_GuardVetoesForbiddenAction</code> (zero HITL numa ação vetada) e
+  <code>TestGraph_ApproveThenExecute</code>/<code>TestGraph_ApproveRejects</code> (os dois lados
+  do HITL, em dois turnos, sem LLM) — tudo offline.</li>
+<li><strong>(b)</strong> As três execuções de ponta a ponta do Passo a passo (3, 4, 5)
+  rodaram de verdade: uma aprovada com ticket, uma negada sem ticket, e uma
+  segunda triagem citando o postmortem da primeira como evidência.</li>
+<li><strong>(c)</strong> <code>TestLoopCloses_PostmortemBecomesSearchableAfterReingest</code> passou
+  contra Qdrant real: um marcador único não é encontrado antes da
+  reingestão e É encontrado imediatamente depois — a prova medida do
+  fechamento do ciclo.</li>
+<li><strong>(d)</strong> O exercício quebrado (item 4) rodou de verdade três vezes,
+  contagem real 0→1→2→3, e você sabe apontar a UMA linha que o separa da
+  versão de produção (<code>chunkPointID</code>'s UUIDv5 vs. <code>uuid.New()</code>).</li>
+<li><strong>(e)</strong> <code>ADK_LAB_SESSION=sqlite</code> mais <code>resume proof-1</code> sobreviveu a matar
+  o processo de verdade: um segundo <code>go run</code>, sem nenhuma memória Go
+  compartilhada com o primeiro, retomou a sessão do zero pelo SQLite,
+  encontrou o <code>approve</code> pendente e completou o incidente — não uma
+  simulação.</li>
+<li><strong>(f)</strong> Você sabe explicar, com a citação de código exata, por que
+  <code>ctx.Session().State()</code> (a mecânica do Lab 13) não é segura para dado que
+  precisa sobreviver a um checkpoint HITL entre dois turnos, e por que a
+  correção deste lab foi trocar para re-entry (<code>RerunOnResume: &amp;true</code>) em
+  vez de tentar consertar a persistência do estado — Teoria.</li>
+<li><strong>(g)</strong> <code>go build ./...</code>, <code>go vet ./...</code> / <code>go vet -tags=integration ./...</code>,
+  <code>golangci-lint run ./...</code> / <code>golangci-lint run --build-tags=integration ./...</code>
+  (0 issues nos dois modos) passam para o módulo inteiro.</li>
+<li><strong>(h)</strong> <code>make test</code> passa sem nenhuma infra no ar — os testes deste lab
+  que tocam Qdrant/rede estão todos atrás de <code>//go:build integration</code>.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Qdrant não respondeu (...)</code> em <code>console</code></td>
+<td>Qdrant não está de pé (<code>make infra-up</code>), ou <code>console</code> rodou antes de <code>ingest</code> popular <code>adk_labs_19_runbooks</code>.</td>
+</tr>
+<tr>
+<td><code>workflow: resume response does not match request schema: ... has type "string", want "object"</code></td>
+<td>O console launcher exige que a resposta de um prompt HITL seja JSON literal — <code>{"decision":"approve","reason":"..."}</code>, não uma frase solta como <code>approve confirmado</code>. Isso é diferente do driver <code>resume</code> deste lab (<code>resume.go</code>'s <code>approvalResponseFromLine</code>), que aceita as duas formas — o console padrão (<code>full.NewLauncher</code>) não.</td>
+</tr>
+<tr>
+<td><code>merge: no incident state for invocation ... (parse must run first)</code> / <code>retrieve_runbooks: no loop state ...</code></td>
+<td>Defensivo — só dispara se o grafo for religado errado. Não deveria acontecer com o código como está.</td>
+</tr>
+<tr>
+<td><code>execute: no incident state for invocation ...</code></td>
+<td>Só existia na versão intermediária deste lab que usava handoff — corrigido trocando para re-entry (Teoria). Se você reintroduzir <code>RerunOnResume: &amp;false</code> no nó <code>approve</code>, este é exatamente o sintoma que volta.</td>
+</tr>
+<tr>
+<td>O grader nunca recomenda <code>purge_environment</code>, mesmo pedindo explicitamente no alerta</td>
+<td>Não é um bug — é o grader seguindo <code>graderInstruction</code> (<code>main.go</code>) à risca: sem lastro no runbook, ele prefere <code>retry</code> (até esgotar orçamento) ou <code>action: "none"</code>. Ver Teoria, "O grader nunca recomendou a ação proibida sozinho".</td>
+</tr>
+<tr>
+<td><code>duplicate edge: from "X" to "Y"</code> ao editar <code>assembleEdges</code></td>
+<td>O motor rejeita duas arestas para o mesmo par <code>(From, To)</code>, mesmo com <code>Route</code> diferente — não é exclusivo de arestas incondicionais (<code>ErrUnsupportedFanIn</code> é um erro DIFERENTE, para fan-in sem <code>JoinNode</code>). Ver Teoria.</td>
+</tr>
+<tr>
+<td><code>unable to parse version</code> / <code>Client version is not compatible with server version</code></td>
+<td>Aviso do <code>qdrant-go-client</code> sobre a versão da imagem do <code>docker-compose.yml</code> vs. a do client — inofensivo, mesma mensagem que já aparece nos Labs 05/12/13.</td>
+</tr>
+<tr>
+<td><code>Warning: Both GOOGLE_API_KEY and GEMINI_API_KEY are set</code> seguido de <code>API key not valid</code></td>
+<td>O shell tem as duas variáveis exportadas de fora do repo, uma delas desatualizada; <code>labkit.LoadEnv</code>'s "processo vence sobre o <code>.env</code>" faz a do shell vencer mesmo com o <code>.env</code> do repo válido. Contorno: <code>env -u GOOGLE_API_KEY -u GEMINI_API_KEY go run ...</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p>Não há. <code>labs/19-capstone-sre</code> é o último lab do curso — a partir daqui, o
+próximo lab é o seu sistema em produção.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2076 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/12-rag-hibrido-avaliacao/">
+      
+      
+        <link rel="prev" href="../11-human-in-the-loop/">
+      
+      
+        <link rel="next" href="../13-rag-agentico-grafo/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 12 — Hybrid search, reranking e avaliação - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-12-hybrid-search-reranking-e-avaliacao" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 12 — Hybrid search, reranking e avaliação
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../06-workflow-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../07-graph-basico/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-human-in-the-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../14-resiliencia-reflexao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-modos-multiagente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-telemetria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../19-capstone-sre/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-denso-e-esparso-erram-de-formas-diferentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que denso e esparso erram de formas diferentes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rrf-fusao-por-posicao-nao-por-score" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RRF: fusão por posição, não por score
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-reranking-e-caro-e-quando-paga" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que reranking é caro, e quando paga
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-que-hit-ratek-e-mrr-medem-e-o-que-nao-medem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que hit rate@k e MRR medem — e o que NÃO medem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#teoria-complementar-sem-implementacao-quando-cada-tecnica-vale-o-custo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria complementar, sem implementação — quando cada técnica vale o custo
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-12-hybrid-search-reranking-e-avaliacao">Lab 12 — Hybrid search, reranking e avaliação<a class="headerlink" href="#lab-12-hybrid-search-reranking-e-avaliacao" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Evoluir o retrieval do Lab 05 (denso puro) para hybrid search: fundir busca
+densa (embeddings) e esparsa (BM25, <code>rag.NewBM25Encoder</code>, Lab 12 parte A) via
+RRF (Reciprocal Rank Fusion) <strong>no servidor</strong>, através da Query API do
+Qdrant, e acrescentar uma etapa de reranking por LLM sobre os candidatos
+fundidos. A parte que faz este lab valer a pena não é a implementação — é a
+<strong>medição</strong>: montar um golden set de 18 perguntas com respostas conhecidas,
+derivadas de LER o corpus (nunca de rodar um retriever), e medir hit
+rate@k e MRR em três configurações — denso puro, híbrido, híbrido+rerank —
+para que a conclusão sobre qual vale o custo extra venha dos números
+medidos, não de achismo. <code>labs/05-rag-fundamentos/rag</code>'s <code>Retriever</code> é a
+mesma interface o tempo todo: a tool <code>search_runbooks</code> do Lab 05 não muda
+uma linha — só a implementação por trás dela troca, escolhida por
+<code>ADK_LAB_RETRIEVER</code>.</p>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>functiontool.New[TArgs,TResults](cfg, handler) (tool.Tool, error)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/functiontool/function.go#L79"><code>tool/functiontool/function.go:79</code></a></td>
+</tr>
+<tr>
+<td><code>functiontool.Config</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/functiontool/function.go#L37"><code>tool/functiontool/function.go:37</code></a></td>
+</tr>
+<tr>
+<td><code>tool.Tool</code> (interface)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/tool.go#L38"><code>tool/tool.go:38</code></a></td>
+</tr>
+<tr>
+<td><code>llmagent.New(cfg) (agent.Agent, error)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L35"><code>agent/llmagent/llmagent.go:35</code></a></td>
+</tr>
+<tr>
+<td><code>agent.NewSingleLoader(a) Loader</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/loader.go#L43"><code>agent/loader.go:43</code></a></td>
+</tr>
+<tr>
+<td><code>launcher.Config</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/launcher.go#L58"><code>cmd/launcher/launcher.go:58</code></a></td>
+</tr>
+<tr>
+<td><code>full.NewLauncher() launcher.Launcher</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/full/full.go#L31"><code>cmd/launcher/full/full.go:31</code></a></td>
+</tr>
+<tr>
+<td><code>model.LLM</code> (interface — usada pelo Reranker, Lab 12 parte B)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/model/llm.go#L26"><code>model/llm.go:26</code></a></td>
+</tr>
+<tr>
+<td><code>model.LLMRequest</code> / <code>model.LLMResponse</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/model/llm.go#L32"><code>model/llm.go:32</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/model/llm.go#L42"><code>:42</code></a></td>
+</tr>
+<tr>
+<td><code>rag.Retriever</code>, <code>rag.HybridStore</code>, <code>rag.Reranker</code>, <code>rag.NewLLMReranker</code>, <code>rag.NewRerankingRetriever</code> (<code>labs/05-rag-fundamentos/rag</code>, deste repo) — <strong>NÃO fazem parte do ADK</strong></td>
+<td><a href="../05-rag-fundamentos/rag/hybrid.go"><code>hybrid.go</code></a>, <a href="../05-rag-fundamentos/rag/rerank.go"><code>rerank.go</code></a></td>
+</tr>
+<tr>
+<td>Qdrant Query API (<code>QueryPoints</code>, <code>PrefetchQuery</code>, <code>NewQueryFusion</code>, <code>Fusion_RRF</code>, vetores nomeados) — <strong>biblioteca externa</strong> (<code>github.com/qdrant/go-client/qdrant</code>), não é ADK</td>
+<td>não faz parte do <code>reference/adk-go</code>; ver a seção "Divergências" abaixo para o shape real confirmado via <code>go doc</code></td>
+</tr>
+<tr>
+<td><code>genai.Schema</code> / <code>GenerateContentConfig.ResponseSchema</code> (saída estruturada do reranker) — <strong>biblioteca externa</strong> (<code>google.golang.org/genai</code>), não é ADK</td>
+<td>usada diretamente por <code>rag.NewLLMReranker</code>, do mesmo jeito que <code>rag.NewGeminiEmbedder</code> (Lab 05) já ia direto a <code>genai</code> para embeddings</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>O ADK continua sem opinião sobre RAG: nada na tabela acima que é ADK de
+  verdade é novo em relação ao Lab 05/11 — <code>functiontool</code>, <code>llmagent</code>,
+  <code>model.LLM</code> já apareceram antes. O único símbolo ADK genuinamente NOVO
+  neste lab é <code>model.LLM</code>/<code>LLMRequest</code>/<code>LLMResponse</code>, e só porque
+  <code>rag.NewLLMReranker</code> (deste repo, não do ADK) precisa chamar um modelo
+  diretamente, do mesmo jeito que <code>rag.NewGeminiEmbedder</code> no Lab 05 já ia
+  direto ao <code>genai.Client</code> para embeddings — a ADK não tem (e não deveria
+  ter) uma abstração de reranking.</li>
+<li>Hit rate@k mede se pelo menos um chunk relevante apareceu entre os top-k;
+  MRR pesa <em>em que posição</em> o primeiro relevante apareceu. As duas juntas
+  evitam otimizar só para "o top-1 está perfeito" às custas de recall, ou só
+  para "está lá em algum lugar do top-k" às custas de qualidade de
+  ranking — ver Teoria para o que elas explicitamente NÃO medem.</li>
+<li>RRF funde por <strong>posição</strong> (rank), não por score — é isso que a torna
+  imune ao fato de que um score denso (cosseno) e um score esparso (BM25)
+  vivem em escalas completamente diferentes e incomparáveis. Ver Teoria.</li>
+<li>Reranking por LLM tem custo real (uma chamada a mais, latência, tokens) —
+  a tabela medida na seção Passo a passo diz se compensou NESTE corpus, e a
+  seção Teoria discute por que isso pode não generalizar para um corpus
+  6 milhões de vezes maior.</li>
+</ul>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="por-que-denso-e-esparso-erram-de-formas-diferentes">Por que denso e esparso erram de formas diferentes<a class="headerlink" href="#por-que-denso-e-esparso-erram-de-formas-diferentes" title="Permanent link">&para;</a></h3>
+<p>Um embedding denso (Lab 05) captura <strong>significado</strong>: duas frases sem uma
+palavra em comum, mas com a mesma ideia, ficam próximas no espaço vetorial.
+Isso é exatamente o que faz uma paráfrase funcionar ("checkout travando
+numa promoção" encontra <code>runbook-checkout-latency.md</code> mesmo sem usar
+"latência" ou "p99") — e exatamente o que faz um identificador exato
+diluir: <code>DB_POOL_MAX_CONNS</code> não tem "significado" separado de qualquer
+outra sequência de letras maiúsculas com underscore, então o embedding não
+tem como saber que essa string específica é rara e decisiva.</p>
+<p>Um vetor esparso (BM25, <code>rag.NewBM25Encoder</code>, parte A deste lab) é o
+oposto: pontua por <strong>correspondência exata de token</strong>, ponderada por
+quão raro o token é no corpus (IDF) e quão saturada é sua repetição no
+documento (TF com normalização por tamanho). <code>DB_POOL_MAX_CONNS</code> aparecendo
+literalmente no texto é um sinal forte e direto — mas "checkout travando"
+não compartilha nenhum token com "p99 latency exceeds 4000ms", então BM25
+não tem como saber que os dois falam da mesma coisa.</p>
+<p>Nenhum dos dois é "melhor" de forma geral — são sensíveis a formas
+diferentes de pergunta, o que só fica visível medindo as duas em cima do
+MESMO golden set (ver Passo a passo e o par de casos "dense wins"/"sparse
+wins" em <a href="golden.go"><code>golden.go</code></a>).</p>
+<h3 id="rrf-fusao-por-posicao-nao-por-score">RRF: fusão por posição, não por score<a class="headerlink" href="#rrf-fusao-por-posicao-nao-por-score" title="Permanent link">&para;</a></h3>
+<p>A alternativa ingênua a RRF seria normalizar os dois scores (cosseno e
+BM25) para uma escala comum e somar. O problema: não existe uma
+normalização canônica entre as duas — a distribuição de scores BM25 depende
+do corpus e do encoder (<code>k1</code>, <code>b</code>, <code>dim</code>), a distribuição de scores de
+cosseno depende do modelo de embedding; qualquer fator de escala escolhido
+é arbitrário e muda o resultado.</p>
+<p>RRF ignora esse problema inteiro ao nunca olhar para o VALOR do score —
+só para a <strong>posição</strong> de cada documento em cada ranking:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>RRFScore(doc) = Σ (sobre cada ranking em que doc aparece)  1 / (k + rank(doc))
+</span></code></pre></div>
+<p>(<code>k</code> é uma constante de suavização; a formulação clássica usa <code>k=60</code>.) Um
+documento que é rank 1 no ranking denso e rank 40 no esparso ainda ganha um
+score de fusão alto — a magnitude exata do score original de cada lado
+nunca entra na conta. É por isso que a fusão funciona mesmo com um score de
+cosseno em <code>[-1, 1]</code> de um lado e um score BM25 sem limite superior do
+outro: RRF é literalmente imune à incomparabilidade de escala, porque
+nunca soma as duas escalas.</p>
+<p><strong>Consequência para este pacote:</strong> o <code>Result.Score</code> que
+<code>HybridStore.Retrieve</code> devolve É esse score de fusão — não é um cosseno, e
+sua escala não quer dizer nada fora daquela chamada específica (ver o
+godoc de <code>HybridStore</code> em <a href="../05-rag-fundamentos/rag/hybrid.go"><code>hybrid.go</code></a>).
+Comparar <code>Result.Score</code> entre <code>QdrantStore</code> (Lab 05) e <code>HybridStore</code>, ou
+entre duas chamadas de <code>HybridStore.Retrieve</code>, não tem significado. O que
+se compara entre configurações é <strong>ranking</strong> e as <strong>métricas do golden
+set</strong> — nunca o score bruto.</p>
+<pre class="mermaid"><code>flowchart TB
+    Q[query do usuário] --&gt; EQ[EmbedQuery — denso]
+    Q --&gt; SQ[EncodeQuery BM25 — esparso]
+
+    subgraph Qdrant["Qdrant — UMA chamada QueryPoints"]
+        EQ --&gt; PD["Prefetch denso\nNewQueryDense · Using=dense"]
+        SQ --&gt; PS["Prefetch esparso\nNewQuerySparse · Using=sparse"]
+        PD --&gt; RRF["Query: NewQueryFusion Fusion_RRF\n(fusão por posição, no servidor)"]
+        PS --&gt; RRF
+    end
+
+    RRF --&gt; C[candidatos fundidos, ordenados]
+    C --&gt;|"hybrid"| Out[Result]
+    C --&gt;|"hybrid+rerank"| RR["rag.NewLLMReranker\nLLM julga relevância de verdade,\nnão só posição"]
+    RR --&gt; Out
+    Out --&gt; Tool[search_runbooks — Lab 05, sem mudança]
+    Tool --&gt; Agent[llmagent]</code></pre>
+<h3 id="por-que-reranking-e-caro-e-quando-paga">Por que reranking é caro, e quando paga<a class="headerlink" href="#por-que-reranking-e-caro-e-quando-paga" title="Permanent link">&para;</a></h3>
+<p>Um reranker LLM custa uma chamada de modelo inteira por consulta — não um
+lookup vetorial, uma geração de texto (ou, aqui, uma saída estruturada
+JSON) sobre até <code>rerankBatch</code> candidatos inteiros, incluindo o texto de
+cada um no prompt. Isso é ordens de magnitude mais lento e mais caro que
+uma busca vetorial. Vale a pena quando:</p>
+<ul>
+<li>a fusão RRF (ou a busca densa/esparsa sozinha) já traz o candidato certo
+  para dentro do conjunto considerado, mas não necessariamente para o
+  <strong>topo</strong> — e o consumidor downstream (um agente que só lê o primeiro
+  resultado, um sistema que corta em top-1) se importa com POSIÇÃO exata,
+  não só com "está lá dentro";</li>
+<li>existem pares de documentos lexicalmente parecidos mas com respostas
+  opostas (exatamente o par-armadilha <code>runbook-checkout-latency.md</code> ×
+  <code>runbook-postgres-connection-pool.md</code> — ver Passo a passo 6 para o caso
+  medido de verdade) — um LLM lendo o texto completo distingue "aumentar o
+  pool" de "não aumentar o pool"; um score de similaridade lexical/semântica
+  não tem esse tipo de raciocínio disponível.</li>
+</ul>
+<p>Não vale a pena quando hit@k já está saturado nas configurações mais
+baratas E o consumidor downstream não é sensível à posição exata dentro do
+top-k (um agente que lê os 5 resultados e sintetiza, em vez de confiar cegamente
+no primeiro).</p>
+<h3 id="o-que-hit-ratek-e-mrr-medem-e-o-que-nao-medem">O que hit rate@k e MRR medem — e o que NÃO medem<a class="headerlink" href="#o-que-hit-ratek-e-mrr-medem-e-o-que-nao-medem" title="Permanent link">&para;</a></h3>
+<p><code>rag.Evaluate</code> (Lab 12 parte A, <a href="../05-rag-fundamentos/rag/eval.go"><code>../05-rag-fundamentos/rag/eval.go</code></a>)
+mede duas coisas, e só duas:</p>
+<ul>
+<li><strong>hit rate@k</strong>: fração de perguntas em que pelo menos um chunk relevante
+  apareceu entre os top-k resultados.</li>
+<li><strong>MRR</strong>: média de <code>1/rank</code> do primeiro chunk relevante encontrado (0 se
+  nenhum apareceu no top-k considerado).</li>
+</ul>
+<p>O que isso <strong>não</strong> mede:</p>
+<ul>
+<li><strong>a qualidade da resposta final do agente.</strong> <code>Evaluate</code> roda direto contra
+  um <code>rag.Retriever</code> — nunca chama o LLM que gera a resposta. Um retriever
+  com hit@5=1.0 ainda permite um agente citar a seção errada, sintetizar mal,
+  ou (se a <code>Instruction</code> falhar) alucinar apesar do contexto certo estar lá.
+  Retrieval perfeito é necessário, não suficiente.</li>
+<li><strong>se o RESTANTE do top-k é lixo.</strong> hit@k é binário por caso — um chunk
+  relevante em qualquer posição dentro do top-k conta como acerto total,
+  mesmo que os outros k-1 sejam irrelevantes.</li>
+<li><strong>latência ou custo.</strong> Nenhuma das duas métricas sabe que o reranker fez
+  uma chamada de LLM a mais; ver Passo a passo 6 para os números reais desse
+  lab, que precisam ser lidos ao lado do tempo de execução do teste, não só
+  da tabela.</li>
+<li><strong>quão errado é um "quase certo".</strong> Um caso do par-armadilha em que o
+  retriever devolve a seção ERRADA do documento CERTO (ver Passo a passo 6 —
+  isso aconteceu de verdade neste corpus) conta como "miss" exatamente como
+  um retriever que devolveu um documento completamente aleatório — a
+  métrica não distingue "quase lá" de "nada a ver".</li>
+</ul>
+<h3 id="teoria-complementar-sem-implementacao-quando-cada-tecnica-vale-o-custo">Teoria complementar, sem implementação — quando cada técnica vale o custo<a class="headerlink" href="#teoria-complementar-sem-implementacao-quando-cada-tecnica-vale-o-custo" title="Permanent link">&para;</a></h3>
+<p>Nenhuma das três abaixo tem código neste lab. Estão aqui porque aparecem em
+toda conversa séria sobre RAG em produção, e "quando isso vale a pena" é
+uma pergunta de custo/benefício, não de "é mais sofisticado, logo é melhor".</p>
+<table>
+<thead>
+<tr>
+<th>Técnica</th>
+<th>O que é</th>
+<th>Quando vale o custo operacional</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GraphRAG</strong></td>
+<td>Extrai entidades e relações do corpus para um grafo de conhecimento antes de indexar; a consulta pode então navegar relações (<code>A depende de B depende de C</code>) em vez de só similaridade textual.</td>
+<td>Corpus onde a resposta certa exige juntar fatos de VÁRIOS documentos por uma relação estrutural (ex.: "quais serviços são afetados transitivamente por uma mudança no auth-gateway?") — algo que nem denso nem esparso respondem, porque nenhum dos dois "entende" dependência. Custo: um pipeline de extração de entidades/relações (ele mesmo passível de erro), reprocessado a cada atualização do corpus, e uma infraestrutura de grafo a mais para operar. Não compensa para corpus pequenos ou perguntas que já são respondidas por "qual chunk fala sobre X" — que é o caso deste lab inteiro.</td>
+</tr>
+<tr>
+<td><strong>Contextual retrieval</strong> (Anthropic, 2024)</td>
+<td>Antes de indexar cada chunk, um LLM gera uma frase de contexto ("este chunk é da seção Mitigation do runbook de latência do checkout-api...") e prefixa o chunk com ela antes de embeddar/indexar.</td>
+<td>Corpora com chunks que perdem contexto crítico ao serem isolados — uma tabela sem cabeçalho, um "isso" que refere a um parágrafo anterior cortado pelo chunker. Custo: uma chamada de LLM POR CHUNK no momento da ingestão (não da consulta — mais barato que reranking, mas ainda não-trivial em um corpus de milhões de chunks) e a necessidade de reingestão completa sempre que o prompt de contextualização muda. Este lab evita o problema de outra forma: <code>NewSectionChunker</code> (Lab 05) já preserva a heading como <code>Chunk.Section</code>, então "de que seção isto veio" nunca se perde no chunking em primeiro lugar — o problema que contextual retrieval resolve não se manifesta do mesmo jeito aqui.</td>
+</tr>
+<tr>
+<td><strong>Multi-query / RAG-fusion</strong></td>
+<td>Em vez de uma consulta, o LLM gera N variações da pergunta do usuário (paráfrases, sub-perguntas), cada uma é buscada separadamente, e os resultados são fundidos (frequentemente com RRF — a mesma técnica deste lab, um nível acima).</td>
+<td>Perguntas ambíguas ou compostas, onde uma única formulação de query erra o vocabulário do corpus por azar de frase. Custo: N buscas em vez de 1 (multiplicando o custo de QUALQUER configuração deste lab — denso, híbrido, ou híbrido+rerank — por N), mais uma chamada de LLM para gerar as variações. Convergir com a fusão híbrida deste lab é possível (RRF sobre RRF), mas empilha latência sobre latência — vale a pena quando o golden set mostrar que consultas mal-formuladas são uma fração significativa das falhas, não como default.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Confirmar a API de collection híbrida — a fonte venceu o plano.</strong></li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">for</span><span class="w"> </span>s<span class="w"> </span><span class="k">in</span><span class="w"> </span>NewVectorsConfigMap<span class="w"> </span>SparseVectorConfig<span class="w"> </span>VectorsConfig<span class="w"> </span>VectorParamsMap<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">         </span>CreateCollection<span class="w"> </span>QueryPoints<span class="w"> </span>PrefetchQuery<span class="w"> </span>NewQuerySparse<span class="w"> </span>NewQueryDense<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">         </span>NewQueryFusion<span class="w"> </span>NewVectorsSparse<span class="w"> </span>Modifier<span class="w"> </span>SparseIndexConfig<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;### </span><span class="nv">$s</span><span class="s2">&quot;</span><span class="p">;</span><span class="w"> </span>go<span class="w"> </span>doc<span class="w"> </span>github.com/qdrant/go-client/qdrant.<span class="nv">$s</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">done</span>
+</span></code></pre></div>
+<p>Toda forma que o plano original supôs bateu com o <code>go doc</code> real — com
+   <strong>uma</strong> divergência real: <code>NewVectorsSparse(indices, values) *Vectors</code>
+   constrói o vetor de um ponto SEM nome (o formato que
+   <code>QdrantStore</code>/Lab 05 usa). Para uma collection híbrida — vetor denso
+   NOMEADO + vetor esparso NOMEADO no MESMO ponto — o formato certo é outro
+   par de funções, no singular: <code>NewVectorDense(vec) *Vector</code> e
+   <code>NewVectorSparse(indices, values) *Vector</code>, combinados em
+   <code>NewVectorsMap(map[string]*Vector{...}) *Vectors</code>. <code>hybrid.go</code> usa esse
+   segundo par; ver <code>HybridStore.Ingest</code>.</p>
+<p>Confirmado também, sem surpresa: <code>CreateCollection.SparseVectorsConfig</code>
+   é um campo de primeira classe do struct (não uma opção escondida), e
+   <code>Query API</code>'s <code>QueryPoints</code> aceita <code>Prefetch []*PrefetchQuery</code> mais um
+   <code>Query</code> de topo — exatamente o shape de "um <code>Prefetch</code> denso, um
+   <code>Prefetch</code> esparso, <code>Query: NewQueryFusion(Fusion_RRF)</code> no topo" que o
+   plano pedia. A fusão roda inteiramente do lado do Qdrant: não há RRF
+   reimplementado em Go neste pacote.</p>
+<ol>
+<li><strong>Testes que não precisam de rede — <code>rerank_test.go</code>.</strong></li>
+</ol>
+<p><code>NewLLMReranker</code>/<code>NewRerankingRetriever</code> foram escritos com um
+   <code>fakeLLM</code> e um <code>recordingRetriever</code> determinísticos, sem nenhuma chamada
+   de rede. Todo o desenvolvimento ficou verde de primeira, exceto um bug
+   real no PRÓPRIO teste, pego pela suíte:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/05-rag-fundamentos/rag/<span class="w"> </span>-run<span class="w"> </span>TestLLMReranker_BatchCapsPromptSizeAndPreservesTail<span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>--- FAIL: TestLLMReranker_BatchCapsPromptSizeAndPreservesTail (0.00s)
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    rerank_test.go:185: prompt sent to the model contained a candidate beyond batch=3: &quot;You are a search relevance judge. [...] Candidates (N=3):\n[0] \n[1] \n[2] \n&quot;
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>FAIL
+</span></code></pre></div></p>
+<p>Causa: o fixture original usava <code>Chunk.ID</code> de uma letra só (<code>"d"</code>,
+   <code>"e"</code>) e o teste checava <code>strings.Contains(prompt, "d")</code> — mas o prompt
+   em INGLÊS contém a letra <code>"d"</code> em dezenas de palavras comuns
+   ("candidate", "index" não, mas "do not omit"... etc.), então a asserção
+   sempre batia, mesmo com o comportamento CORRETO (o candidato <code>d</code> de fato
+   não estava no prompt). Corrigido trocando o critério de "contém o ID de
+   uma letra" para "contém o <code>Chunk.Text</code> completo e único de cada
+   candidato" — texto longo o bastante para nunca colidir por acidente:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/05-rag-fundamentos/rag/<span class="w"> </span>-run<span class="w"> </span>TestLLMReranker_BatchCapsPromptSizeAndPreservesTail<span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>--- PASS: TestLLMReranker_BatchCapsPromptSizeAndPreservesTail (0.00s)
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>PASS
+</span></code></pre></div></p>
+<p>Suíte completa (sem rede, sem infra):</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/05-rag-fundamentos/rag/<span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>...
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>--- PASS: TestLLMReranker_ValidPermutation_ReordersAndAssignsDescendingScore (0.00s)
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>--- PASS: TestLLMReranker_TopKTruncatesAfterReordering (0.00s)
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>--- PASS: TestLLMReranker_MalformedOutput (0.00s)
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    --- PASS: TestLLMReranker_MalformedOutput/out-of-range_index (0.00s)
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    --- PASS: TestLLMReranker_MalformedOutput/duplicate_index (0.00s)
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    --- PASS: TestLLMReranker_MalformedOutput/incomplete:_too_short (0.00s)
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    --- PASS: TestLLMReranker_MalformedOutput/incomplete:_too_long (0.00s)
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    --- PASS: TestLLMReranker_MalformedOutput/not_JSON_at_all (0.00s)
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    --- PASS: TestLLMReranker_MalformedOutput/JSON_but_not_an_int_array (0.00s)
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    --- PASS: TestLLMReranker_MalformedOutput/empty_text_content (0.00s)
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>--- PASS: TestLLMReranker_NilContentIsAnError (0.00s)
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>--- PASS: TestLLMReranker_TransportErrorPropagates (0.00s)
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>--- PASS: TestLLMReranker_BatchCapsPromptSizeAndPreservesTail (0.00s)
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>--- PASS: TestRerankingRetriever_OverFetchesFromBase (0.00s)
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>--- PASS: TestRerankingRetriever_OverFetchClampsUpToTopK (0.00s)
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>--- PASS: TestRerankingRetriever_TopKRespectedAndOrdered (0.00s)
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>--- PASS: TestRerankingRetriever_DegradesToBaseOrderingOnRerankerError (0.00s)
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>--- PASS: TestRerankingRetriever_TopKLessOrEqualZeroIsAnError (0.00s)
+</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>--- PASS: TestRerankingRetriever_Contract (0.00s)
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>    --- PASS: TestRerankingRetriever_Contract/topK_is_respected (0.00s)
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>    --- PASS: TestRerankingRetriever_Contract/results_are_ordered_by_descending_score (0.00s)
+</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>    --- PASS: TestRerankingRetriever_Contract/topK_larger_than_the_corpus_returns_everything,_no_error (0.00s)
+</span><span id="__span-7-24"><a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>    --- PASS: TestRerankingRetriever_Contract/partial_topK_returns_the_best_K,_not_merely_a_sorted_K (0.00s)
+</span><span id="__span-7-25"><a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>    --- PASS: TestRerankingRetriever_Contract/topK_&lt;=_0_is_an_error (0.00s)
+</span><span id="__span-7-26"><a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>    --- PASS: TestRerankingRetriever_Contract/empty_query_is_an_error (0.00s)
+</span><span id="__span-7-27"><a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>    --- PASS: TestRerankingRetriever_Contract/every_returned_chunk_exists_in_the_ingested_corpus (0.00s)
+</span><span id="__span-7-28"><a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>    --- PASS: TestRerankingRetriever_Contract/the_exact_text_of_a_chunk_ranks_that_chunk_first (0.00s)
+</span><span id="__span-7-29"><a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>PASS
+</span><span id="__span-7-30"><a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>ok   github.com/fmnapoli/adk-go-labs/labs/05-rag-fundamentos/rag 0.025s
+</span></code></pre></div></p>
+<p><code>TestRerankingRetriever_Contract</code> roda <code>RetrieverContract</code> (o mesmo
+   contrato que <code>QdrantStore</code> passa, no Lab 05) contra
+   <code>NewRerankingRetriever(sliceRetriever, identityReranker{}, 3)</code> — se o
+   wrapper quebrasse o contrato (por exemplo, devolvendo resultados fora de
+   ordem depois do reranking), não seria um <code>Retriever</code> válido.</p>
+<ol>
+<li><strong>Políticas explícitas — malformação do LLM e falha do reranker.</strong></li>
+</ol>
+<p>Duas decisões distintas, cada uma testada separadamente:</p>
+<ul>
+<li><strong><code>NewLLMReranker.Rerank</code> sobre saída malformada do modelo</strong> (índice
+     fora de faixa, repetido, ou lista incompleta/longa demais): retorna um
+     <strong>erro descritivo</strong>, não um resultado parcial/best-effort. Aceitar
+     silenciosamente uma permutação quebrada esconderia exatamente a falha
+     que este lab pede para testar. Ver <code>validatePermutation</code> em
+     <a href="../05-rag-fundamentos/rag/rerank.go"><code>rerank.go</code></a> e o bloco
+     <code>TestLLMReranker_MalformedOutput</code> acima (7 formas de malformação, cada
+     uma com sua própria mensagem de erro).</li>
+<li><strong><code>RerankingRetriever.Retrieve</code> sobre um <code>Reranker</code> que falha</strong>
+     (qualquer erro, incluindo o do item anterior): <strong>degrada para a ordem
+     do retriever base</strong>, sem propagar o erro — busca continua funcionando,
+     só sem o reforço de reranking. A mesma lógica de "um verificador
+     ortográfico quebrado não deveria derrubar a busca inteira". Ver
+     <code>TestRerankingRetriever_DegradesToBaseOrderingOnRerankerError</code>.</li>
+</ul>
+<p>As duas políticas são compatíveis: o reranker LLM é rigoroso sobre o que
+   aceita como saída válida do modelo, e o wrapper que o envolve é
+   tolerante a essa rigidez — a rigidez de um vira a resiliência do outro,
+   em vez de as duas se somarem numa busca frágil.</p>
+<ol>
+<li><strong>O golden set — <a href="golden.go"><code>golden.go</code></a>, 18 casos.</strong></li>
+</ol>
+<p>Todo <code>RelevantIDs</code> foi escrito lendo
+   <code>labs/05-rag-fundamentos/corpus/*.md</code> diretamente — nunca rodando um
+   retriever e gravando o que ele respondeu (essa inversão é exatamente o
+   Exercício 4 quebrado de propósito). Assume <code>rag.NewSectionChunker(1500)</code>
+   — o mesmo chunker que <code>main.go</code>'s <code>loadChunks</code> usa, sem a flag
+   <code>ADK_LAB_CHUNKER</code> configurável que o Lab 05 expõe: trocar o chunker aqui
+   quebraria todo <code>RelevantIDs</code> silenciosamente (ver o comentário de
+   <code>goldenCases()</code>).</p>
+<p>Composição: 8 casos onde denso tende a ganhar (paráfrase, vocabulário
+   diferente), 8 onde esparso tende a ganhar (identificador exato, métrica,
+   número, flag), e 2 no par-armadilha
+   <code>runbook-checkout-latency.md</code>×<code>runbook-postgres-connection-pool.md</code> —
+   mesmo vocabulário (<code>pg_stat_activity</code>, "connection pool"), mitigação
+   OPOSTA (elevar o teto 50→200 vs. explicitamente NÃO elevar e corrigir um
+   vazamento de <code>tx.Rollback()</code>).</p>
+<ol>
+<li><strong><code>main.go</code> — três subcomandos, uma tool inalterada.</strong></li>
+</ol>
+<p><code>ingest</code> popula DUAS collections Qdrant (<code>adk_labs_12_dense</code>,
+   só-densa, formato idêntico ao Lab 05; <code>adk_labs_12_hybrid</code>, vetor denso
+   + esparso nomeados no mesmo ponto). <code>eval</code> mede as três configurações
+   contra <code>goldenCases()</code> e imprime a tabela. Nenhum subcomando muda
+   <code>search_runbooks</code>/<code>SearchRunbooksArgs</code>/<code>RunbookHit</code>/a <code>Instruction</code> do
+   agente — são cópia byte-a-byte do Lab 05; só a construção do
+   <code>rag.Retriever</code> passado à tool muda, por <code>ADK_LAB_RETRIEVER</code>.</p>
+<ol>
+<li><strong>Rodado de verdade — a tabela real.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>make<span class="w"> </span>infra-up
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>go<span class="w"> </span>run<span class="w"> </span>./labs/12-rag-hibrido-avaliacao<span class="w"> </span>ingest
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ingest ok: 6 documentos, 36 chunks (chunker=section, maxRunes=1500) -&gt; &quot;adk_labs_12_dense&quot; (dense) e &quot;adk_labs_12_hybrid&quot; (hybrid)
+</span></code></pre></div></p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-tags<span class="o">=</span>integration<span class="w"> </span>./labs/12-rag-hibrido-avaliacao/<span class="w"> </span>-v<span class="w"> </span>-run<span class="w"> </span>Eval
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>=== RUN   TestEval_Configurations
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    eval_test.go:111:
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>        | configuração | hit@3 | hit@5 | MRR |
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>        |---|---|---|---|
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>        | denso puro | 1.000 | 1.000 | 0.796 |
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>        | híbrido (RRF) | 1.000 | 1.000 | 0.898 |
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>        | híbrido + rerank | 1.000 | 1.000 | 1.000 |
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>--- PASS: TestEval_Configurations (293.08s)
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>PASS
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>ok   github.com/fmnapoli/adk-go-labs/labs/12-rag-hibrido-avaliacao   293.091s
+</span></code></pre></div></p>
+<p><strong>Leitura honesta.</strong> hit@3 e hit@5 saturam em 1.000 nas TRÊS
+   configurações — neste corpus de 36 chunks, o chunk certo está sempre
+   dentro do top-3 de qualquer uma das três, então essas duas colunas não
+   diferenciam nada aqui (efeito teto: um corpus de 6 milhões de chunks
+   quase certamente NÃO saturaria hit@3 tão facilmente — ver a nota de
+   escala abaixo). Quem conta a história inteira é o MRR: <strong>0.796 → 0.898
+   → 1.000</strong>. Denso, sozinho, às vezes enfia o chunk certo em 2º ou 3º
+   lugar em vez de 1º; híbrido melhora isso; híbrido+rerank acerta o
+   ranking perfeito (MRR=1.000, todo caso com o chunk certo em 1º) nos 18
+   casos.</p>
+<p>O caso concreto onde a intuição erra — o par-armadilha:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pergunta: &quot;payments-worker keeps queuing PgBouncer connections even during
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>           low traffic, and pg_stat_activity shows idle-in-transaction rows
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>           — should I raise the pool size?&quot;
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>resposta certa: runbook-postgres-connection-pool.md, seção Mitigation (#3)
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>                (&quot;Do not raise the pool ceiling...&quot;)
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>denso   #1 runbook-postgres-connection-pool#4 (Root cause)
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>        #2 runbook-postgres-connection-pool#1 (Symptoms)
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>        #3 runbook-postgres-connection-pool#2 (Diagnosis)   ← primeiro relevante, rank 3
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>        #4 runbook-postgres-connection-pool#3 (Mitigation)  ← A RESPOSTA CERTA, fora do top-3
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>        #5 runbook-checkout-latency#4          ← o documento do par-armadilha aparece, mas só no rank 5
+</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
+</span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>híbrido #1 runbook-postgres-connection-pool#1 (Symptoms)
+</span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>        #2 runbook-postgres-connection-pool#4 (Root cause)
+</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>        #3 runbook-postgres-connection-pool#2 (Diagnosis)   ← primeiro relevante, rank 3 (igual ao denso)
+</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>        #4 runbook-postgres-connection-pool#3 (Mitigation)  ← ainda fora do top-3
+</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>
+</span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>rerank  #1 runbook-postgres-connection-pool#3 (Mitigation)  ← A RESPOSTA CERTA, agora em 1º
+</span><span id="__span-12-19"><a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>        #2 runbook-postgres-connection-pool#1 (Symptoms)
+</span><span id="__span-12-20"><a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>        #3 runbook-postgres-connection-pool#2 (Diagnosis)
+</span></code></pre></div>
+<p>A intuição comum sobre este par-armadilha é "o risco é confundir os DOIS
+   DOCUMENTOS" — nenhuma das três configurações faz isso aqui: os cinco
+   primeiros resultados de denso e híbrido são quase inteiramente do
+   documento certo (<code>postgres-connection-pool</code>, só um chunk de
+   <code>checkout-latency</code> aparece, e no rank 5, fora de qualquer k relevante).
+   O erro real é mais sutil e só aparece olhando o ranking de verdade:
+   Diagnosis/Symptoms/Root cause do documento CERTO compartilham mais
+   vocabulário literal com a pergunta (<code>PgBouncer</code>, <code>idle-in-transaction</code>,
+   <code>pg_stat_activity</code> aparecem quase textualmente na seção Diagnosis) do
+   que a seção que de fato responde a pergunta (Mitigation, que fala em
+   "não subir o teto" sem repetir esses termos). Nem denso nem BM25 sabem
+   distinguir "seção que MENCIONA os sintomas" de "seção que RESPONDE a
+   pergunta feita" — só o reranker, lendo o texto completo e julgando
+   relevância à pergunta específica, promove a Mitigation para o topo.
+   Confirmado também pela tool de verdade, rodada interativamente
+   (<code>ADK_LAB_RETRIEVER=hybrid+rerank</code>, mesma pergunta):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Agent -&gt; **Não, você não deve aumentar o pool.**
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Segundo o `runbook-postgres-connection-pool.md`, seção `Mitigation`,
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>aumentar o limite do pool apenas adia o esgotamento de conexões, pois não
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>resolve o vazamento. [...]
+</span></code></pre></div>
+<p><strong>Nota de escala.</strong> Este resultado (hybrid ganha em MRR, rerank ganha
+   mais ainda) não é "hybrid search sempre vence" generalizado — é o que
+   ESTE golden set, sobre ESTE corpus de 36 chunks, mostrou. Um corpus de
+   produção de milhões de chunks tem muito mais candidatos competindo por
+   cada posição do top-k, então hit@k deixa de saturar tão facilmente
+   quanto saturou aqui — nesse regime, a diferença apareceria em hit@k
+   também, não só em MRR, e o custo do reranker (uma chamada de LLM por
+   consulta, sobre um conjunto MUITO maior de candidatos plausíveis) cresce
+   junto. A conclusão certa deste lab é "meça no SEU corpus antes de gastar
+   com reranking", não "reranking sempre compensa 20 pontos de MRR".</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>make<span class="w"> </span>infra-down
+</span></code></pre></div>
+<ol>
+<li><strong>A prova que importa: a tool do Lab 05 não mudou.</strong></li>
+</ol>
+<p>Mesma pergunta, três backends, três invocações do MESMO
+   <code>search_runbooks</code>/<code>SearchRunbooksArgs</code>/<code>Instruction</code>:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;como mitigo latência alta no checkout-api?\n&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_RETRIEVER</span><span class="o">=</span>dense<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/12-rag-hibrido-avaliacao<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Agent -&gt; Segundo o arquivo `runbook-checkout-latency.md`, seção `Mitigation`, [...]
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>1. **Aumentar o limite do pool de conexões**: O valor padrão de `DB_POOL_MAX_CONNS` é 50; eleve para 200 [...]
+</span></code></pre></div></p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;como mitigo latência alta no checkout-api?\n&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span><span class="nv">ADK_LAB_RETRIEVER</span><span class="o">=</span>hybrid<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/12-rag-hibrido-avaliacao<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>Agent -&gt; Segundo o arquivo **runbook-checkout-latency.md**, seção **Mitigation**, [...]
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>1. **Aumentar o limite do pool de conexões:** O padrão do `DB_POOL_MAX_CONNS` é 50. Eleve o valor para 200 [...]
+</span></code></pre></div></p>
+<p>Nenhuma linha de <code>search_runbooks</code>, <code>SearchRunbooksArgs</code>,
+   <code>Instruction</code>, ou do wiring do <code>llmagent</code> sabe qual das duas rodou —
+   exatamente a promessa do <code>Retriever</code> do Lab 05.</p>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><em>(fácil)</em> <strong>Rode o par-armadilha você mesmo, nos três backends.</strong> Ingerido
+   o corpus (<code>go run ./labs/12-rag-hibrido-avaliacao ingest</code>), rode a MESMA
+   pergunta do Passo a passo 6 (<code>payments-worker keeps queuing PgBouncer
+   connections...</code>) por <code>ADK_LAB_RETRIEVER=dense</code>, depois <code>=hybrid</code>, depois
+   <code>=hybrid+rerank</code>, pelo console. Confira se a resposta muda de "pode
+   aumentar o pool" para "não deve aumentar o pool" nalgum ponto — e RELEIA
+   a análise de ranking do Passo a passo 6 para explicar por quê.</p>
+</li>
+<li>
+<p><em>(médio)</em> <strong><code>rerankBatch</code>/<code>rerankOverFetch</code> pequenos vs. grandes.</strong> Em
+   <code>main.go</code>, <code>rerankOverFetch = 10</code> e <code>rerankBatch = 10</code> cobrem
+   folgadamente os cortes k=3/k=5 que <code>eval</code> usa. Reduza os dois para <code>3</code> e
+   rode <code>eval</code> de novo. Duas perguntas para responder a partir do que você
+   observar: (a) o hit@5 de "híbrido+rerank" pode cair abaixo de 1.000
+   agora? Por quê (pense em quantos candidatos sobram para o reranker
+   reordenar quando <code>overFetch=topK=3</code> e o teste pede k=5). (b) o prompt
+   enviado ao modelo fica menor — isso é sempre uma vitória de custo, ou
+   existe uma pergunta do golden set em que um <code>batch</code> pequeno demais corta
+   candidatos que deveriam competir pelo topo?</p>
+</li>
+<li>
+<p><em>(o exercício central)</em> <strong>Leia a tabela medida, escolha uma
+   configuração, e justifique com os números — não com a intuição.</strong> Rode
+   o Passo a passo 6 até o fim (ou use a tabela colada ali, já real). A
+   partir dela: qual configuração você colocaria em produção para este
+   corpus, e por quê? A resposta correta depende de custo/latência que a
+   tabela sozinha não mostra — declare explicitamente que trade-off você
+   está fazendo (ex.: "MRR perfeito não justifica uma chamada de LLM a mais
+   por busca, se o consumidor já lê os 5 resultados" é uma resposta válida;
+   "vale a pena porque X consumidor confia cegamente no top-1" também é,
+   se X for verdade no seu caso). Aponte, sem ambiguidade, o caso do golden
+   set em que sua intuição inicial (provavelmente "o risco é confundir os
+   dois documentos do par-armadilha") errou o motivo real (ver Passo a
+   passo 6).</p>
+</li>
+<li>
+<p><em>(quebrado de propósito)</em> <strong>Golden set enviesado.</strong> Ver
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/12-rag-hibrido-avaliacao/solucao/exercicio-4-golden-enviesado"><code>solucao/exercicio-4-golden-enviesado/</code></a>
+   e <a href="solucao/"><code>solucao/README.md</code></a> para a transcrição completa.
+   Antes de olhar a solução: um colega escreveu um golden set rodando o
+   retriever ATUAL e gravando o top-1 de cada pergunta como "a resposta
+   certa" — muito mais rápido que ler 6 arquivos de corpus à mão. Rodado
+   contra ESSE MESMO retriever, o hit@3 e o MRR desse golden set batem em
+   1.000 sempre. Isso prova que o retriever é ótimo? Explique, em termos
+   do que <code>RelevantIDs</code> realmente representa em cada um dos dois golden
+   sets, por que a resposta é não — e o que aconteceria com essa métrica se
+   o retriever piorasse amanhã (por exemplo, um <code>ADK_LAB_EMBED_MODEL</code>
+   trocado por engano).</p>
+</li>
+</ol>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a)</strong> As métricas rodam como teste automatizado, sem intervenção manual:
+  <code>go test -tags=integration ./labs/12-rag-hibrido-avaliacao/ -v -run Eval</code>
+  imprime a tabela das três configurações — colada de verdade no Passo a
+  passo 6, não inventada.</li>
+<li><strong>(b)</strong> Você sabe dizer, a partir dos SEUS números (ou dos números
+  colados aqui, se ainda não rodou ao vivo), qual configuração escolheria
+  para este corpus e por quê — incluindo o trade-off de custo/latência que
+  a tabela sozinha não mostra (Exercício 3).</li>
+<li><strong>(c)</strong> Você sabe apontar, sem ambiguidade, um caso do golden set em que
+  a intuição inicial errou o motivo real do erro de ranking (o par-armadilha,
+  Passo a passo 6) — não só "hybrid ganhou", mas ONDE especificamente
+  (seção errada do documento certo, não o documento errado).</li>
+<li><strong>(d)</strong> <code>go test ./labs/05-rag-fundamentos/rag/ -v</code> e
+  <code>go test ./labs/12-rag-hibrido-avaliacao/ -v</code> passam, sem rede e sem
+  infra — incluindo <code>TestRerankingRetriever_Contract</code>
+  (8 subtestes, o mesmo <code>RetrieverContract</code> que <code>QdrantStore</code> passa no
+  Lab 05).</li>
+<li><strong>(e)</strong> Você viu <code>TestLLMReranker_BatchCapsPromptSizeAndPreservesTail</code>
+  falhar de verdade (bug real no teste, não no código de produção) e
+  passar depois — Passo a passo 2 tem a transcrição vermelha e verde
+  completa.</li>
+<li><strong>(f)</strong> <code>go build ./...</code>, <code>go vet ./...</code>/<code>go vet -tags=integration ./...</code>,
+  e <code>golangci-lint run ./...</code>/<code>golangci-lint run --build-tags=integration ./...</code>
+  (0 issues nos dois modos) passam para o módulo inteiro.</li>
+<li><strong>(g)</strong> <code>make test</code> passa sem nenhuma infra no ar (nenhum teste deste
+  lab fora de <code>//go:build integration</code> toca rede).</li>
+<li><strong>(h)</strong> A mesma tool <code>search_runbooks</code> respondeu corretamente sob os três
+  valores de <code>ADK_LAB_RETRIEVER</code>, com a MESMA <code>Instruction</code> e o MESMO
+  wiring de agente — Passo a passo 7.</li>
+<li><strong>(i)</strong> O Exercício 4 foi rodado (<code>solucao/exercicio-4-golden-enviesado/</code>)
+  e você sabe explicar, em uma frase, por que um golden set derivado do
+  retriever atual não mede nada além de "o retriever concorda consigo
+  mesmo".</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qdrant não respondeu (rode</code>make infra-up<code>)</code> em qualquer subcomando</td>
+<td>Qdrant não está de pé, ou <code>QDRANT_URL</code> aponta para o endereço errado (gRPC, porta 6334 — não a 6333 REST).</td>
+</tr>
+<tr>
+<td><code>evaluate denso puro at k=3: rag: query collection "adk_labs_12_dense": ...</code> (ou <code>adk_labs_12_hybrid</code>) mencionando que a collection não existe</td>
+<td><code>eval</code>/<code>TestEval_Configurations</code> rodou antes de <code>go run ./labs/12-rag-hibrido-avaliacao ingest</code>. As duas collections são populadas juntas por <code>ingest</code>; <code>eval</code> só lê.</td>
+</tr>
+<tr>
+<td><code>rag: llm reranker: incomplete permutation: model returned N indices, want M</code> (ou <code>out-of-range index</code>/<code>duplicate index</code>) numa chamada de verdade a um modelo real</td>
+<td>Comportamento esperado, não um bug — é exatamente a malformação que <code>NewLLMReranker</code> foi desenhado para detectar (Passo a passo 3). Se aparecer com <code>ADK_LAB_RETRIEVER=hybrid+rerank</code> pelo console, a busca não trava: <code>RerankingRetriever</code> degrada para a ordem híbrida sem reranking (mesma política, ver o mesmo Passo a passo).</td>
+</tr>
+<tr>
+<td>Métricas voltam todas zeradas depois de mexer no chunker</td>
+<td><code>goldenCases()</code> assume <code>rag.NewSectionChunker(1500)</code> — IDs como <code>runbook-checkout-latency#3</code> só existem com ESSE chunker exato. <code>main.go</code> deste lab não expõe <code>ADK_LAB_CHUNKER</code> (ao contrário do Lab 05) exatamente para evitar isso; se você editar <code>loadChunks</code> para usar outro chunker, reescreva <code>golden.go</code> junto.</td>
+</tr>
+<tr>
+<td><code>TestEval_Configurations</code>/<code>TestBiasedGoldenSetIsTautologicallyPerfect</code> param sem rodar, sem erro</td>
+<td><code>QDRANT_URL</code> não setada — <code>go test -tags=integration</code> sem essa env pula com <code>t.Skip</code>, de propósito (ver <code>make test</code> no Critério de sucesso (g)).</td>
+</tr>
+<tr>
+<td>Corrida de <code>eval</code> demora ~5 minutos</td>
+<td>Real, não um travamento: 18 casos × 2 cortes (k=3,k=5) × 3 configurações = 108 avaliações de <code>Retrieve</code>, e a configuração "híbrido+rerank" soma uma chamada de LLM por avaliação em cima do embedding. Ver a nota de escala no Passo a passo 6 sobre por que isso importa para custo em produção.</td>
+</tr>
+<tr>
+<td><code>unable to parse version</code> / <code>Client version is not compatible with server version</code> nos logs</td>
+<td>Aviso do <code>qdrant-go-client</code> sobre a imagem <code>qdrant/qdrant:v1.15.5</code> do <code>docker-compose.yml</code> vs. a versão do client (<code>v1.18.3</code>) — inofensivo, mesma mensagem que já aparecia no Lab 05.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p><a href="../13-rag-agentico-grafo/">Lab 13 — RAG agêntico como grafo</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

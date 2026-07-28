@@ -1,0 +1,1810 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/07-graph-basico/">
+      
+      
+        <link rel="prev" href="../06-workflow-agents/">
+      
+      
+        <link rel="next" href="../08-routing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 07 — Graph workflow básico - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-07-graph-workflow-basico" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 07 — Graph workflow básico
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../06-workflow-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-human-in-the-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../12-rag-hibrido-avaliacao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../14-resiliencia-reflexao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-modos-multiagente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-telemetria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../19-capstone-sre/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#no-aresta-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nó, aresta, Start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-tipagem-entre-nos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A tipagem entre nós
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-topologia-explicita-bate-a-implicita-do-lab-06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que topologia explícita bate a implícita do Lab 06
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#como-rodar-um-agentagent-programaticamente-sem-o-launcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como rodar um agent.Agent programaticamente, sem o launcher
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-07-graph-workflow-basico">Lab 07 — Graph workflow básico<a class="headerlink" href="#lab-07-graph-workflow-basico" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Construir o primeiro grafo do Módulo 4: três <code>workflow.NewFunctionNode</code>
+encadeados com <code>workflow.Chain</code>, virando uma lista de <code>workflow.Edge</code> que
+<code>workflowagent.New</code> envelopa como um <code>agent.Agent</code> normal. O ponto central é
+o princípio "um grafo é um agente" — <code>workflowagent.New</code> devolve exatamente
+a mesma interface que <code>llmagent.New</code> ou <code>sequentialagent.New</code> (Lab 06)
+devolvem — e por que isso importa na prática: um grafo pode ser sub-agente
+de outro agente, ou de outro grafo, sem nenhum tratamento especial. É a
+propriedade que torna os Labs 08–13 componíveis em vez de um monólito de
+<code>if</code>s. Este lab não usa LLM nenhum: os três nós são funções Go puras, o que
+torna o grafo inteiro testável sem rede, sem custo e sem não-determinismo —
+ver <code>nodes_test.go</code>.</p>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NewFunctionNode[IN, OUT any](name, fn, cfg)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L61"><code>workflow/function_node.go:61</code></a></td>
+</tr>
+<tr>
+<td><code>Chain(nodes ...Node) []Edge</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L71"><code>workflow/edgebuilder.go:71</code></a></td>
+</tr>
+<tr>
+<td><code>(*EdgeBuilder).Add(from, to Node) *EdgeBuilder</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L28"><code>workflow/edgebuilder.go:28</code></a></td>
+</tr>
+<tr>
+<td><code>Node</code> (a interface que todo nó — inclusive <code>Start</code> — implementa)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L33"><code>workflow/workflow.go:33</code></a></td>
+</tr>
+<tr>
+<td><code>Edge{From, To, Route}</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L118"><code>workflow/workflow.go:118</code></a></td>
+</tr>
+<tr>
+<td><code>var Start Node</code> — sentinela de entrada</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L125"><code>workflow/workflow.go:125</code></a></td>
+</tr>
+<tr>
+<td><code>workflowagent.Config</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L32"><code>agent/workflowagent/workflow.go:32</code></a></td>
+</tr>
+<tr>
+<td><code>workflowagent.New(cfg Config) (agent.Agent, error)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L47"><code>agent/workflowagent/workflow.go:47</code></a></td>
+</tr>
+<tr>
+<td><code>workflow.NodeConfig</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L55"><code>workflow/config.go:55</code></a></td>
+</tr>
+<tr>
+<td><code>userInput</code> — como o texto do usuário vira o input de <code>Start</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L327-L339"><code>workflow/workflow.go:327-339</code></a></td>
+</tr>
+<tr>
+<td><code>runner.NewInMemory(appName, agent.Agent) (*Runner, error)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L129"><code>runner/runner.go:129</code></a></td>
+</tr>
+<tr>
+<td><code>(*Runner).Run(ctx, userID, sessionID, msg, cfg) iter.Seq2[*session.Event, error]</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L181"><code>runner/runner.go:181</code></a></td>
+</tr>
+<tr>
+<td>type-assertion + fallback JSON na entrada de um <code>FunctionNode</code> (onde o Exercício 3 realmente estoura)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L251-L260"><code>workflow/function_node.go:251-260</code></a></td>
+</tr>
+<tr>
+<td><code>validateStaticSchemas</code> — só compara schemas quando os dois lados de uma edge declaram um</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/validation.go#L487-L503"><code>workflow/validation.go:487-503</code></a></td>
+</tr>
+<tr>
+<td><code>Alert</code> / <code>Enriched</code> / <code>parseAlert</code> / <code>enrich</code> / <code>render</code> (fixture <strong>deste lab</strong>, não do ADK)</td>
+<td><a href="nodes.go#L13"><code>nodes.go:13</code></a>, <a href="nodes.go#L21"><code>nodes.go:21</code></a>, <a href="nodes.go#L51"><code>nodes.go:51</code></a>, <a href="nodes.go#L88"><code>nodes.go:88</code></a>, <a href="nodes.go#L95"><code>nodes.go:95</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>workflowagent.Config.Edges</code> é literalmente um <code>[]workflow.Edge</code> — não
+  existe um tipo exportado <code>Graph</code>; o grafo é só a lista de edges que <code>New</code>
+  passa para <code>workflow.New</code> internamente.</li>
+<li><code>Chain(a, b, c)</code> é açúcar para as edges <code>a→b, b→c</code> — equivalente a montar
+  cada <code>workflow.Edge</code> manualmente com <code>EdgeBuilder.Add</code>, mas sem repetir os
+  nós nas duas pontas. Exercício 2 prova a equivalência.</li>
+<li><code>workflowagent.New</code> devolve um <code>agent.Agent</code>: o mesmo tipo que qualquer
+  outro construtor de agente do SDK devolve. É esse contrato compartilhado
+  que permite grafo dentro de grafo e grafo como sub-agente de um
+  <code>llmagent</code>. Exercício 4.</li>
+</ul>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="no-aresta-start">Nó, aresta, <code>Start</code><a class="headerlink" href="#no-aresta-start" title="Permanent link">&para;</a></h3>
+<p>Um <code>workflow.Node</code> é qualquer coisa que sabe rodar sobre um input e devolver
+um output — <code>FunctionNode</code> (este lab) é a implementação mais simples,
+envelopando uma função Go pura, mas o mesmo tipo <code>Node</code> também cobre nós que
+chamam um <code>llmagent</code>, nós que rodam ferramentas, e nós dinâmicos (Lab 10).
+Uma <code>workflow.Edge{From, To, Route}</code> liga dois nós; sem <code>Route</code>, é uma
+aresta incondicional — sempre que <code>From</code> termina, <code>To</code> roda em seguida.
+<code>workflow.Start</code> é um nó sentinela sem lógica própria: ele só marca por onde
+o grafo começa e repassa, sem tocar, o input inicial da invocação para o
+primeiro nó real.</p>
+<p>Esse input inicial vem do texto do usuário: <code>userInput</code>
+(<code>workflow.go:327-339</code>) concatena as partes de texto do <code>UserContent</code> da
+invocação numa única <code>string</code>, e é essa <code>string</code> que <code>Start</code> propaga. É por
+isso que o primeiro nó real deste grafo — <code>parse</code> — está tipado para
+receber <code>string</code>: não é uma escolha arbitrária, é o único tipo que <code>Start</code>
+pode entregar.</p>
+<h3 id="a-tipagem-entre-nos">A tipagem entre nós<a class="headerlink" href="#a-tipagem-entre-nos" title="Permanent link">&para;</a></h3>
+<p><code>NewFunctionNode[IN, OUT any](name, fn, cfg)</code> infere <code>IN</code> e <code>OUT</code> da
+assinatura da função Go que você passa. O retorno de um nó vira, literalmente,
+o argumento de entrada do próximo:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Start → parse(string) → Alert → enrich(Alert) → Enriched → render(Enriched) → string
+</span></code></pre></div>
+<p><code>parse</code> devolve <code>Alert</code>; <code>enrich</code> está declarado para receber exatamente
+<code>Alert</code>. <code>enrich</code> devolve <code>Enriched</code>; <code>render</code> está declarado para receber
+exatamente <code>Enriched</code>. Não existe um "barramento" genérico por trás do
+grafo carregando <code>any</code> de nó em nó sem checagem nenhuma — cada
+<code>FunctionNode</code> sabe seu próprio <code>IN</code>/<code>OUT</code> concreto, e é essa informação que
+o Exercício 3 explora: o encadeamento <em>parece</em> garantido pelo compilador
+porque cada <code>NewFunctionNode</code> isolado é type-safe, mas a ligação <em>entre</em>
+dois nós — o <code>Edge</code> que diz "a saída de <code>enrich</code> alimenta <code>render</code>" — não
+carrega tipo nenhum no nível do <code>[]Edge</code>. Ver Exercício 3 para onde isso
+realmente é checado.</p>
+<pre class="mermaid"><code>flowchart LR
+    Start((Start)) --&gt;|string| parse[parse]
+    parse --&gt;|Alert| enrich[enrich]
+    enrich --&gt;|Enriched| render[render]
+    render --&gt;|string| End(["saída final"])</code></pre>
+<h3 id="por-que-topologia-explicita-bate-a-implicita-do-lab-06">Por que topologia explícita bate a implícita do Lab 06<a class="headerlink" href="#por-que-topologia-explicita-bate-a-implicita-do-lab-06" title="Permanent link">&para;</a></h3>
+<p>O Lab 06 fechou mostrando que <code>sequentialagent</code>/<code>parallelagent</code>/<code>loopagent</code>
+não conseguem expressar "se X, rode Y; senão, rode Z" — as três formas
+sempre rodam <strong>toda</strong> a <code>SubAgents</code> que você deu a elas, na mesma
+composição fixa decidida em <code>main.go</code>. Este lab não introduz uma aresta
+condicional ainda (isso é o Lab 08 — Routing), mas já resolve a limitação
+mais estrutural: aqui a topologia é um valor Go de primeira classe —
+<code>[]workflow.Edge</code> — que você pode inspecionar, montar programaticamente
+(Exercício 2), ou gerar dinamicamente (Lab 10), em vez de estar amarrada à
+escolha entre três construtores fixos. <code>workflow.Edge{From, To, Route}</code>
+(<code>workflow.go:118</code>) já tem um campo <code>Route</code> — não usado neste lab, mas é
+literalmente o encaixe onde o Lab 08 pluga a aresta condicional que o Lab
+06 provou que faltava.</p>
+<h3 id="como-rodar-um-agentagent-programaticamente-sem-o-launcher">Como rodar um <code>agent.Agent</code> programaticamente, sem o launcher<a class="headerlink" href="#como-rodar-um-agentagent-programaticamente-sem-o-launcher" title="Permanent link">&para;</a></h3>
+<p><code>workflowagent.New</code> devolve um <code>agent.Agent</code> — uma interface com um único
+método relevante para rodar, <code>Run(InvocationContext) iter.Seq2[*session.Event,
+error]</code>. O launcher (<code>cmd/launcher/full</code>) é uma forma de dirigir isso; a
+outra, usada em <code>nodes_test.go</code> e reaproveitada a partir daqui em todo o
+Módulo 4, é <code>runner.NewInMemory</code> + <code>(*Runner).Run</code>:</p>
+<div class="language-go highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">r</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">runner</span><span class="p">.</span><span class="nx">NewInMemory</span><span class="p">(</span><span class="s">&quot;app-name&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">root</span><span class="p">)</span><span class="w"> </span><span class="c1">// root: agent.Agent</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1">// ...</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nx">msg</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">genai</span><span class="p">.</span><span class="nx">Content</span><span class="p">{</span><span class="nx">Parts</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="o">*</span><span class="nx">genai</span><span class="p">.</span><span class="nx">Part</span><span class="p">{{</span><span class="nx">Text</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;checkout-api latency 4.2&quot;</span><span class="p">}}}</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">for</span><span class="w"> </span><span class="nx">event</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">Run</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;user-id&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;session-id&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">msg</span><span class="p">,</span><span class="w"> </span><span class="nx">agent</span><span class="p">.</span><span class="nx">RunConfig</span><span class="p">{})</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="c1">// event.Output != nil em cada nó que produziu saída; o último visto</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="c1">// antes do loop terminar é a saída final do grafo.</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">}</span>
+</span></code></pre></div>
+<p><code>runner.NewInMemory</code> (<code>runner.go:129</code>) monta <code>Runner</code> com sessão, artifact
+e memory service todos em memória, e <code>AutoCreateSession=true</code> — não precisa
+criar sessão à mão antes de rodar. <code>(*Runner).Run</code> (<code>runner.go:181</code>) monta o
+<code>agent.InvocationContext</code> de verdade (o mesmo caminho que o launcher usa em
+produção) e devolve o mesmo <code>iter.Seq2[*session.Event, error]</code> que
+<code>agent.Agent.Run</code> devolve — só que aqui você itera sobre ele diretamente no
+teste, em vez de o console imprimir cada evento. Essa é a diferença
+importante frente a montar um <code>agent.InvocationContext</code> (ou
+<code>agent.Context</code>) manualmente por mock: <code>runner.NewInMemory</code> é a forma
+pública e documentada de rodar um <code>agent.Agent</code> fora do launcher — não uma
+struct de teste interna do próprio pacote <code>workflow</code>/<code>workflowagent</code>
+(que existe, mas satisfaz uma interface com mais de dez métodos só para
+rodar um <code>Run</code>). Ver <code>TestGraph_EndToEnd</code> em <code>nodes_test.go</code> para o teste
+completo.</p>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Testes primeiro.</strong></li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/07-graph-basico/<span class="w"> </span>-v
+</span></code></pre></div>
+<p><code>TestParseAlert</code>, <code>TestEnrich</code> e <code>TestRender</code> são tabelas sobre as três
+   funções puras — sem grafo, sem <code>agent.Context</code>. <code>TestGraph_EndToEnd</code>
+   monta o mesmo grafo de <code>main.go</code> (<code>Start → parse → enrich → render</code>) e
+   roda com <code>runner.NewInMemory</code>, sem LLM. Todos os 4 testes passam, e não
+   pedem rede nem <code>.env</code>.</p>
+<ol>
+<li><strong>Rodar o grafo de verdade.</strong></li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;checkout-api latency 4.2&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>make<span class="w"> </span>run-07
+</span></code></pre></div>
+<p>Saída real (o console não ecoa o texto digitado quando o stdin vem de um
+   pipe — só o prompt <code>User -&gt;</code> aparece vazio; a resposta do grafo é a
+   linha <code>Agent -&gt;</code>):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>User -&gt; 
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Agent -&gt; [checkout-api] latency (4.2% error rate) severity=warning runbook=runbooks/investigate.md
+</span></code></pre></div>
+<p><code>4.2</code> cai no mesmo valor de <code>ErrorRatePct</code> que <code>serviceFleet["checkout-api"]</code>
+   usa no Lab 01 (<code>labs/01-tools/sre.go:76</code>, status <code>"degraded"</code>) — a
+   severidade <code>warning</code> que este grafo calcula é consistente com esse
+   fixture, não um número arbitrário.</p>
+<p>Um alerta mais grave, mesma faixa que <code>auth-gateway</code> no Lab 01
+   (<code>ErrorRatePct: 71.5</code>, status <code>"outage"</code>):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;auth-gateway outage 71.5&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>make<span class="w"> </span>run-07
+</span></code></pre></div>
+<p>Saída real:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Agent -&gt; [auth-gateway] outage (71.5% error rate) severity=page runbook=runbooks/page-oncall.md
+</span></code></pre></div>
+<p>(a severidade <code>page</code> bate com o status <code>"outage"</code> do fixture — a maior
+   das quatro faixas deste lab).</p>
+<ol>
+<li><strong>Um input malformado, para ver o erro de <code>parseAlert</code> de ponta a ponta.</strong></li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;checkout-api latency muito-alta&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>make<span class="w"> </span>run-07
+</span></code></pre></div>
+<p>Saída real (o processo não crasha; o erro vira <code>AGENT_ERROR</code> no console):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>AGENT_ERROR: errorRatePct &quot;muito-alta&quot; is not numeric: strconv.ParseFloat: parsing &quot;muito-alta&quot;: invalid syntax
+</span></code></pre></div>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><em>(fácil)</em> Insira um quarto nó entre <code>enrich</code> e <code>render</code> — por exemplo
+   <code>annotate</code>, que recebe <code>Enriched</code> e devolve <code>Enriched</code> com um campo a
+   mais preenchido (ou simplesmente loga e repassa sem mudar nada). Troque
+   só a linha do <code>workflow.Chain(...)</code> em <code>main.go</code> para incluir o novo nó
+   no meio; <code>parse</code>, <code>enrich</code> e <code>render</code> não precisam mudar nenhuma linha.
+   Rode de novo com <code>checkout-api latency 4.2</code> e confirme que o resultado
+   final continua correto. Isso é o ponto de topologia explícita: adicionar
+   um nó é uma mudança na lista de edges, não uma mudança na assinatura dos
+   nós vizinhos.</p>
+</li>
+<li>
+<p><em>(fácil)</em> Troque <code>workflow.Chain(workflow.Start, parseNode, enrichNode,
+   renderNode)</code> por <code>workflow.NewEdgeBuilder().Add(workflow.Start,
+   parseNode).Add(parseNode, enrichNode).Add(enrichNode,
+   renderNode).Build()</code>. Rode os testes e o <code>make run-07</code> de novo — a saída
+   deve ser bit-a-bit idêntica, porque <code>Chain</code> (<code>edgebuilder.go:71-79</code>) só
+   gera essa mesma sequência de <code>Edge{From, To}</code> como açúcar sintático.</p>
+</li>
+<li>
+<p><em>(quebrado de propósito)</em> Um nó cujo tipo de <strong>saída</strong> não bate com o
+   tipo de <strong>entrada</strong> do seguinte. Rode a solução, que já reproduz o bug
+   isolado (<code>enrich</code> "refatorado" para devolver só a severidade, <code>string</code>,
+   enquanto <code>render</code> continua esperando <code>Enriched</code> inteiro):</p>
+</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>go<span class="w"> </span>run<span class="w"> </span>./labs/07-graph-basico/solucao/exercicio-3-quebrado<span class="w"> </span>console
+</span></code></pre></div>
+<p>com qualquer alerta válido, ex. <code>checkout-api latency 4.2</code>. Antes de
+   olhar a saída, responda: você espera que <code>workflowagent.New</code> recuse esse
+   grafo na construção, ou que ele aceite e o erro só apareça quando você
+   roda uma mensagem?</p>
+<p>A resposta real, observada rodando este exercício: <strong><code>workflowagent.New</code>
+   aceita o grafo sem erro nenhum.</strong> O log da construção imprime
+   explicitamente que não houve falha. O erro só aparece na <strong>execução</strong>,
+   dentro do primeiro evento do nó <code>render</code>:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>AGENT_ERROR: new function node: invalid input type, expected *main.Enriched: json: cannot unmarshal string into Go value of type main.Enriched
+</span></code></pre></div>
+<p>Por quê: <code>NewFunctionNode</code> (a função que este lab usa) nunca declara um
+   <code>InputSchema</code>/<code>OutputSchema</code> explícito — passa <code>nil, nil</code> para o
+   construtor interno. <code>validateStaticSchemas</code>
+   (<code>validation.go:487-503</code>) só compara os dois lados de uma edge quando
+   <strong>ambos</strong> declaram um schema; com os dois <code>nil</code>, ela pula a
+   comparação silenciosamente. A checagem que existe de fato mora dentro do
+   wrapper que cada <code>FunctionNode</code> gera em torno da sua função
+   (<code>function_node.go:251-260</code>): ele tenta <code>input.(IN)</code> e, se a asserção de
+   tipo falhar, tenta convertê-lo via JSON antes de desistir — é aí,
+   avaliado a cada ativação do nó, não uma vez na construção do grafo, que
+   o mismatch deste exercício estoura. Leia o comentário de topo de
+   <a href="solucao/exercicio-3-quebrado/main.go"><code>solucao/exercicio-3-quebrado/main.go</code></a>
+   para os detalhes linha a linha.</p>
+<p><strong>E como fazer o grafo recusar isso na construção?</strong> Trocando o
+   construtor. <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L66"><code>NewFunctionNodeWithSchema</code></a>
+   recebe <code>inputSchema, outputSchema *jsonschema.Schema</code> explícitos; com os
+   dois lados de uma edge declarando schema, <code>validateStaticSchemas</code> deixa
+   de pular a comparação e o mismatch vira erro de <code>workflowagent.New</code>, não
+   de execução. O trade-off é o de sempre: você paga em verbosidade — dois
+   schemas escritos à mão por nó — para mover a falha da execução para a
+   construção. Num grafo de três nós puros como este, não compensa; num
+   grafo grande, com nós que só rodam num ramo raro, compensa muito, porque
+   sem isso o mismatch só aparece no dia em que aquele ramo executa. Vale
+   como quinto exercício opcional: converter só a edge <code>enrich → render</code>
+   para schemas explícitos e confirmar que o erro muda de lugar.</p>
+<ol>
+<li><em>(o exercício central)</em> Embrulhe o grafo inteiro deste lab como
+   sub-agente de um <code>llmagent</code>, provando "um grafo é um agente" na prática:</li>
+</ol>
+<div class="language-go highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nx">graphAgent</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">workflowagent</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">workflowagent</span><span class="p">.</span><span class="nx">Config</span><span class="p">{</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">    </span><span class="nx">Name</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;alert_pipeline&quot;</span><span class="p">,</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span><span class="nx">Edges</span><span class="p">:</span><span class="w"> </span><span class="nx">edges</span><span class="p">,</span><span class="w"> </span><span class="c1">// as mesmas edges de main.go</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="p">})</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="nx">coordinator</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">llmagent</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">llmagent</span><span class="p">.</span><span class="nx">Config</span><span class="p">{</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span><span class="nx">Name</span><span class="p">:</span><span class="w">      </span><span class="s">&quot;sre_coordinator&quot;</span><span class="p">,</span>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">    </span><span class="nx">Model</span><span class="p">:</span><span class="w">     </span><span class="nx">labkit</span><span class="p">.</span><span class="nx">MustModel</span><span class="p">(</span><span class="nx">ctx</span><span class="p">),</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">    </span><span class="nx">Instruction</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Quando o usuário reportar um alerta, delegue para alert_pipeline.&quot;</span><span class="p">,</span>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">    </span><span class="nx">SubAgents</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="nx">agent</span><span class="p">.</span><span class="nx">Agent</span><span class="p">{</span><span class="nx">graphAgent</span><span class="p">},</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="p">})</span>
+</span></code></pre></div>
+<p>Repare que <code>graphAgent</code> entra em <code>SubAgents</code> — o mesmo campo de
+   <code>agent.Config</code> que o Lab 06 usou para compor <code>llmagent</code>s entre si — sem
+   nenhum tipo especial de "sub-agente-grafo". Rode com um <code>llmagent</code> raiz
+   de verdade (isso, sim, precisa de <code>labkit.MustModel</code> e de uma API key) e
+   confirme que o modelo consegue transferir a conversa para
+   <code>alert_pipeline</code> como transferiria para qualquer outro <code>llmagent</code>. Não é
+   necessário deixar essa versão commitada — é um experimento para rodar e
+   descartar.</p>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a)</strong> <code>go test ./labs/07-graph-basico/ -v</code> passa, sem rede e sem infra
+  — incluindo <code>TestGraph_EndToEnd</code>, que roda o grafo inteiro (<code>Start →
+  parse → enrich → render</code>) via <code>runner.NewInMemory</code>, <strong>sem LLM</strong>, e
+  compara a saída final byte a byte com <code>render(enrich(parseAlert(...)))</code>
+  chamado diretamente.</li>
+<li><strong>(b)</strong> <code>make run-07</code> produz a saída determinística mostrada no Passo a
+  passo para <code>checkout-api latency 4.2</code> (severidade <code>warning</code>) e para
+  <code>auth-gateway outage 71.5</code> (severidade <code>page</code>) — sem variação entre
+  execuções, porque não há modelo nenhum decidindo nada.</li>
+<li><strong>(c)</strong> Você rodou o Exercício 3 de verdade e consegue dizer, sem
+  ambiguidade, <strong>onde</strong> o erro de tipo aparece — não na construção do
+  grafo (<code>workflowagent.New</code> não falha), mas na execução, dentro do nó que
+  recebeu o tipo errado — e <strong>por quê</strong> (<code>NewFunctionNode</code> sem schema
+  explícito não tem checagem estática entre nós; a checagem real é a
+  asserção de tipo + fallback JSON dentro do wrapper de cada nó).</li>
+<li><strong>(d)</strong> Você sabe apontar, no código deste lab, a linha exata onde a
+  saída de um nó vira a entrada do próximo (a assinatura de cada
+  <code>func(ctx agent.Context, input X) (Y, error)</code> passada a <code>NewFunctionNode</code>
+  em <code>main.go</code>) — sem precisar abrir o <code>workflow.Chain</code> para entender o
+  encadeamento.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENT_ERROR: expected format "service message errorRatePct" (3 fields), got N field(s)</code></td>
+<td><code>parseAlert</code> só aceita exatamente 3 campos separados por espaço — <code>service message errorRatePct</code>. Mensagem com espaços extras, faltando a taxa, ou com um campo a mais cai aqui.</td>
+</tr>
+<tr>
+<td><code>AGENT_ERROR: errorRatePct "..." is not numeric</code></td>
+<td>O terceiro campo não parseia como <code>float64</code> — checar se não é texto (<code>"muito-alta"</code>) no lugar do número.</td>
+</tr>
+<tr>
+<td><code>AGENT_ERROR: errorRatePct must be in [0,100], got ...</code></td>
+<td>Taxa fora do intervalo fechado <code>[0,100]</code> — negativa ou acima de 100.</td>
+</tr>
+<tr>
+<td><code>AGENT_ERROR: new function node: invalid input type, expected *main.Enriched: json: cannot unmarshal ...</code></td>
+<td>Comportamento esperado do Exercício 3 — mismatch de tipo entre <code>enrich</code> e <code>render</code>, detectado na execução, não na construção. Ver Exercício 3.</td>
+</tr>
+<tr>
+<td><code>go run ./labs/07-graph-basico console</code> não pede <code>GOOGLE_API_KEY</code>/<code>.env</code></td>
+<td>Esperado — este lab não instancia nenhum modelo; <code>internal/labkit.MustModel</code> nunca é chamado. Diferente de todo lab anterior.</td>
+</tr>
+<tr>
+<td><code>make run-07</code> reclama de "esqueleto (sem main.go)"</td>
+<td>Só acontece se <code>labs/07-graph-basico/main.go</code> não existir — confirme que você está na raiz do repo e que o arquivo foi criado.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p><a href="../08-routing/">Lab 08 — Routing</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

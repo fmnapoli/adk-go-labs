@@ -1,0 +1,2213 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/18-telemetria/">
+      
+      
+        <link rel="prev" href="../17-mcp/">
+      
+      
+        <link rel="next" href="../19-capstone-sre/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 18 — Telemetria - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-18-telemetria" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 18 — Telemetria
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../06-workflow-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../07-graph-basico/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-human-in-the-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../12-rag-hibrido-avaliacao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../14-resiliencia-reflexao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-modos-multiagente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#o-que-referenceadk-gotelemetry-realmente-oferece-e-o-que-nao-oferece" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que reference/adk-go/telemetry realmente oferece — e o que não oferece
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#os-nomes-de-span-reais-verificados-na-fonte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Os nomes de span reais, verificados na fonte
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-forma-da-arvore-por-que-os-seis-invoke_node-sao-irmaos-nao-aninhados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A forma da árvore — por que os seis invoke_node são IRMÃOS, não aninhados
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-este-lab-nao-usa-o-launcher-console-diferente-de-todo-lab-anterior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que este lab NÃO usa o launcher console (diferente de todo lab anterior)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tracetestnewinmemoryexporter-funciona-mas-so-se-o-tracerprovider-for-compartilhado-no-processo-de-teste" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tracetest.NewInMemoryExporter funciona — mas só se o TracerProvider for compartilhado no processo de teste
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../19-capstone-sre/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#o-que-referenceadk-gotelemetry-realmente-oferece-e-o-que-nao-oferece" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O que reference/adk-go/telemetry realmente oferece — e o que não oferece
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#os-nomes-de-span-reais-verificados-na-fonte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Os nomes de span reais, verificados na fonte
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-forma-da-arvore-por-que-os-seis-invoke_node-sao-irmaos-nao-aninhados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A forma da árvore — por que os seis invoke_node são IRMÃOS, não aninhados
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#por-que-este-lab-nao-usa-o-launcher-console-diferente-de-todo-lab-anterior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que este lab NÃO usa o launcher console (diferente de todo lab anterior)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tracetestnewinmemoryexporter-funciona-mas-so-se-o-tracerprovider-for-compartilhado-no-processo-de-teste" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tracetest.NewInMemoryExporter funciona — mas só se o TracerProvider for compartilhado no processo de teste
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-18-telemetria">Lab 18 — Telemetria<a class="headerlink" href="#lab-18-telemetria" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Fechar o Módulo 6 provando a tese central de um lab de telemetria: <strong>ligar
+OpenTelemetry não é o exercício — ler o trace pra responder "onde foi o
+tempo" é.</strong> Um lab que só mostra <code>telemetry.New</code> seguido de um "funcionou!"
+teria perdido o ponto.</p>
+<p>Este lab reaproveita o grafo de fan-out/fan-in do
+<a href="../09-fanout-fanin/">Lab 09</a> — <code>dispatch</code> sequencial, três
+investigadores concorrentes (<code>metrics</code>, <code>deploys</code>, <code>dependencies</code>), a
+barreira <code>workflow.NewJoinNode</code>, <code>consolidate</code> — porque é o único grafo dos
+labs anteriores cuja FORMA já tem uma pergunta interessante embutida: o que
+rodou em paralelo, e quanto a barreira esperou. O Lab 09 já tinha respondido
+essa pergunta olhando o relógio de parede
+(<code>investigators_test.go:433</code>, <code>TestFanOut_MaxConcurrencyTiming</code>):
+<code>WithMaxConcurrency(1)</code> levou 451.897395ms contra 150.549305ms em
+<code>WithMaxConcurrency(3)</code>, três ramos de 150ms cada. Este lab produz a MESMA
+prova de dentro do processo — os spans dos três investigadores se sobrepõem
+no tempo quando a concorrência permite, e não se sobrepõem quando não
+permite — e depois vai um passo além: com um dos investigadores propositalmente
+mais lento que os outros dois, o span raiz (<code>invoke_agent</code>) tem quase
+exatamente a duração do investigador lento, não a soma dos três — a resposta
+de verdade para "onde foi o tempo", extraída do trace, não estimada.</p>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>telemetry.New(ctx, opts...)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/telemetry/telemetry.go#L114"><code>telemetry/telemetry.go:114</code></a></td>
+</tr>
+<tr>
+<td><code>(*Providers).SetGlobalOtelProviders</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/telemetry/telemetry.go#L53"><code>telemetry.go:53</code></a></td>
+</tr>
+<tr>
+<td><code>(*Providers).Shutdown</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/telemetry/telemetry.go#L37"><code>telemetry.go:37</code></a></td>
+</tr>
+<tr>
+<td><code>telemetry.WithResource</code> / <code>.WithSpanProcessors</code> / <code>.WithOtelToCloud</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/telemetry/config.go#L92"><code>config.go:92</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/telemetry/config.go#L108"><code>:108</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/telemetry/config.go#L68"><code>:68</code></a></td>
+</tr>
+<tr>
+<td><code>configureExporters</code> — por que <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> sozinho já basta, sem nenhuma Option</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/telemetry/setup_otel.go#L170-L185"><code>setup_otel.go:170-185</code></a></td>
+</tr>
+<tr>
+<td><code>TestConfigureExporters</code>, caso <code>"OTEL_EXPORTER_OTLP_ENDPOINT"</code> — a prova, no próprio teste do ADK, de que isso funciona sem GCP</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/telemetry/telemetry_test.go#L470-L476"><code>telemetry_test.go:470-476</code></a></td>
+</tr>
+<tr>
+<td><code>launcher.Config.TelemetryOptions</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/launcher.go#L65"><code>cmd/launcher/launcher.go:65</code></a></td>
+</tr>
+<tr>
+<td><code>InitAndSetGlobalOtelProviders</code> + <code>defer Shutdown</code> — como o launcher <code>console</code> faz isso por baixo dos panos (este lab NÃO passa por aqui, de propósito — ver Teoria)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/internal/telemetry/telemetry.go#L26"><code>cmd/launcher/internal/telemetry/telemetry.go:26</code></a>, <a href="https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/console.go#L74-L82"><code>cmd/launcher/console/console.go:74-82</code></a></td>
+</tr>
+<tr>
+<td><code>StartNodeSpan</code> — decide <code>invoke_agent</code> vs <code>invoke_workflow</code> vs <code>invoke_node</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/telemetry/node_tracing.go#L90"><code>internal/telemetry/node_tracing.go:90</code></a></td>
+</tr>
+<tr>
+<td><code>isWorkflowAgent</code> — por que a raiz deste lab emite <code>invoke_agent</code>, não <code>invoke_workflow</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/telemetry/node_tracing.go#L104-L110"><code>node_tracing.go:104-110</code></a></td>
+</tr>
+<tr>
+<td><code>startInvokeAgentSpan</code> / <code>startInvokeWorkflowSpan</code> / <code>startInvokeNodeSpan</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/telemetry/node_tracing.go#L124"><code>node_tracing.go:124</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/internal/telemetry/node_tracing.go#L134"><code>:134</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/internal/telemetry/node_tracing.go#L142"><code>:142</code></a></td>
+</tr>
+<tr>
+<td><code>executeToolName</code> / <code>StartExecuteToolSpan</code> — existe, mas não aparece neste lab (grafo sem tool)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/telemetry/telemetry.go#L40"><code>internal/telemetry/telemetry.go:40</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/internal/telemetry/telemetry.go#L141"><code>:141</code></a></td>
+</tr>
+<tr>
+<td><code>(*agent).Run</code> — todo <code>agent.Agent</code>, não só <code>llmagent</code>, é envolvido em <code>StartNodeSpan</code> aqui</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/agent.go#L162-L164"><code>agent/agent.go:162-164</code></a></td>
+</tr>
+<tr>
+<td><code>startNodeSpan</code> (pacote <code>workflow</code>) — pula <code>Start</code> e nós com <code>EmitsOwnSpan</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/node_span.go#L39-L45"><code>workflow/node_span.go:39-45</code></a></td>
+</tr>
+<tr>
+<td><code>newScheduler</code> / <code>perNodeCtx</code> — por que todo <code>invoke_node</code> é filho DIRETO da raiz, não aninhado seguindo a forma do grafo</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L249"><code>workflow/scheduler.go:249</code></a>, <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L378"><code>:378</code></a></td>
+</tr>
+<tr>
+<td><code>runNode</code> — onde <code>startNodeSpan</code> roda por ativação de nó</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L405"><code>scheduler.go:405</code></a>, <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L444"><code>:444</code></a></td>
+</tr>
+<tr>
+<td><code>JoinNode</code> / <code>NewJoinNode</code> / "activated exactly once"</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/join_node.go#L27"><code>workflow/join_node.go:27</code></a>, <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/join_node.go#L42"><code>:42</code></a></td>
+</tr>
+<tr>
+<td><code>WithMaxConcurrency(n)</code> / <code>workflow.New</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L198"><code>workflow/workflow.go:198</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L230"><code>:230</code></a></td>
+</tr>
+<tr>
+<td><code>(*EdgeBuilder).AddFanOut</code> / <code>.AddFanIn</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L42"><code>workflow/edgebuilder.go:42</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L50"><code>:50</code></a></td>
+</tr>
+<tr>
+<td><code>sdktrace.NewSimpleSpanProcessor</code> / <code>sdktrace.NewBatchSpanProcessor</code></td>
+<td><strong>biblioteca externa</strong>, <code>go.opentelemetry.io/otel/sdk/trace</code> v1.43.0 — não faz parte de <code>reference/adk-go</code></td>
+</tr>
+<tr>
+<td><code>tracetest.NewInMemoryExporter</code> / <code>SpanStub</code></td>
+<td><strong>biblioteca externa</strong>, <code>go.opentelemetry.io/otel/sdk/trace/tracetest</code> v1.43.0</td>
+</tr>
+<tr>
+<td><code>otlptracehttp.New(ctx)</code> — lê <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>/<code>_TRACES_ENDPOINT</code> sozinho</td>
+<td><strong>biblioteca externa</strong>, <code>go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp</code> v1.43.0</td>
+</tr>
+<tr>
+<td><code>buildFanOutFanIn</code>, <code>renderSpanTree</code>, <code>overlaps</code> — <strong>deste lab</strong></td>
+<td><a href="main.go"><code>main.go</code></a>, <a href="spans.go"><code>spans.go</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>O grafo, os três investigadores e <code>consolidate</code> são cópia verbatim de
+  <a href="../09-fanout-fanin/"><code>labs/09-fanout-fanin</code></a> — só a duração de cada
+  investigador muda (um <code>time.Sleep</code> no corpo do <code>FunctionNode</code>, não na
+  função pura <code>investigate*</code>), o mesmo truque que
+  <code>labs/09-fanout-fanin/investigators_test.go</code>'s <code>slow()</code> já usava para
+  medir <code>WithMaxConcurrency</code>.</li>
+<li><code>tracetest.SpanStub</code> (não <code>trace.ReadOnlySpan</code> do SDK "de produção") é o
+  tipo que este lab usa em TODO lugar — <code>main.go</code> (impressão da árvore) e
+  <code>main_test.go</code> (asserções offline) leem o MESMO tipo, porque ambos leem o
+  mesmo exporter em memória.</li>
+</ul>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="o-que-referenceadk-gotelemetry-realmente-oferece-e-o-que-nao-oferece">O que <code>reference/adk-go/telemetry</code> realmente oferece — e o que não oferece<a class="headerlink" href="#o-que-referenceadk-gotelemetry-realmente-oferece-e-o-que-nao-oferece" title="Permanent link">&para;</a></h3>
+<p>A primeira coisa que este lab pedia para verificar antes de escrever
+qualquer código: existe um jeito de ver spans localmente, sem GCP? Lendo
+<code>telemetry.go</code>, <code>config.go</code> e <code>setup_otel.go</code> por completo, a resposta é
+<strong>sim, mas não do jeito que os nomes das <code>Option</code> sugerem à primeira vista</strong>.
+<code>telemetry.New</code> (<code>telemetry.go:114</code>) só tem duas <code>Option</code> ligadas a
+exportação de verdade: <code>WithOtelToCloud</code> (<code>config.go:68</code> — Cloud Trace via
+credenciais GCP) e <code>WithSpanProcessors</code>/<code>WithTracerProvider</code>
+(<code>config.go:108</code>/<code>:124</code> — o chamador pluga o que quiser). <strong>Não existe uma
+<code>WithOTLP</code> nem uma <code>WithStdout</code>.</strong></p>
+<p>Só que <code>configureExporters</code> (<code>setup_otel.go:170-206</code>) monta um exportador
+OTLP HTTP de verdade (<code>otlptracehttp.New(ctx)</code>, <code>setup_otel.go:178</code>) sempre
+que a variável de ambiente <strong>padrão do OpenTelemetry</strong>
+<code>OTEL_EXPORTER_OTLP_ENDPOINT</code> (ou <code>OTEL_EXPORTER_OTLP_TRACES_ENDPOINT</code>)
+estiver setada — <strong>lendo o ambiente diretamente</strong>, sem depender de
+<code>oTelToCloud</code> nem de nenhuma outra <code>Option</code>. A prova mais direta disso não é
+uma leitura de código deste lab — é o próprio teste do ADK,
+<code>TestConfigureExporters</code>, caso <code>"OTEL_EXPORTER_OTLP_ENDPOINT"</code>
+(<code>telemetry_test.go:470-476</code>): seta SÓ essa env var, sem nenhuma <code>Option</code> de
+GCP, e confirma exatamente 1 <code>SpanProcessor</code> configurado. Ou seja: <strong>o
+caminho local existe e é real</strong> — só não é descoberto olhando os nomes
+exportados de <code>telemetry</code>, é descoberto lendo <code>setup_otel.go</code> inteiro (o que
+este lab pedia para fazer antes de escrever qualquer coisa).</p>
+<p>O que de fato <strong>não existe</strong> é um exporter "stdout" ou "arquivo local"
+pronto — nenhuma opção do pacote imprime spans de forma legível por
+humanos. Este lab preenche essa lacuna com as próprias mãos:
+<code>WithSpanProcessors(sdktrace.NewSimpleSpanProcessor(tracetest.NewInMemoryExporter()))</code>
+roda <strong>sempre</strong>, em paralelo com o que a env var configurar — o exporter em
+memória sempre captura os spans (<code>spans.go</code>'s <code>renderSpanTree</code> imprime a
+árvore no terminal a partir dele, sem depender de nada externo), e SE
+<code>OTEL_EXPORTER_OTLP_ENDPOINT</code> estiver setada, os MESMOS spans TAMBÉM vão
+para lá — o Jaeger subido por <code>make infra-up-jaeger</code> (ver Passo a passo).</p>
+<h3 id="os-nomes-de-span-reais-verificados-na-fonte">Os nomes de span reais, verificados na fonte<a class="headerlink" href="#os-nomes-de-span-reais-verificados-na-fonte" title="Permanent link">&para;</a></h3>
+<p><code>internal/telemetry</code> não é importável fora do módulo do ADK, mas é o pacote
+que decide os nomes — confirmado lendo <code>node_tracing.go</code> e <code>telemetry.go</code>
+por completo:</p>
+<ul>
+<li><strong><code>invoke_agent &lt;nome&gt;</code></strong> — para QUALQUER <code>agent.Agent</code>, não só
+  <code>llmagent</code>. <code>(*agent).Run</code> (<code>agent/agent.go:162-164</code>) envolve TODO agente
+  construído via <code>agent.New</code> em <code>telemetry.StartNodeSpan</code> — é por isso que a
+  raiz deste lab, construída via <code>agent.New(agent.Config{Run: w.Run})</code>
+  (o mesmo contorno do Lab 09 para alcançar <code>WithMaxConcurrency</code>,
+  não <code>workflowagent.New</code>), emite <code>invoke_agent fanout_fanin_telemetria</code>.</li>
+<li><strong><code>invoke_workflow &lt;nome&gt;</code></strong> — só quando <code>isWorkflowAgent</code>
+  (<code>node_tracing.go:104-110</code>) reconhece o agente como workflow agent
+  internamente (<code>agentinternal.TypeWorkflowAgent</code>). Este lab <strong>não</strong> passa
+  nesse teste, pelo mesmo motivo do Lab 09: a raiz é <code>agent.New</code>, não
+  <code>workflowagent.New</code>.</li>
+<li><strong><code>invoke_node &lt;nome&gt;</code></strong> — para cada ativação de nó de workflow que não
+  seja <code>workflow.Start</code> nem tenha <code>NodeConfig.EmitsOwnSpan</code>
+  (<code>workflow/node_span.go:39-45</code>).</li>
+<li><strong><code>execute_tool &lt;nome&gt;</code></strong> — existe (<code>internal/telemetry/telemetry.go:40,141</code>)
+  mas não aparece neste lab: o grafo não chama nenhuma tool.</li>
+</ul>
+<h3 id="a-forma-da-arvore-por-que-os-seis-invoke_node-sao-irmaos-nao-aninhados">A forma da árvore — por que os seis <code>invoke_node</code> são IRMÃOS, não aninhados<a class="headerlink" href="#a-forma-da-arvore-por-que-os-seis-invoke_node-sao-irmaos-nao-aninhados" title="Permanent link">&para;</a></h3>
+<p>Uma suposição razoável seria <code>invoke_node metrics</code> ficar aninhado dentro de
+<code>invoke_node dispatch</code> — afinal <code>dispatch</code> produz o input dos
+investigadores. Lendo <code>workflow/scheduler.go</code> por completo, isso é
+<strong>falso</strong>: todo <code>perNodeCtx</code> que o scheduler passa para <code>runNode</code>
+(<code>scheduler.go:378-405</code>) deriva de <code>s.parentCtx</code> — um único
+<code>InvocationContext</code> fixado UMA VEZ em <code>newScheduler</code> (<code>scheduler.go:249</code>), o
+MESMO para TODOS os nós do grafo, e é esse mesmo <code>s.parentCtx</code> que carrega o
+span de <code>invoke_agent fanout_fanin_telemetria</code> (herdado de
+<code>agent.go:162-164</code>, que envolveu <code>w.Run</code> inteiro). Ou seja: os seis spans
+<code>invoke_node</code> (<code>dispatch</code>, <code>metrics</code>, <code>deploys</code>, <code>dependencies</code>, <code>join</code>,
+<code>consolidate</code>) são todos <strong>filhos diretos do mesmo span raiz</strong> — irmãos
+entre si, não uma cadeia aninhada seguindo a forma visual do grafo.
+<code>main_test.go</code>'s <code>TestSpanTree_NamesAndHierarchy</code> confirma isso offline,
+comparando o <code>SpanID</code> do pai de cada um contra o <code>SpanID</code> da raiz.</p>
+<p>Isso não é um detalhe cosmético — é o que torna a árvore fácil de ler: em
+vez de escavar níveis de aninhamento para achar os três investigadores, eles
+aparecem lado a lado, na ordem em que começaram, com um marcador
+<code>(concurrent)</code> quando se sobrepõem ao irmão anterior (<code>spans.go</code>'s
+<code>renderSpanTree</code>).</p>
+<h3 id="por-que-este-lab-nao-usa-o-launcher-console-diferente-de-todo-lab-anterior">Por que este lab NÃO usa o launcher <code>console</code> (diferente de todo lab anterior)<a class="headerlink" href="#por-que-este-lab-nao-usa-o-launcher-console-diferente-de-todo-lab-anterior" title="Permanent link">&para;</a></h3>
+<p>Todo lab de 00 a 17 monta <code>full.NewLauncher()</code> + <code>l.Execute</code> e deixa o
+launcher <code>console</code> cuidar do ciclo de vida — inclusive telemetria: o
+launcher <code>console</code> já chama <code>telemetry.InitAndSetGlobalOtelProviders</code>
+(<code>cmd/launcher/internal/telemetry/telemetry.go:26</code>) e agenda
+<code>defer telemetry.Shutdown(shutdownCtx)</code>
+(<code>cmd/launcher/console/console.go:74-82</code>) automaticamente, usando
+<code>launcher.Config.TelemetryOptions</code> (<code>cmd/launcher/launcher.go:65</code>). Isso é
+ótimo para não esquecer o <code>Shutdown</code> — e exatamente por isso este lab NÃO
+passa por ali: se o ciclo de vida de telemetria vivesse dentro do launcher,
+o Exercício 4 (esquecer o <code>Shutdown</code>) seria impossível de demonstrar sem
+reescrever a própria máquina do launcher. <code>main.go</code> chama <code>telemetry.New</code>,
+<code>SetGlobalOtelProviders</code> e <code>defer Shutdown</code> NA MÃO, e roda o grafo uma vez
+via <code>runner.NewInMemory</code> — a mesma técnica offline que Lab 09 e Lab 15 usam
+em teste, aqui promovida para o programa principal porque o ponto do lab é
+examinar UM trace de UMA execução, não conversar em loop.</p>
+<h3 id="tracetestnewinmemoryexporter-funciona-mas-so-se-o-tracerprovider-for-compartilhado-no-processo-de-teste"><code>tracetest.NewInMemoryExporter</code> funciona — mas só se o <code>TracerProvider</code> for compartilhado no processo de teste<a class="headerlink" href="#tracetestnewinmemoryexporter-funciona-mas-so-se-o-tracerprovider-for-compartilhado-no-processo-de-teste" title="Permanent link">&para;</a></h3>
+<p>Escrevendo <code>main_test.go</code>, a primeira versão chamava <code>telemetry.New</code> +
+<code>SetGlobalOtelProviders</code> <strong>dentro de cada função de teste</strong> (uma
+<code>TracerProvider</code> nova por teste, isolamento aparentemente óbvio). O primeiro
+teste passou; TODOS os testes depois dele viram zero spans — não um span a
+menos, <strong>zero</strong> (saída real, capturada rodando isto antes de corrigir):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>=== RUN   TestSpanTree_NamesAndHierarchy
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>--- PASS: TestSpanTree_NamesAndHierarchy (0.01s)
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>=== RUN   TestSpanTree_InvestigatorsOverlapAtConcurrency3
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    main_test.go:130: no span named &quot;invoke_node metrics&quot;, have: []
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>--- FAIL: TestSpanTree_InvestigatorsOverlapAtConcurrency3 (0.04s)
+</span></code></pre></div>
+<p>A causa não é nada deste lab — é <code>go.opentelemetry.io/otel</code>'s mecanismo de
+registro global. <code>otel.SetTracerProvider</code> (<code>internal/global/state.go:70-91</code>
+do módulo <code>go.opentelemetry.io/otel</code>) propaga o novo provider para
+<code>Tracer</code>s JÁ EMITIDOS por trás de um <code>sync.Once</code>
+(<code>delegateTraceOnce.Do(...)</code>, <code>state.go:85</code>) — ou seja, <strong>só a PRIMEIRA
+chamada a <code>SetTracerProvider</code> no processo inteiro realmente rebina os
+<code>Tracer</code>s que já existem</strong>. O <code>tracer</code> de pacote do ADK
+(<code>internal/telemetry/telemetry.go:54</code>,
+<code>otel.GetTracerProvider().Tracer(...)</code>) é resolvido uma vez, no primeiro
+teste, e fica preso a esse primeiro <code>TracerProvider</code> (por essa altura já
+<code>Shutdown</code>) para sempre — chamadas posteriores a <code>SetTracerProvider</code>
+"funcionam" (não retornam erro) mas não têm efeito nenhum sobre esse
+<code>Tracer</code> específico. A correção (<code>main_test.go</code>'s <code>TestMain</code>) inicializa
+telemetria <strong>uma única vez para o binário de teste inteiro</strong>, com um
+exporter em memória compartilhado que <code>runTraced</code> reseta e relê a cada
+chamada — nunca uma segunda chamada a <code>SetGlobalOtelProviders</code>. Isso não é
+peculiaridade deste lab: é a forma correta de testar QUALQUER coisa em Go
+que dependa do registro global do OpenTelemetry — <code>TestMain</code>, não
+<code>t.Cleanup</code> + provider novo por teste.</p>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<p>Todos os comandos usam <code>env -u GOOGLE_API_KEY -u GEMINI_API_KEY</code> só por
+segurança de hábito — nenhum comando deste lab de fato chama um modelo (o
+grafo é puro Go, como o Lab 09).</p>
+<ol>
+<li><strong>Testes offline primeiro — vermelho, depois verde, com um bug real do
+   OTel Go no meio.</strong> Ver Teoria, "<code>tracetest.NewInMemoryExporter</code> funciona —
+   mas só se o <code>TracerProvider</code> for compartilhado", para a saída de FALHA
+   real. Depois de mover a inicialização para <code>TestMain</code>:</li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/18-telemetria/<span class="w"> </span>-v<span class="w"> </span>-race<span class="w"> </span>-count<span class="o">=</span><span class="m">3</span><span class="w"> </span>-shuffle<span class="o">=</span>on
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>=== RUN   TestSpanTree_NamesAndHierarchy
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>--- PASS: TestSpanTree_NamesAndHierarchy (0.01s)
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>=== RUN   TestSpanTree_InvestigatorsOverlapAtConcurrency3
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>--- PASS: TestSpanTree_InvestigatorsOverlapAtConcurrency3 (0.04s)
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>=== RUN   TestSpanTree_InvestigatorsSequentialAtConcurrency1
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>--- PASS: TestSpanTree_InvestigatorsSequentialAtConcurrency1 (0.05s)
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>=== RUN   TestSpanTree_JoinWaitsForSlowestInvestigator
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>--- PASS: TestSpanTree_JoinWaitsForSlowestInvestigator (0.02s)
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>PASS
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ok   github.com/fmnapoli/adk-go-labs/labs/18-telemetria  1.387s
+</span></code></pre></div></p>
+<p><code>-count=3 -shuffle=on</code> roda a suíte três vezes em ordem embaralhada —
+   confirma que os testes não dependem de rodar em uma ordem específica
+   nem de estado deixado por um teste anterior (o <code>Reset()</code> do exporter
+   compartilhado, em <code>runTraced</code>, é o que garante isso).</p>
+<ol>
+<li><strong>Rodar de verdade, sem coletor nenhum — só a árvore em memória:</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>go<span class="w"> </span>run<span class="w"> </span>./labs/18-telemetria<span class="w"> </span>auth-gateway
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>→ OTEL_EXPORTER_OTLP_ENDPOINT not set: only the in-memory span tree below; no collector received anything.
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>→ investigating &quot;auth-gateway&quot; (ADK_LAB_MAXCONCURRENCY=0, ADK_LAB_SLEEP=150ms)
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>REPORT: auth-gateway
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>- dependencies: 2 downstream consumer(s): checkout-api, payments-worker
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>- deploys: v2.9.1 deployed 2026-02-20 10:00 UTC (not incident-linked) — no deploy in the 2026-03-11 incident window — that outage was a stale JWKS cache, not a bad deploy
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>- metrics: outage, 71.50% error rate (sa-east-1)
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>--- span tree (from the in-memory exporter) ---
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>invoke_agent fanout_fanin_telemetria start=+0s           dur=150.92ms
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  invoke_node dispatch         start=+96µs         dur=16µs
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  invoke_node dependencies     start=+142µs        dur=150.46ms
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  invoke_node metrics          start=+158µs        dur=150.553ms   (concurrent)
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  invoke_node deploys          start=+223µs        dur=150.292ms   (concurrent)
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>  invoke_node join             start=+150.84ms     dur=12µs
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>  invoke_node consolidate      start=+150.871ms    dur=40µs
+</span></code></pre></div></p>
+<p>Lendo esta árvore de cima para baixo: <code>dispatch</code> roda e termina em 16µs;
+   os três investigadores começam quase juntos (dentro de ~230µs um do
+   outro) e ficam marcados <code>(concurrent)</code> — a prova visual de que o fan-out
+   aconteceu; <code>join</code> só começa em <code>+150.84ms</code>, DEPOIS que o mais lento dos
+   três (<code>metrics</code>, terminando em <code>158µs+150.553ms ≈ 150.71ms</code>) já tinha
+   acabado — a barreira funcionando exatamente como <code>join_node.go:27</code>
+   descreve ("activated exactly once, after every predecessor"); e a
+   duração total do span raiz (150.92ms) bate, dentro da margem de erro do
+   scheduler, com o número que o Lab 09 já tinha medido no relógio de
+   parede para <code>WithMaxConcurrency(3)</code> (150.549305ms).</p>
+<ol>
+<li><strong>A mesma pergunta, <code>WithMaxConcurrency(1)</code> — a prova complementar:</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">ADK_LAB_MAXCONCURRENCY</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/18-telemetria<span class="w"> </span>auth-gateway
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>--- span tree (from the in-memory exporter) ---
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>invoke_agent fanout_fanin_telemetria start=+0s           dur=451.634ms
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  invoke_node dispatch         start=+113µs        dur=20µs
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  invoke_node metrics          start=+163µs        dur=150.522ms
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  invoke_node deploys          start=+150.758ms    dur=150.343ms
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  invoke_node dependencies     start=+301.152ms    dur=150.303ms
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  invoke_node join             start=+451.543ms    dur=9µs
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  invoke_node consolidate      start=+451.569ms    dur=56µs
+</span></code></pre></div></p>
+<p>Nenhum <code>(concurrent)</code> aparece — <code>deploys</code> só começa depois que <code>metrics</code>
+   termina (<code>150.758ms</code> ≈ <code>163µs + 150.522ms</code>), e <code>dependencies</code> só começa
+   depois de <code>deploys</code> — puramente sequencial. 451.634ms bate quase exato
+   com os 451.897395ms que o Lab 09 mediu no relógio de parede para o mesmo
+   <code>WithMaxConcurrency(1)</code>. Duas ferramentas diferentes (um cronômetro de
+   fora, um trace de dentro), a mesma resposta.</p>
+<ol>
+<li><strong>Subir o Jaeger e exportar via OTLP de verdade:</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>make<span class="w"> </span>infra-up-jaeger
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># espera o healthcheck (make infra-up-jaeger já imprime as portas):</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">OTEL_EXPORTER_OTLP_ENDPOINT</span><span class="o">=</span>http://localhost:4318<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/18-telemetria<span class="w"> </span>auth-gateway
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>→ also exporting via OTLP to http://localhost:4318 (e.g. Jaeger — see README/make infra-up-jaeger)
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>[... mesma árvore do item 2 ...]
+</span></code></pre></div></p>
+<p>Verificando via a API HTTP do próprio Jaeger (a mesma consulta que a UI
+   em http://localhost:16686 faz por baixo):</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s1">&#39;http://localhost:16686/api/traces?service=adk-lab-18-telemetria&amp;limit=5&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;import json,sys; d=json.load(sys.stdin); print(&quot;traces:&quot;, len(d[&quot;data&quot;])); [print(&quot; spans:&quot;, len(t[&quot;spans&quot;])) for t in d[&quot;data&quot;]]&#39;</span>
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>traces: 1
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a> spans: 7
+</span></code></pre></div></p>
+<p>Uma trace, sete spans — os mesmos sete de sempre, agora persistidos num
+   coletor de verdade, navegáveis na UI.</p>
+<ol>
+<li><strong>"Onde foi o tempo": um investigador de propósito mais lento que os
+   outros dois.</strong> Editando temporariamente <code>deploysNode</code> em <code>main.go</code>
+   (<code>slow(investigatorDeploys, investigateDeploys)</code>) para dormir 3x mais
+   (<code>450ms</code> em vez de <code>150ms</code>) e rodando de novo:</li>
+</ol>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>--- span tree (from the in-memory exporter) ---
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>invoke_agent fanout_fanin_telemetria start=+0s           dur=451.368ms
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  invoke_node dispatch         start=+133µs        dur=20µs
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  invoke_node dependencies     start=+191µs        dur=150.391ms
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  invoke_node metrics          start=+214µs        dur=150.385ms   (concurrent)
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  invoke_node deploys          start=+288µs        dur=450.846ms   (concurrent)
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  invoke_node join             start=+451.281ms    dur=11µs
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  invoke_node consolidate      start=+451.31ms     dur=48µs
+</span></code></pre></div>
+<p>A resposta está ali, sem precisar adivinhar: a duração total
+   (451.368ms) é essencialmente IDÊNTICA à duração de <code>deploys</code>
+   (450.846ms) — não a soma dos três (150+150+450=750ms, o que aconteceria
+   se fossem sequenciais), porque <code>metrics</code> e <code>dependencies</code> terminaram
+   muito antes e ficaram esperando <code>deploys</code> na barreira. "Onde foi o
+   tempo" = no ramo <code>deploys</code>; o custo da barreira em si (o intervalo entre
+   <code>metrics</code>/<code>dependencies</code> terminarem e <code>join</code> começar) é a diferença
+   entre <code>join</code>'s <code>start=+451.281ms</code> e o fim do investigador mais rápido —
+   dezenas de milissegundos de espera pura, gastos por dois ramos que já
+   tinham a resposta pronta.</p>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><em>(fácil)</em> <strong>Um investigador mais lento que os outros dois.</strong> Repita o
+   Passo a passo item 5: troque <code>slow(investigatorDeploys,
+   investigateDeploys)</code> por um <code>workflow.NewFunctionNode</code> que dorme
+   <code>sleep*3</code> (ou edite <code>defaultInvestigatorSleep</code> só para <code>deploys</code>) e rode
+   <code>go run ./labs/18-telemetria</code>. Confirme: a duração do span raiz
+   (<code>invoke_agent</code>) fica perto da duração do investigador lento, não da
+   soma dos três — e os OUTROS dois investigadores mostram um span
+   terminado bem antes de <code>join</code> começar, a evidência visual do tempo que
+   eles passaram esperando na barreira.</p>
+</li>
+<li>
+<p><em>(médio)</em> <strong><code>ADK_LAB_MAXCONCURRENCY=1</code> contra <code>=3</code>, provado no trace, não
+   só no relógio.</strong> Rode <code>go test ./labs/18-telemetria/ -run
+   TestSpanTree_InvestigatorsOverlapAtConcurrency3 -v</code> e depois <code>-run
+   TestSpanTree_InvestigatorsSequentialAtConcurrency1 -v</code> separadamente,
+   lendo <code>overlaps</code> (<code>spans.go</code>) antes. Depois comente temporariamente a
+   chamada a <code>overlaps</code> dentro de
+   <code>TestSpanTree_InvestigatorsOverlapAtConcurrency3</code> e faça-a sempre
+   retornar <code>false</code> — confirme que o teste agora FALHA, e que a mensagem de
+   erro (<code>main_test.go</code>) imprime os <code>StartTime</code>/<code>EndTime</code> reais que
+   provariam a sobreposição, mesmo com a checagem quebrada. Isso mostra a
+   diferença entre "o teste passa" e "o teste realmente verifica o que diz
+   verificar".</p>
+</li>
+<li>
+<p><em>(central)</em> <strong>Leia o trace do item 4 do Passo a passo (Jaeger) e responda
+   por escrito, com números, as três perguntas que abrem este lab:</strong> (a)
+   quanto tempo o ramo mais lento levou; (b) quanto tempo a barreira
+   (<code>join</code>) esperou depois que o ramo mais rápido já tinha terminado; (c)
+   se você pudesse otimizar UM investigador, qual mudaria a duração total do
+   grafo, e qual não mudaria nada (porque não está no caminho crítico)? Use
+   a UI do Jaeger (http://localhost:16686 → service
+   <code>adk-lab-18-telemetria</code> → a trace mais recente) para conferir visualmente
+   o Gantt antes de responder — o texto da árvore no terminal já tem os
+   mesmos números, mas o Gantt torna "caminho crítico" imediatamente visual.</p>
+</li>
+<li>
+<p><em>(quebrado de propósito)</em> <strong>Telemetria configurada, <code>Shutdown</code> nunca
+   chamado.</strong> Ver
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/18-telemetria/solucao/exercicio-4-sem-shutdown"><code>solucao/exercicio-4-sem-shutdown/</code></a> —
+   o MESMO grafo, a MESMA configuração de telemetria, com uma única linha
+   removida (<code>defer providers.Shutdown(...)</code>).</p>
+</li>
+</ol>
+<p>Antes de rodar: você acha que a árvore de spans impressa no terminal vai
+   aparecer completa ou incompleta?</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>make<span class="w"> </span>infra-up-jaeger<span class="w">   </span><span class="c1"># se ainda não estiver no ar</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s1">&#39;http://localhost:16686/api/traces?service=adk-lab-18-telemetria&amp;limit=50&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;import json,sys; print(len(json.load(sys.stdin)[&quot;data&quot;]), &quot;traces antes&quot;)&#39;</span>
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>1 traces antes
+</span></code></pre></div></p>
+<p>(esse <code>1</code> é o trace da versão CORRETA, rodada no Passo a passo item 4.)
+   Agora, cinco execuções seguidas da versão QUEBRADA:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nv">OTEL_EXPORTER_OTLP_ENDPOINT</span><span class="o">=</span>http://localhost:4318<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span>go<span class="w"> </span>run<span class="w"> </span>./labs/18-telemetria/solucao/exercicio-4-sem-shutdown<span class="w"> </span>auth-gateway
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="k">done</span>
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>→ also exporting via OTLP to http://localhost:4318 — but Shutdown is never called, see package comment
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>REPORT: got 3 findings
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>- dependencies: 2 downstream consumer(s): checkout-api, payments-worker
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>- metrics: outage, 71.50% error rate (sa-east-1)
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>- deploys: v2.9.1 deployed 2026-02-20 10:00 UTC (not incident-linked) — no deploy in the 2026-03-11 incident window — that outage was a stale JWKS cache, not a bad deploy
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>--- span tree (from the in-memory exporter — this one is fine, see package comment) ---
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>invoke_node dispatch  dur=12µs
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>invoke_node deploys  dur=150.329ms
+</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>invoke_node metrics  dur=150.375ms
+</span><span id="__span-15-11"><a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>invoke_node dependencies  dur=150.438ms
+</span><span id="__span-15-12"><a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>invoke_node join  dur=15µs
+</span><span id="__span-15-13"><a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>invoke_node consolidate  dur=57µs
+</span><span id="__span-15-14"><a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>invoke_agent fanout_fanin_telemetria  dur=150.83ms
+</span></code></pre></div></p>
+<p><strong>A árvore no terminal aparece PERFEITA, nas cinco execuções</strong> — sete
+   spans, os mesmos de sempre, com durações plausíveis. Essa é a pegadinha
+   real: esse exporter (em memória, <code>SimpleSpanProcessor</code> — síncrono,
+   exporta a cada <code>span.End()</code>) nunca dependeu de <code>Shutdown</code> pra funcionar.
+   Verificando o Jaeger DEPOIS das cinco execuções:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s1">&#39;http://localhost:16686/api/traces?service=adk-lab-18-telemetria&amp;limit=50&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;import json,sys; print(len(json.load(sys.stdin)[&quot;data&quot;]), &quot;traces depois&quot;)&#39;</span>
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>1 traces depois
+</span></code></pre></div></p>
+<p><strong>Ainda <code>1</code>.</strong> Cinco execuções, sete spans cada, 35 spans que deveriam
+   ter saído — <strong>zero chegaram ao Jaeger.</strong> A causa:
+   <code>configureExporters</code> usa <code>sdktrace.NewBatchSpanProcessor</code> para o
+   exporter que <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> configura
+   (<code>setup_otel.go:182</code>) — o mesmo tipo de processor que o Cloud Trace usa
+   em produção (<code>setup_otel.go:191</code>). <code>BatchSpanProcessor</code> acumula spans num
+   buffer e só exporta quando o buffer enche, um timer periódico dispara
+   (5s por padrão no SDK do Go — MUITO mais que os ~150ms que este grafo
+   leva pra rodar inteiro) ou alguém chama <code>ForceFlush</code>/<code>Shutdown</code>. Sem
+   nenhum dos três, <code>main()</code> retorna, o processo termina, e o goroutine em
+   background do processor morre com o buffer cheio e não exportado.</p>
+<p><strong>A lição real não é "esqueci o Shutdown, os spans somem"</strong> — isso já
+   seria óbvio de um jeito ou de outro. A lição é que <strong>o sinal que você
+   provavelmente está olhando (o terminal) continua parecendo perfeito</strong>,
+   porque o exporter em memória (síncrono) e o exporter OTLP (em lote) têm
+   garantias de entrega completamente diferentes, e nada no terminal avisa
+   qual dos dois é o que seu time de operação realmente depende. Só olhando
+   o coletor — não o <code>stdout</code> do processo — revela o bug.</p>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a)</strong> <code>go test ./labs/18-telemetria/ -v -race -count=3 -shuffle=on</code>
+  passa por completo: <code>TestSpanTree_NamesAndHierarchy</code> (sete spans exatos,
+  todos filhos diretos da raiz),
+  <code>TestSpanTree_InvestigatorsOverlapAtConcurrency3</code> (os três investigadores
+  se sobrepõem em <code>[start,end)</code>), <code>TestSpanTree_InvestigatorsSequentialAtConcurrency1</code>
+  (não se sobrepõem), <code>TestSpanTree_JoinWaitsForSlowestInvestigator</code> (<code>join</code>
+  nunca começa antes do investigador mais lento terminar) — tudo offline,
+  sem rede, sem LLM, sem coletor.</li>
+<li><strong>(b)</strong> O grafo rodou ao vivo, sem coletor (Passo a passo item 2) E com
+  Jaeger via OTLP (item 4), com a árvore de spans real colada neste README
+  nos dois casos, e a contagem de spans no Jaeger (<code>curl</code>
+  <code>/api/traces?service=...</code>) confirmada em 1 trace / 7 spans.</li>
+<li><strong>(c)</strong> <code>WithMaxConcurrency(1)</code> e <code>(3)</code> (ou <code>0</code>, ilimitado) foram rodados
+  ao vivo e as durações totais (451.634ms / 150.92ms) batem, dentro de
+  margem de erro, com os números que o Lab 09 já tinha medido no relógio de
+  parede (451.897395ms / 150.549305ms) — a mesma conclusão, duas fontes de
+  evidência independentes.</li>
+<li><strong>(d)</strong> O exercício "um investigador mais lento" (Passo a passo item 5 /
+  Exercícios item 1) mostrou, com números reais, que a duração total do
+  grafo segue o ramo MAIS LENTO, não a soma dos ramos — a resposta concreta
+  a "onde foi o tempo".</li>
+<li><strong>(e)</strong> O exercício quebrado (Exercícios item 4) foi rodado de verdade,
+  cinco vezes, com contagem de spans no Jaeger ANTES (1 trace) e DEPOIS (1
+  trace — inalterado) — 35 spans que deveriam ter saído e não saíram — e o
+  terminal, nas cinco execuções, mostrou a árvore completa e correta (o
+  exporter em memória nunca depende de <code>Shutdown</code>), a pegadinha central do
+  exercício.</li>
+<li><strong>(f)</strong> <code>go build ./...</code>, <code>go vet ./...</code> / <code>go vet -tags=integration
+  ./...</code>, <code>golangci-lint run ./...</code> / <code>golangci-lint run
+  --build-tags=integration ./...</code> (0 issues nos dois modos) passam para o
+  módulo inteiro.</li>
+<li><strong>(g)</strong> <code>make test</code> passa sem nenhuma infra no ar — nenhum teste deste lab
+  toca rede, Jaeger, Qdrant ou LLM; o <code>TracerProvider</code> compartilhado
+  (<code>TestMain</code>) usa só o exporter em memória.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no span named "invoke_node metrics", have: []</code> num teste que NÃO é o primeiro do arquivo a rodar</td>
+<td>Ver Teoria, "<code>tracetest.NewInMemoryExporter</code> funciona — mas só se o <code>TracerProvider</code> for compartilhado": <code>otel.SetTracerProvider</code> só rebina <code>Tracer</code>s já emitidos na PRIMEIRA chamada do processo (<code>sync.Once</code> em <code>internal/global/state.go:85</code> do <code>go.opentelemetry.io/otel</code>). Se você adicionar um teste novo neste arquivo, use <code>runTraced</code> (que lê o <code>sharedExporter</code> de <code>TestMain</code>) — não chame <code>telemetry.New</code>/<code>SetGlobalOtelProviders</code> de novo dentro do teste.</td>
+</tr>
+<tr>
+<td>A árvore de spans no terminal está perfeita, mas o Jaeger não recebeu nada</td>
+<td>Não é bug — é o Exercício 4 (Exercícios, item 4) acontecendo: o exporter em memória é síncrono (<code>SimpleSpanProcessor</code>), o exporter OTLP é em lote (<code>BatchSpanProcessor</code>) e depende de <code>Shutdown</code>/<code>ForceFlush</code>/timer. Confira se o programa que você rodou tem o <code>defer providers.Shutdown(...)</code> (<code>main.go</code> tem; <code>solucao/exercicio-4-sem-shutdown/main.go</code> não tem, de propósito).</td>
+</tr>
+<tr>
+<td><code>curl http://localhost:16686/api/traces?...</code> devolve <code>{"data":null,...}</code> mesmo depois de rodar o lab com <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> setada</td>
+<td>Confira <code>docker ps --filter name=adk-labs-jaeger</code> — se não estiver <code>healthy</code>, rode <code>make infra-up-jaeger</code> e espere ~10s (healthcheck de 5s × 12 tentativas). Confira também se a env var aponta pro host certo: <code>http://localhost:4318</code>, não <code>http://jaeger:4318</code> (esse último só resolve DE DENTRO de outro container na mesma rede compose).</td>
+</tr>
+<tr>
+<td><code>ADK_LAB_MAXCONCURRENCY=1</code> não muda nada visível na árvore</td>
+<td>Confira se você está olhando os <code>start=</code> de <code>metrics</code>/<code>deploys</code>/<code>dependencies</code> e não só a duração total — com <code>sleep</code> baixo (menos que alguns milissegundos), o overhead do scheduler pode dominar o número total mesmo sem sobreposição real. Use o <code>sleep</code> default (<code>ADK_LAB_SLEEP=150ms</code>, ou não setado) para ver a diferença clara, como no Passo a passo.</td>
+</tr>
+<tr>
+<td><code>docker compose --profile otel up -d</code> também sobe o Qdrant</td>
+<td>Esperado — Qdrant não tem <code>profiles:</code> no <code>docker-compose.yml</code>, então sobe sempre que QUALQUER profile é ativado (mesmo comportamento de <code>make infra-up-pgvector</code>, que também traz o Qdrant junto). Não afeta este lab.</td>
+</tr>
+<tr>
+<td><code>OTEL_EXPORTER_OTLP_ENDPOINT</code> setada sem querer, num lab ANTERIOR (00-17) muda o comportamento dele</td>
+<td>Não deveria — nenhum lab anterior a este chama <code>telemetry.New</code> nem usa <code>launcher.Config.TelemetryOptions</code>, então essa env var fica sem efeito para eles. Se notar comportamento diferente, confira se algum <code>.zshrc</code>/sessão de shell exportou a variável globalmente por engano; <code>unset OTEL_EXPORTER_OTLP_ENDPOINT</code> limpa.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p><a href="../19-capstone-sre/">Lab 19 — Capstone SRE</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

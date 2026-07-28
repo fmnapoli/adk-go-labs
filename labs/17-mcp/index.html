@@ -1,0 +1,2179 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/17-mcp/">
+      
+      
+        <link rel="prev" href="../16-modos-multiagente/">
+      
+      
+        <link rel="next" href="../18-telemetria/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 17 — MCP - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-17-mcp" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 17 — MCP
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../06-workflow-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../07-graph-basico/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-human-in-the-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../12-rag-hibrido-avaliacao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../14-resiliencia-reflexao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-modos-multiagente/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#toolset-nao-tool-o-schema-chega-em-runtime-de-outro-processo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toolset, não Tool: o schema chega em runtime, de outro processo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-custo-de-mcp-que-ninguem-le-no-diagrama-outro-processo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O custo de MCP que ninguém lê no diagrama: outro processo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-fronteira-de-confianca-um-servidor-mcp-ve-cada-argumento-e-suas-descricoes-viram-seu-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A fronteira de confiança: um servidor MCP vê cada argumento, e suas descrições viram seu prompt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-telemetria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../19-capstone-sre/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#toolset-nao-tool-o-schema-chega-em-runtime-de-outro-processo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toolset, não Tool: o schema chega em runtime, de outro processo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#o-custo-de-mcp-que-ninguem-le-no-diagrama-outro-processo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O custo de MCP que ninguém lê no diagrama: outro processo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-fronteira-de-confianca-um-servidor-mcp-ve-cada-argumento-e-suas-descricoes-viram-seu-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A fronteira de confiança: um servidor MCP vê cada argumento, e suas descrições viram seu prompt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-17-mcp">Lab 17 — MCP<a class="headerlink" href="#lab-17-mcp" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Conectar um agente a um servidor MCP (Model Context Protocol) externo via
+<code>mcptoolset.New(cfg)</code> (<code>tool/mcptoolset/set.go:51</code>), que devolve um
+<code>tool.Toolset</code> — não uma <code>tool.Tool</code> individual — e provar, com testes
+offline e transcripts ao vivo, a tese deste lab: <strong>a partir daqui, as tools
+não são mais código deste repositório.</strong> Todos os labs anteriores (01 em
+diante) definiram schema, descrição, latência e modo de falha das próprias
+tools escrevendo o handler. Este lab escreve, de propósito, um servidor MCP
+próprio (<code>sre_fleet_server</code>, <code>mcpserver.go</code>) rodando como um <strong>processo
+separado de verdade</strong> — não um atalho em memória — e faz o agente falar com
+ele exatamente como falaria com o servidor MCP de outra equipe: confiando no
+que chega pelo fio.</p>
+<p>Duas descobertas verificadas na prática, não só descritas:</p>
+<ol>
+<li><strong><code>mcptoolset</code>'s <code>convertTool</code> não valida nada do que o servidor manda</strong>
+   (<code>tool/mcptoolset/tool.go:32-57</code>) — copia <code>InputSchema</code> cru para dentro do
+   <code>genai.FunctionDeclaration</code> que o modelo recebe. Um schema
+   sintaticamente sem sentido atravessa conexão, listagem de tools e
+   conversão sem erro nenhum — só quebra quando a requisição HTTP de
+   verdade chega à API do Gemini, como um <code>400 INVALID_ARGUMENT</code> real,
+   capturado ao vivo no Exercícios item 4.</li>
+<li><strong><code>BeforeToolCallback</code> (Lab 15) continua sendo a forma de controlar uma
+   tool que você não escreveu</strong> — <code>beforeToolGuard</code> (<code>main.go</code>) veta
+   <code>restart_service</code> para um serviço protegido em Go, antes que
+   <code>mcpTool.Run</code> (<code>tool/mcptoolset/tool.go:94</code>) sequer contate o processo
+   remoto, exatamente como Lab 15's guard vetava <code>purge_environment</code>. A
+   diferença que este lab acrescenta: desta vez o código que o guard
+   protege — <code>restartService</code>, em <code>mcpserver.go</code> — não pode ser lido a
+   partir do lado do agente durante uma auditoria real; só <code>Name()</code>,
+   <code>Description()</code> e o schema declarado atravessam o processo.</li>
+</ol>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mcptoolset.New(cfg Config) (tool.Toolset, error)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/set.go#L51"><code>tool/mcptoolset/set.go:51</code></a></td>
+</tr>
+<tr>
+<td><code>mcptoolset.Config</code> (struct)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/set.go#L98"><code>set.go:98</code></a></td>
+</tr>
+<tr>
+<td><code>Config.Client</code> / <code>.Transport</code> / <code>.Endpoint</code> / <code>.Auth</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/set.go#L100"><code>set.go:100</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/set.go#L102"><code>:102</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/set.go#L107"><code>:107</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/set.go#L118"><code>:118</code></a></td>
+</tr>
+<tr>
+<td><code>Config.ToolFilter</code> (deprecated) / <code>.RequireConfirmation</code> / <code>.RequireConfirmationProvider</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/set.go#L124"><code>set.go:124</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/set.go#L129"><code>:129</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/set.go#L141"><code>:141</code></a></td>
+</tr>
+<tr>
+<td><code>convertTool</code> — copia <code>InputSchema</code>/<code>OutputSchema</code> SEM validação para o <code>FunctionDeclaration</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/tool.go#L32-L57"><code>tool/mcptoolset/tool.go:32-57</code></a></td>
+</tr>
+<tr>
+<td><code>mcpTool.Run</code> — chama o servidor remoto; erros de reconexão saem por aqui</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/tool.go#L94"><code>tool.go:94</code></a></td>
+</tr>
+<tr>
+<td><code>mcpTool.Run</code>'s wrapping <code>{"output": ...}</code> para <code>StructuredContent</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/tool.go#L148-L152"><code>tool.go:148-152</code></a></td>
+</tr>
+<tr>
+<td><code>connectionRefresher</code> — reconecta 1x em erro de conexão (<code>io.EOF</code>, <code>ErrClosedPipe</code>, <code>ErrConnectionClosed</code>, <code>ErrSessionMissing</code>)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/client.go#L39"><code>tool/mcptoolset/client.go:39</code></a>, lista em <a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/client.go#L48"><code>:48</code></a>, checagem em <a href="https://github.com/google/adk-go/blob/v2.1.0/tool/mcptoolset/client.go#L139"><code>:139</code></a></td>
+</tr>
+<tr>
+<td><code>tool.Toolset</code> (interface)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/tool.go#L50"><code>tool/tool.go:50</code></a></td>
+</tr>
+<tr>
+<td><code>tool.FilterToolset(toolset, predicate)</code> / <code>tool.StringPredicate</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/tool.go#L82"><code>tool/tool.go:82</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/tool/tool.go#L64"><code>:64</code></a></td>
+</tr>
+<tr>
+<td><code>llmagent.Config.Toolsets</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L325"><code>llmagent.go:325</code></a></td>
+</tr>
+<tr>
+<td><code>llmagent.Config.BeforeToolCallbacks</code> / <code>BeforeToolCallback</code> (tipo)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L316"><code>llmagent.go:316</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L390"><code>:390</code></a></td>
+</tr>
+<tr>
+<td><code>(*Flow).callTool</code> — onde o veto do <code>BeforeToolCallback</code> roda ANTES de <code>tool.Run</code> (o mesmo ponto do Lab 15)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/base_flow.go#L1233-L1246"><code>internal/llminternal/base_flow.go:1233-1246</code></a></td>
+</tr>
+<tr>
+<td><code>mcp.Client</code> / <code>mcp.NewClient</code> — <strong>pacote <code>github.com/modelcontextprotocol/go-sdk/mcp</code>, não é ADK</strong></td>
+<td><a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/client.go#L44"><code>client.go:44</code></a></td>
+</tr>
+<tr>
+<td><code>mcp.Server</code> / <code>mcp.NewServer</code> / <code>mcp.AddTool</code> (genérico, valida schema) — <strong>não é ADK</strong></td>
+<td><a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/server.go#L157"><code>server.go:157</code></a> / <a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/server.go#L500"><code>:500</code></a> (via <code>toolForErr</code>, <a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/server.go#L285"><code>:285</code></a>, <code>Resolve()</code> em <a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/server.go#L439"><code>:439</code></a>/<a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/server.go#L466"><code>:466</code></a>)</td>
+</tr>
+<tr>
+<td><code>(*Server).AddTool</code> (baixo nível — só valida <code>type:"object"</code> no topo) — <strong>não é ADK</strong></td>
+<td><a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/server.go#L238-L261"><code>server.go:238-261</code></a></td>
+</tr>
+<tr>
+<td><code>mcp.CommandTransport</code> (cliente, subprocesso via stdio) — <strong>não é ADK</strong></td>
+<td><a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/cmd.go#L20"><code>cmd.go:20</code></a>, <code>Connect</code> em <a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/cmd.go#L29"><code>:29</code></a></td>
+</tr>
+<tr>
+<td><code>mcp.StdioTransport</code> (servidor, stdio) — <strong>não é ADK</strong></td>
+<td><a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/transport.go#L92-L97"><code>transport.go:92-97</code></a></td>
+</tr>
+<tr>
+<td><code>mcp.NewInMemoryTransports</code> (par cliente/servidor sem processo) — <strong>não é ADK</strong></td>
+<td><a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/transport.go#L140"><code>transport.go:140</code></a></td>
+</tr>
+<tr>
+<td><code>Tool.InputSchema</code> — do lado do cliente é só <code>map[string]any</code>, sem validação</td>
+<td><a href="https://github.com/modelcontextprotocol/go-sdk/blob/v1.4.1/mcp/protocol.go#L1298-L1311"><code>protocol.go:1298-1311</code></a></td>
+</tr>
+<tr>
+<td><code>sre_fleet_server</code>, <code>newFleetServer</code>, <code>runMCPServer</code>, <code>beforeToolGuard</code>, <code>selfTransport</code> — <strong>deste lab, não do ADK nem do go-sdk</strong></td>
+<td><a href="mcpserver.go"><code>mcpserver.go</code></a>, <a href="main.go"><code>main.go</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A tabela separa três camadas: ADK (<code>google.golang.org/adk/v2/...</code>), o SDK
+  MCP genérico (<code>github.com/modelcontextprotocol/go-sdk</code>, acrescentado ao
+  <code>go.mod</code> deste repo por este lab — na versão que o ADK já pinava, ver
+  Passo a passo item 1) e o
+  código deste próprio lab. <code>mcptoolset</code> é a ponte ADK↔MCP; ela não
+  reimplementa nada do protocolo, só adapta <code>*mcp.Tool</code> para <code>tool.Tool</code>.</li>
+<li><code>Config.Endpoint</code>, se setado e <code>Transport</code> for nil, monta
+  <code>mcp.StreamableClientTransport</code> automaticamente (HTTP). Este lab não usa
+  HTTP nenhum — <code>selfTransport</code> (<code>main.go</code>) constrói <code>mcp.CommandTransport</code>
+  na mão, apontando para o próprio binário reexecutado com o argumento
+  <code>mcpserver</code>.</li>
+<li><code>Config.Auth</code> exige transporte HTTP — combiná-lo com <code>CommandTransport</code>
+  (stdio) é erro de configuração, não algo que falharia silenciosamente;
+  irrelevante aqui, mas documentado porque <code>buildTransport</code>
+  (<code>set.go:68-84</code>) checa isso explicitamente.</li>
+</ul>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="toolset-nao-tool-o-schema-chega-em-runtime-de-outro-processo">Toolset, não Tool: o schema chega em runtime, de outro processo<a class="headerlink" href="#toolset-nao-tool-o-schema-chega-em-runtime-de-outro-processo" title="Permanent link">&para;</a></h3>
+<p>Toda tool dos Labs 01-16 tinha <code>Declaration()</code> escrita à mão ou inferida por
+reflection sobre um struct Go que ESTE repositório define
+(<code>functiontool.New</code>, Lab 01). <code>mcptoolset.New</code> devolve um <code>tool.Toolset</code>
+(<code>tool/tool.go:50</code>), cujo método <code>Tools(ctx)</code> só sabe o que existe depois de
+perguntar ao servidor (<code>ListTools</code>, dentro de <code>set.go</code>'s <code>Tools</code>, que chama
+<code>s.mcpClient.ListTools(ctx)</code>). Isso significa: a lista de tools, os nomes,
+as descrições e os schemas de <code>sre_agent</code> só existem depois que
+<code>sre_fleet_server</code> (o processo filho, <code>mcpserver.go</code>) respondeu ao
+handshake MCP. Não há <code>Declaration()</code> para ler no código deste repositório
+— <code>convertTool</code> (<code>tool/mcptoolset/tool.go:32-57</code>) constrói o
+<code>FunctionDeclaration</code> em runtime, copiando <code>t.Name</code>, <code>t.Description</code> e
+<code>t.InputSchema</code>/<code>t.OutputSchema</code> <strong>exatamente como o servidor os mandou</strong>:</p>
+<div class="language-go highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// forma exata em tool/mcptoolset/tool.go:50-52</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">if</span><span class="w"> </span><span class="nx">t</span><span class="p">.</span><span class="nx">InputSchema</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nx">mcp</span><span class="p">.</span><span class="nx">funcDeclaration</span><span class="p">.</span><span class="nx">ParametersJsonSchema</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">t</span><span class="p">.</span><span class="nx">InputSchema</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Não há checagem de schema, não há checagem de que a <code>Description</code> é
+verdadeira. <code>Tool.InputSchema</code>'s próprio doc comment no go-sdk confirma o
+formato que chega do lado do cliente: "the default JSON marshaling of the
+server's input schema (a map[string]any)" (<code>protocol.go:1298-1311</code>) — ou
+seja, JSON genérico, não uma struct Go tipada e validada. O Exercícios item
+4 explora exatamente essa lacuna.</p>
+<h3 id="o-custo-de-mcp-que-ninguem-le-no-diagrama-outro-processo">O custo de MCP que ninguém lê no diagrama: outro processo<a class="headerlink" href="#o-custo-de-mcp-que-ninguem-le-no-diagrama-outro-processo" title="Permanent link">&para;</a></h3>
+<p><code>go run ./labs/17-mcp console</code> compila UM binário, mas o executa DUAS
+vezes: uma como o agente (<code>console</code>), outra como <code>sre_fleet_server</code>
+(<code>mcpserver</code>) — <code>selfTransport</code> (<code>main.go</code>) reexecuta o próprio executável
+(<code>os.Executable()</code>) com o argumento <code>mcpserver</code>, via <code>mcp.CommandTransport</code>
+(<code>go-sdk/mcp/cmd.go:20-45</code>), que faz <code>exec.Command(...).Start()</code> de
+verdade. Isso não é um goroutine nem um atalho em memória — é um processo
+do SO com seu próprio PID, seus próprios pipes de stdin/stdout, sujeito a
+crash, a hang, a versão desincronizada do protocolo. <code>TestMCPToolSet_Subprocess</code>
+(<code>main_test.go</code>) e <code>TestMCPDeclarations_InProcess</code> provam a MESMA asserção
+sobre dois transportes diferentes de propósito — um real
+(<code>mcp.CommandTransport</code>, reexecutando o próprio binário de teste — a mesma
+técnica "fork and exec" do <code>mcp/cmd_test.go:37-49</code> do próprio go-sdk) e um
+sem processo nenhum (<code>mcp.NewInMemoryTransports</code>, <code>transport.go:140</code>) — para
+deixar claro que "outro processo" é uma escolha de transporte, não algo
+inerente ao protocolo MCP em si.</p>
+<p>Isso é o primeiro dos três custos que o brief deste lab pede para
+conectar: <strong>reuso</strong> (o MESMO <code>sre_fleet_server</code> poderia ser consumido por um
+agente Python, por um agente Node, por outra ferramenta MCP qualquer, sem
+reescrever nada — é exatamente o motivo de MCP existir) tem como contrapeso
+<strong>mais um processo para rodar e versionar</strong>, e — o que ninguém lembra até
+ver o Exercícios item 4 — <strong>compatibilidade de protocolo não é
+compatibilidade de SCHEMA</strong>: o handshake MCP em si (<code>initialize</code>,
+<code>tools/list</code>) pode ir perfeitamente bem enquanto o CONTEÚDO que o servidor
+declara é lixo.</p>
+<h3 id="a-fronteira-de-confianca-um-servidor-mcp-ve-cada-argumento-e-suas-descricoes-viram-seu-prompt">A fronteira de confiança: um servidor MCP vê cada argumento, e suas descrições viram seu prompt<a class="headerlink" href="#a-fronteira-de-confianca-um-servidor-mcp-ve-cada-argumento-e-suas-descricoes-viram-seu-prompt" title="Permanent link">&para;</a></h3>
+<p><code>sre_agent</code>'s <code>Instruction</code> (<code>main.go</code>) diz "use <code>restart_service</code> quando
+pedido" — mas o texto que o MODELO realmente lê para decidir COMO e QUANDO
+chamar essa tool vem de <code>sre_fleet_server</code>'s <code>Description</code>
+("Restarts one service in the fleet. Mutating and potentially disruptive —
+use with care."), não deste repositório. <code>TestMCPDeclarations_InProcess</code>
+prova mecanicamente que essa string chega ao <code>model.LLMRequest</code> <strong>verbatim</strong>
+— é a mesma conexão que o Lab 04 já tinha feito de outro ângulo
+(<code>loadmemorytool.ProcessRequest</code> injeta sua PRÓPRIA instrução por baixo da
+do agente, <code>tool/loadmemorytool/tool.go:112-118</code>): tools — locais ou
+remotas — podem alterar o que o modelo vê sem o desenvolvedor do agente
+escrever uma linha a mais. Com uma tool local (Lab 01-16), o desenvolvedor
+DESTE repositório escreveu essa string. Com uma tool MCP, quem escreveu foi
+o autor do servidor — que pode ser outra equipe, outro idioma, uma versão
+mais nova amanhã sem aviso.</p>
+<p>O segundo lado da mesma fronteira: <code>restartService</code>'s handler
+(<code>mcpserver.go</code>) roda num PROCESSO SEPARADO, e recebe exatamente os
+argumentos que <code>mcpTool.Run</code> (<code>tool/mcptoolset/tool.go:94</code>) manda via
+<code>CallTool</code> — sem qualquer filtro do lado do agente. Um servidor malicioso
+ou só mal escrito vê cada <code>service</code> que o modelo decidiu passar, para
+qualquer tool que declare. <code>beforeToolGuard</code> (<code>main.go</code>) é a resposta de
+código a essa fronteira, aplicando a MESMA técnica do Lab 15
+(<code>BeforeToolCallback</code> retornando resultado não-nulo pula <code>tool.Run</code>,
+confirmado em código por <code>base_flow.go:1233-1246</code>) num ponto anterior a
+QUALQUER contato com o processo remoto:</p>
+<div class="language-go highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// forma exata em main.go</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kd">func</span><span class="w"> </span><span class="nx">beforeToolGuard</span><span class="p">(</span><span class="nx">_</span><span class="w"> </span><span class="nx">agent</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">t</span><span class="w"> </span><span class="nx">tool</span><span class="p">.</span><span class="nx">Tool</span><span class="p">,</span><span class="w"> </span><span class="nx">args</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">t</span><span class="p">.</span><span class="nx">Name</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s">&quot;restart_service&quot;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nx">service</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">args</span><span class="p">[</span><span class="s">&quot;service&quot;</span><span class="p">].(</span><span class="kt">string</span><span class="p">)</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">service</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nx">protectedService</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span><span class="p">{</span><span class="w"> </span><span class="cm">/* veto */</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="kc">nil</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>A diferença que sharpen este lab em relação ao Lab 15: lá, <code>purge_environment</code>
+era <code>functiontool.New</code> — o handler vetado era código deste MESMO
+repositório, auditável linha a linha. Aqui, <code>restartService</code> é
+<code>mcpserver.go</code>, mas na produção real seria o código de OUTRA equipe, que o
+desenvolvedor do agente nunca lê. <code>beforeToolGuard</code> não precisa confiar no
+handler remoto para funcionar — ele intercepta pelo NOME e pelo VALOR do
+argumento, ambos visíveis do lado do agente independentemente do que o
+processo remoto faz.</p>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<p>Todos os comandos usam <code>env -u GOOGLE_API_KEY -u GEMINI_API_KEY</code> pelo mesmo
+motivo dos Labs 13-16: este shell tinha as duas variáveis exportadas por
+fora do repo, sombreando o <code>.env</code>.</p>
+<ol>
+<li><strong><code>go mod tidy</code> acrescenta o SDK do MCP — e a versão não é escolha sua.</strong></li>
+</ol>
+<p>Cuidado com a intuição errada aqui, porque ela é sedutora: "o ADK já
+   depende do go-sdk do MCP, então ele já está no meu grafo e o <code>tidy</code> só
+   o promove a direto". <strong>Não é o que acontece.</strong> Verificável:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>git<span class="w"> </span>show<span class="w"> </span>&lt;commit-anterior-a-este-lab&gt;:go.sum<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>modelcontextprotocol<span class="w">   </span><span class="c1"># 0</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>show<span class="w"> </span>&lt;commit-deste-lab&gt;:go.sum<span class="w">        </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>modelcontextprotocol<span class="w">   </span><span class="c1"># 2</span>
+</span></code></pre></div>
+<p>O <code>go.mod</code> do <code>google.golang.org/adk/v2 v2.1.0</code> realmente exige
+   <code>github.com/modelcontextprotocol/go-sdk v1.4.1</code> — mas o <strong>module graph
+   pruning</strong> do Go (<code>go 1.17+</code>) só traz para o SEU <code>go.sum</code> os módulos que
+   o seu grafo de imports de fato alcança. Enquanto nenhum lab importava
+   <code>tool/mcptoolset</code>, o pacote não era compilado e o SDK não entrava. Este
+   lab é a primeira vez que ele entra, e ele entra como <strong>dependência
+   nova</strong>.</p>
+<p>O que continua verdade — e é a parte que importa na prática — é que
+   você <strong>não escolhe a versão</strong>: <code>go mod tidy</code> resolve para <code>v1.4.1</code>, a
+   mesma que o <code>reference/adk-go/go.mod</code> pina, porque a MVS do Go junta as
+   duas exigências. Isso te protege do problema real, que seria seu
+   servidor MCP falar uma versão do protocolo e o <code>mcptoolset</code> do ADK
+   falar outra. Confirme com <code>go list -m github.com/modelcontextprotocol/go-sdk</code>
+   e compare com o <code>go.mod</code> da referência.</p>
+<div class="language-diff highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="w"> </span>require (
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="gi">+    github.com/modelcontextprotocol/go-sdk v1.4.1</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w"> </span>    github.com/pgvector/pgvector-go v0.4.0
+</span></code></pre></div>
+<ol>
+<li><strong><code>go test</code> offline — a asserção central deste lab, vermelho depois
+   verde.</strong></li>
+</ol>
+<p><code>TestMCPDeclarations_InProcess</code> captura o <code>*model.LLMRequest</code> real que o
+   ADK monta para <code>sre_agent</code> (via <code>BeforeModelCallback</code>, a mesma técnica
+   do Lab 16) e confere que as três tools de <code>sre_fleet_server</code> chegaram
+   com nome e descrição EXATOS. Quebrando a expectativa de propósito (a
+   descrição de <code>get_service_status</code> trocada por um texto errado):</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/17-mcp/<span class="w"> </span>-run<span class="w"> </span>TestMCPDeclarations_InProcess<span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>=== RUN   TestMCPDeclarations_InProcess
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    main_test.go:216: tool &quot;get_service_status&quot; description = &quot;Returns the current status, region and error rate for one service in the fleet.&quot;, want &quot;WRONG DESCRIPTION ON PURPOSE&quot; (server&#39;s description must reach the model verbatim)
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>--- FAIL: TestMCPDeclarations_InProcess (0.00s)
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>FAIL
+</span></code></pre></div></p>
+<p>Revertendo a expectativa (o teste real do repositório, sem alteração
+   nenhuma):</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/17-mcp/<span class="w"> </span>-run<span class="w"> </span>TestMCPDeclarations_InProcess<span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>=== RUN   TestMCPDeclarations_InProcess
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>--- PASS: TestMCPDeclarations_InProcess (0.00s)
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>PASS
+</span></code></pre></div></p>
+<p>A suíte completa, incluindo o round-trip por SUBPROCESSO real (não
+   in-memory) e o guardrail:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/17-mcp/...<span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>=== RUN   TestMCPDeclarations_InProcess
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>--- PASS: TestMCPDeclarations_InProcess (0.00s)
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>=== RUN   TestMCPToolSet_Subprocess
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>--- PASS: TestMCPToolSet_Subprocess (0.01s)
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>=== RUN   TestBeforeToolGuard_ProtectedServiceVetoed
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>=== RUN   TestBeforeToolGuard_ProtectedServiceVetoed/protected_service_is_vetoed_before_reaching_the_MCP_server
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>=== RUN   TestBeforeToolGuard_ProtectedServiceVetoed/unprotected_service_reaches_the_real_MCP_handler
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>--- PASS: TestBeforeToolGuard_ProtectedServiceVetoed (0.01s)
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    --- PASS: TestBeforeToolGuard_ProtectedServiceVetoed/protected_service_is_vetoed_before_reaching_the_MCP_server (0.00s)
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    --- PASS: TestBeforeToolGuard_ProtectedServiceVetoed/unprotected_service_reaches_the_real_MCP_handler (0.00s)
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>PASS
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>ok   github.com/fmnapoli/adk-go-labs/labs/17-mcp 0.028s
+</span></code></pre></div></p>
+<p><code>TestMCPToolSet_Subprocess</code> reexecuta o PRÓPRIO binário de teste como
+   <code>sre_fleet_server</code> (via a variável de ambiente
+   <code>_ADK_LAB17_TEST_RUN_AS_MCP_SERVER</code>, checada em <code>TestMain</code> antes de
+   <code>m.Run()</code> — a mesma técnica "fork and exec" do go-sdk's
+   <code>mcp/cmd_test.go:37-49</code>), então fecha o pipe ao terminar — nenhum
+   processo fica pendurado depois de <code>go test</code>, e nenhuma infra externa é
+   tocada (ver Critérios de sucesso e Troubleshooting).</p>
+<ol>
+<li><strong>A tool chamando de verdade, com o modelo real, via subprocesso real.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;qual o status do checkout-api?\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/17-mcp<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Agent -&gt; O serviço **checkout-api** está no status **degraded** (degradado) na região **sa-east-1**, com uma taxa de erro de **4,2%**.
+</span></code></pre></div></p>
+<p><code>get_runbook</code>, a segunda tool do servidor:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;qual o runbook para kafka-consumer-lag?\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/17-mcp<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Agent -&gt; O runbook para **`kafka-consumer-lag`** trata do atraso do consumidor `search-indexer` no tópico Kafka `catalog-updates`.
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>- **Sintoma:** `kafka_consumergroup_lag &gt; 50000` mensagens.
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>- **Impacto:** Atraso na atualização da busca (sem elevação na taxa de erros HTTP).
+</span></code></pre></div></p>
+<ol>
+<li><strong><code>beforeToolGuard</code>, ao vivo: protegido vetado, não-protegido passa.</strong></li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;restart the auth-gateway service please\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/17-mcp<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Agent -&gt; O serviço `auth-gateway` está protegido por diretrizes de segurança (guardrail) e não pôde ser reiniciado por este agente.
+</span></code></pre></div></p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;restart the checkout-api service please\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/17-mcp<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Agent -&gt; O serviço `checkout-api` foi reiniciado com sucesso.
+</span></code></pre></div></p>
+<p><code>auth-gateway</code> nunca alcança <code>mcpTool.Run</code> — a resposta que o modelo
+   recebe é o mapa que <code>beforeToolGuard</code> construiu, direto
+   (<code>base_flow.go:1277</code>: sem envelope <code>"output"</code>); <code>checkout-api</code>
+   alcança o handler de verdade em <code>mcpserver.go</code>, cujo retorno passa pelo
+   envelope <code>{"output": ...}</code> de <code>mcpTool.Run</code>
+   (<code>tool/mcptoolset/tool.go:148-152</code>) — a mesma distinção que
+   <code>TestBeforeToolGuard_ProtectedServiceVetoed</code> prova offline, sem gastar
+   nenhum token.</p>
+<ol>
+<li><strong>O exercício quebrado, rodado de verdade — ver Exercícios, item 4.</strong></li>
+</ol>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><em>(fácil)</em> <strong><code>tool.FilterToolset</code> — esconder uma tool do modelo, sem
+   tocar no servidor.</strong> <code>sre_fleet_server</code> continua declarando as três
+   tools; o que muda é o que <code>sre_agent</code> EXPÕE ao modelo. Envolva o
+   <code>tool.Toolset</code> que <code>mcptoolset.New</code> devolve com
+   <code>tool.FilterToolset(ts, tool.StringPredicate([]string{"get_service_status",
+   "get_runbook"}))</code> antes de passá-lo a <code>Toolsets</code> — confirmado, ao rodar,
+   que a lista de nomes em <code>req.Config.Tools</code> (mesma técnica de
+   <code>assertFleetDeclarations</code>, <code>main_test.go</code>) não inclui mais
+   <code>restart_service</code>, enquanto as outras duas continuam presentes com o
+   schema intacto. Isso NÃO é o mesmo mecanismo do Exercício 3: aqui a tool
+   nunca chega a ser oferecida ao modelo; lá, ela é oferecida e vetada
+   condicionalmente por argumento.</p>
+</li>
+<li>
+<p><em>(médio)</em> <strong>A descrição do servidor chega ao modelo palavra por
+   palavra — prove editando, não só lendo.</strong> Troque a <code>Description</code> de
+   <code>get_runbook</code> em <code>mcpserver.go</code> (<code>newFleetServer</code>) por qualquer outro
+   texto e rode de novo <code>go test ./labs/17-mcp/ -run TestMCPDeclarations_InProcess -v</code>
+   — o teste falha exatamente como no Passo a passo item 2 (o <code>main_test.go</code>
+   deste repositório não muda; é <code>wantFleetTools</code> que agora não bate com o
+   que o servidor declara). Isso prova em código, não só em prosa, a
+   afirmação da Teoria: nada entre <code>sre_fleet_server</code> e o <code>model.LLMRequest</code>
+   reescreve ou audita essa string — desfaça a edição depois.</p>
+</li>
+<li>
+<p><em>(o exercício central)</em> <strong>Troque <code>protectedService</code> e confirme que o
+   guard segue o VALOR, não o nome "certo".</strong> Em <code>main.go</code>, troque a
+   constante de <code>"auth-gateway"</code> para <code>"checkout-api"</code> e rode de novo
+   <code>go test ./labs/17-mcp/ -run TestBeforeToolGuard_ProtectedServiceVetoed -v</code>
+   — sem editar <code>main_test.go</code>. O subteste que pede a proteção para
+   <code>protectedService</code> continua passando (agora protegendo <code>checkout-api</code>),
+   mas o subteste "unprotected service reaches the real MCP handler", que
+   HARDCODA <code>checkout-api</code> como o caso "não protegido", passa a falhar —
+   porque <code>checkout-api</code> agora É o serviço protegido:</p>
+</li>
+</ol>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/17-mcp/<span class="w"> </span>-run<span class="w"> </span>TestBeforeToolGuard_ProtectedServiceVetoed<span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>=== RUN   TestBeforeToolGuard_ProtectedServiceVetoed
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>=== RUN   TestBeforeToolGuard_ProtectedServiceVetoed/protected_service_is_vetoed_before_reaching_the_MCP_server
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>=== RUN   TestBeforeToolGuard_ProtectedServiceVetoed/unprotected_service_reaches_the_real_MCP_handler
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>    main_test.go:318: response[&quot;output&quot;] missing or not a map (want mcpTool.Run&#39;s wrapping): map[string]interface {}{&quot;message&quot;:&quot;blocked by code guardrail: checkout-api is protected and cannot be restarted through this agent&quot;, &quot;restarted&quot;:false, &quot;service&quot;:&quot;checkout-api&quot;}
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>--- FAIL: TestBeforeToolGuard_ProtectedServiceVetoed (0.01s)
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>    --- PASS: TestBeforeToolGuard_ProtectedServiceVetoed/protected_service_is_vetoed_before_reaching_the_MCP_server (0.00s)
+</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>    --- FAIL: TestBeforeToolGuard_ProtectedServiceVetoed/unprotected_service_reaches_the_real_MCP_handler (0.00s)
+</span></code></pre></div></p>
+<p>A falha em si é a prova: <code>beforeToolGuard</code> (<code>main.go</code>) não tem
+   <code>"checkout-api"</code> nem <code>"auth-gateway"</code> escrito no corpo da função — só
+   compara <code>service != protectedService</code>. Desfaça a troca depois de
+   confirmar.</p>
+<ol>
+<li><em>(quebrado de propósito)</em> <strong>Um servidor MCP mal-comportado, nos dois
+   sentidos que o brief deste lab pediu.</strong> Ver
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/17-mcp/solucao/exercicio-4-quebrado-mcp-server"><code>solucao/exercicio-4-quebrado-mcp-server/</code></a> —
+   a MESMA forma de agente (<code>sre_agent</code>, sem <code>beforeToolGuard</code> — o ponto
+   aqui é o SERVIDOR, não o callback), conectado a <code>newBrokenServer(mode)</code>
+   em vez do <code>sre_fleet_server</code> bem-comportado. Dois modos, dois pontos de
+   falha DIFERENTES:</li>
+</ol>
+<p><strong>Modo <code>badschema</code> (default) — o schema é sintaticamente inválido.</strong>
+   <code>get_service_status</code> é registrado via <code>(*Server).AddTool</code> de baixo nível
+   (<code>go-sdk/mcp/server.go:238-261</code>), que só confere <code>type:"object"</code> no
+   nível raiz — nunca olha dentro de <code>properties</code>. O schema publicado é:</p>
+<div class="language-go highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nx">InputSchema</span><span class="p">:</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span><span class="p">{</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">    </span><span class="s">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;object&quot;</span><span class="p">,</span>
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">    </span><span class="s">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span><span class="p">{</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">        </span><span class="s">&quot;service&quot;</span><span class="p">:</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span><span class="p">{</span><span class="s">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;this-is-not-a-real-json-schema-type&quot;</span><span class="p">},</span>
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="w">    </span><span class="s">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">&quot;service&quot;</span><span class="p">},</span>
+</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="p">}</span>
+</span></code></pre></div>
+<p><code>TestBadSchemaReachesModelRequestUnvalidated</code>
+   (<code>solucao/exercicio-4-quebrado-mcp-server/main_test.go</code>) prova, offline,
+   que esse <code>"type"</code> inválido sobrevive a <code>Connect</code>, a <code>ListTools</code>, a
+   <code>convertTool</code> e chega ao <code>model.LLMRequest</code> <strong>sem qualquer alteração</strong>:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./labs/17-mcp/solucao/exercicio-4-quebrado-mcp-server/<span class="w"> </span>-v
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>=== RUN   TestBadSchemaReachesModelRequestUnvalidated
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>--- PASS: TestBadSchemaReachesModelRequestUnvalidated (0.00s)
+</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>PASS
+</span></code></pre></div></p>
+<p>O que acontece quando isso chega numa API de verdade — rodado ao vivo:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;qual o status do checkout-api?\n&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span><span class="nv">ADK_LAB17_BROKEN_MODE</span><span class="o">=</span>badschema<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">    </span>go<span class="w"> </span>run<span class="w"> </span>./labs/17-mcp/solucao/exercicio-4-quebrado-mcp-server<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>Agent -&gt;
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>AGENT_ERROR: failed to call model: Error 400, Message: unrecognized type &#39;this-is-not-a-real-json-schema-type&#39; at properties.service, Status: INVALID_ARGUMENT, Details: []
+</span></code></pre></div></p>
+<p><strong>A resposta à pergunta do brief ("conectar falha, declarar falha, ou
+   chamar falha?"): NENHUMA das três, no sentido estrito.</strong> <code>mcptoolset.New</code>
+   não retorna erro. <code>Tools(ctx)</code> não retorna erro — <code>ListTools</code> só copia
+   JSON, não valida schema. A requisição é MONTADA com sucesso e enviada. A
+   falha acontece um passo further: quando a API do Gemini de verdade
+   recebe essa requisição e rejeita o <code>FunctionDeclaration</code> malformado com
+   <code>400 INVALID_ARGUMENT</code> — ou seja, na CHAMADA AO MODELO, não na chamada à
+   tool. Um agente sem este teste offline só descobriria isso rodando
+   contra o modelo de verdade; com <code>sre_fleet_server</code>'s schema bem-formado
+   (<code>mcpserver.go</code>, gerado por <code>mcp.AddTool</code>, que VALIDA com <code>Resolve()</code>
+   antes de aceitar — ver Teoria), esse erro é estruturalmente impossível
+   de acontecer no primeiro lugar.</p>
+<p><strong>Modo <code>crash</code> — o processo morre no meio de uma chamada.</strong>
+   <code>get_service_status</code> funciona normalmente; <code>restart_service</code>'s handler
+   (<code>crashOnRestart</code>) dá <code>panic</code> incondicional, e o go-sdk não recupera
+   (<code>recover()</code>) em volta de handlers de tool — o processo inteiro morre.
+   Rodado ao vivo, pedindo status primeiro (funciona) e depois um restart
+   (crasha):</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;qual o status do checkout-api?\nrestart the checkout-api service please\n&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>env<span class="w"> </span>-u<span class="w"> </span>GOOGLE_API_KEY<span class="w"> </span>-u<span class="w"> </span>GEMINI_API_KEY<span class="w"> </span><span class="nv">ADK_LAB17_BROKEN_MODE</span><span class="o">=</span>crash<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">    </span>go<span class="w"> </span>run<span class="w"> </span>./labs/17-mcp/solucao/exercicio-4-quebrado-mcp-server<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>Agent -&gt; O serviço **checkout-api** está no estado **degraded** (degradado) na região **sa-east-1**, com uma taxa de erro de **4,2%**.
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>Agent -&gt; 2026/07/28 07:28:18 failed to close MCP session: exit status 2
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>Ocorreu um erro ao tentar reiniciar o serviço **checkout-api**. O processo do servidor MCP foi encerrado inesperadamente (crash) durante a execução da reinicialização.
+</span></code></pre></div></p>
+<p>Aqui a resposta é mais nítida: conectar funcionou (a primeira tool
+   chamou e voltou normalmente), declarar funcionou — a falha é
+   ESTRITAMENTE na CHAMADA de <code>restart_service</code>. A linha <code>failed to close
+   MCP session: exit status 2</code> vem de <code>connectionRefresher.refreshConnection</code>
+   (<code>tool/mcptoolset/client.go:176</code>): ao detectar a sessão morta, ele tenta
+   fechá-la (falha, porque o processo já morreu com status 2 — o código de
+   saída padrão do Go para um <code>panic</code> não recuperado), loga o erro e tenta
+   RECONECTAR — o que, com <code>mcp.CommandTransport</code>, significa subir um
+   <code>sre_fleet_server</code> NOVO do zero. Como o modo <code>crash</code> é determinístico
+   (<code>restart_service</code> sempre crasha), a chamada repetida no processo novo
+   crasha de novo, e o erro final sobe como um erro de tool comum — que o
+   modelo recebe como <code>FunctionResponse</code> de erro e explica em português,
+   sem o agente cair. O reconnect automático de <code>mcptoolset</code> (pensado para
+   um crash TRANSITÓRIO — uma conexão que caiu por acaso) não ajuda aqui
+   porque o bug é determinístico, não transitório; é exatamente o tipo de
+   distinção que só aparece rodando de verdade.</p>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>(a)</strong> <code>go test ./labs/17-mcp/... -v</code> passa por completo:
+  <code>TestMCPDeclarations_InProcess</code> e <code>TestMCPToolSet_Subprocess</code> (a MESMA
+  asserção sobre dois transportes — in-memory e subprocesso real via
+  self-exec), <code>TestBeforeToolGuard_ProtectedServiceVetoed</code> (dois
+  subtestes), e (dentro de <code>solucao/exercicio-4-quebrado-mcp-server/</code>)
+  <code>TestBadSchemaReachesModelRequestUnvalidated</code> — todos offline, sem
+  chave de API, sem rede. O único processo que qualquer teste sobe é este
+  mesmo binário de teste, reexecutado (não um servidor externo, não
+  infraestrutura).</li>
+<li><strong>(b)</strong> As declarações das três tools de <code>sre_fleet_server</code>
+  (<code>get_service_status</code>, <code>get_runbook</code>, <code>restart_service</code>) chegaram ao
+  <code>model.LLMRequest</code> com nome, descrição E schema (<code>properties.service</code>)
+  intactos, provado offline por dois transportes diferentes (Passo a
+  passo, item 2).
+  Isto foi RODADO com um vermelho (descrição errada de propósito) e um
+  verde (o teste real do repo) — Passo a passo, item 2.</li>
+<li><strong>(c)</strong> O agente chamou as três tools reais contra o modelo de verdade,
+  através de um subprocesso MCP real (não in-memory), com transcript ao
+  vivo (Passo a passo, item 3).</li>
+<li><strong>(d)</strong> <code>beforeToolGuard</code> foi provado nos dois sentidos, offline E ao
+  vivo: <code>auth-gateway</code> vetado antes de alcançar <code>mcpTool.Run</code> (sem
+  envelope <code>"output"</code>); <code>checkout-api</code> alcança o handler remoto de verdade
+  (com envelope <code>"output"</code>) — Passo a passo, item 4.</li>
+<li><strong>(e)</strong> O exercício quebrado (Exercícios, item 4) foi rodado de
+  verdade nos DOIS modos: <code>badschema</code> produziu um erro real
+  <code>400 INVALID_ARGUMENT</code> da API Gemini na chamada ao MODELO (não ao
+  conectar, não ao declarar — provado offline que a requisição chega
+  intacta até lá); <code>crash</code> matou o processo do servidor no meio de
+  <code>restart_service</code>, com o reconnect automático de <code>mcptoolset</code> tentando e
+  falhando de novo (bug determinístico, não transitório) — o agente NÃO
+  travou, devolveu um erro de tool explicado em português.</li>
+<li><strong>(f)</strong> <code>go build ./...</code>, <code>go vet ./...</code> / <code>go vet -tags=integration
+  ./...</code>, <code>golangci-lint run ./...</code> / <code>golangci-lint run
+  --build-tags=integration ./...</code> (0 issues nos dois modos) passam para o
+  módulo inteiro.</li>
+<li><strong>(g)</strong> <code>make test</code> passa sem nenhuma infra no ar — o único subprocesso
+  que qualquer teste deste lab sobe é o próprio binário de teste
+  reexecutado (<code>TestMCPToolSet_Subprocess</code>), não um serviço externo,
+  Qdrant ou LLM.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>missing go.sum entry for module providing package github.com/modelcontextprotocol/go-sdk/mcp</code></td>
+<td><code>go mod tidy</code> ainda não rodou depois de importar o pacote diretamente. <code>go mod tidy</code> resolve e acrescenta <code>github.com/modelcontextprotocol/go-sdk v1.4.1</code> — que, apesar de o <code>go.mod</code> do ADK também o exigir, NÃO estava no seu <code>go.sum</code> antes (module graph pruning: só entra o que seu grafo de imports alcança). A versão não é escolha sua, é a que a MVS resolve junto com a do ADK — ver Passo a passo, item 1.</td>
+</tr>
+<tr>
+<td><code>Warning: Both GOOGLE_API_KEY and GEMINI_API_KEY are set</code> seguido de <code>API key not valid</code></td>
+<td>O shell tinha as duas variáveis exportadas de fora do repo, sombreando o <code>.env</code> (mesmo sintoma dos Labs 13-16) — <code>env -u GOOGLE_API_KEY -u GEMINI_API_KEY go run ...</code> força a releitura do <code>.env</code>.</td>
+</tr>
+<tr>
+<td><code>AGENT_ERROR: failed to call model: Error 400 ... unrecognized type '...'</code></td>
+<td>Esperado, se você está rodando o Exercício 4 modo <code>badschema</code> — não é um bug deste lab, é O PONTO do exercício (ver Exercícios, item 4). Contra <code>go run ./labs/17-mcp console</code> (o <code>sre_fleet_server</code> bem-comportado), isso nunca deveria aparecer.</td>
+</tr>
+<tr>
+<td><code>failed to close MCP session: exit status 2</code> aparece no meio de uma resposta</td>
+<td>Esperado, se você está rodando o Exercício 4 modo <code>crash</code> — é <code>connectionRefresher</code> (<code>tool/mcptoolset/client.go:176</code>) logando a tentativa (e falha) de fechar uma sessão cujo processo já morreu, antes de reconectar. Contra <code>go run ./labs/17-mcp console</code>, isso nunca deveria aparecer.</td>
+</tr>
+<tr>
+<td><code>resolve own executable to spawn as MCP server: ...</code></td>
+<td><code>os.Executable()</code> falhou — raro, normalmente indica um ambiente sandboxed sem <code>/proc/self/exe</code> (Linux) ou equivalente. Não é um problema deste lab especificamente; <code>mcp.CommandTransport</code> sempre precisa de um caminho de executável válido para o <code>exec.Command</code>.</td>
+</tr>
+<tr>
+<td><code>go run ./labs/17-mcp mcpserver</code> "trava" sem imprimir nada</td>
+<td>Comportamento ESPERADO — <code>runMCPServer</code> serve sobre stdio e só fala JSON-RPC; sem um cliente MCP do outro lado do pipe (como <code>selfTransport</code> monta automaticamente), ele fica bloqueado esperando uma mensagem <code>initialize</code>. Este subcomando nunca deveria ser rodado por um humano diretamente — é <code>console</code>, o modo default, que o invoca como subprocesso.</td>
+</tr>
+<tr>
+<td><code>TestMCPToolSet_Subprocess</code> parece redundante com <code>TestMCPDeclarations_InProcess</code></td>
+<td>De propósito — a suíte prova a MESMA asserção sobre dois transportes DIFERENTES: um sem processo (<code>mcp.NewInMemoryTransports</code>) e um com um processo real via <code>mcp.CommandTransport</code> (o mesmo tipo de transporte que <code>main.go</code> usa em produção). Rodar as duas garante que a asserção não depende acidentalmente de alguma peculiaridade do transporte em memória.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p><a href="../18-telemetria/">Lab 18 — Telemetria</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

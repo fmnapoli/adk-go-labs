@@ -1,0 +1,2110 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo">
+      
+      
+      
+        <link rel="canonical" href="https://fmnapoli.github.io/adk-go-labs/labs/16-modos-multiagente/">
+      
+      
+        <link rel="prev" href="../15-guardrails/">
+      
+      
+        <link rel="next" href="../17-mcp/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Lab 16 — Modos de agente e multi-agente - ADK Go Labs — Google Agent Development Kit para Go</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-16-modos-de-agente-e-multi-agente" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-header__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ADK Go Labs — Google Agent Development Kit para Go
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab 16 — Modos de agente e multi-agente
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ADK Go Labs — Google Agent Development Kit para Go" class="md-nav__button md-logo" aria-label="ADK Go Labs — Google Agent Development Kit para Go" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ADK Go Labs — Google Agent Development Kit para Go
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmnapoli/adk-go-labs" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmnapoli/adk-go-labs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-setup/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 1 — Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 1 — Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 01 — Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-instructions-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 02 — Instructions e structured output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../03-sessions-estado/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 2 — Estado, memória e conhecimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-memoria-longo-prazo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 04 — Memória de longo prazo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-rag-fundamentos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 05 — RAG fundamentos (Qdrant)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../06-workflow-agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 3 — Ponte
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 3 — Ponte
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../07-graph-basico/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 4 — Graph workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 4 — Graph workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 08 — Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-fanout-fanin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 09 — Fan-out / fan-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-dynamic-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 10 — Dynamic nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-human-in-the-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 11 — Human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../12-rag-hibrido-avaliacao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 5 — RAG avançado
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 5 — RAG avançado
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-rag-agentico-grafo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 13 — RAG agêntico como grafo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../14-resiliencia-reflexao/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 6 — Produção
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 6 — Produção
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 15 — Guardrails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 16 — Modos de agente e multi-agente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-a-tabela-completa-dos-tres-modos-mais-o-zero-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. A tabela completa dos três modos (mais o zero-value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-delegacao-vs-chamada-o-mesmo-sub-agente-dois-caminhos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Delegação vs. chamada: o mesmo sub-agente, dois caminhos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-por-que-modetask-continua-conversando-entre-turnos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Por que ModeTask continua "conversando" entre turnos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 17 — MCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-telemetria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab 18 — Telemetria
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../19-capstone-sre/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulo 7 — Capstone
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulo 7 — Capstone
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objetivo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conceitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conceitos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teoria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teoria
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Teoria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-a-tabela-completa-dos-tres-modos-mais-o-zero-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. A tabela completa dos três modos (mais o zero-value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-delegacao-vs-chamada-o-mesmo-sub-agente-dois-caminhos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Delegação vs. chamada: o mesmo sub-agente, dois caminhos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-por-que-modetask-continua-conversando-entre-turnos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Por que ModeTask continua "conversando" entre turnos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passo-a-passo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passo a passo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercicios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercícios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#criterios-de-sucesso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critérios de sucesso
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proximo-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Próximo lab
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lab-16-modos-de-agente-e-multi-agente">Lab 16 — Modos de agente e multi-agente<a class="headerlink" href="#lab-16-modos-de-agente-e-multi-agente" title="Permanent link">&para;</a></h1>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Distinguir os três modos de <code>LlmAgent</code> — <code>llmagent.ModeChat</code> (sub-agente
+alcançável via <code>transfer_to_agent</code>, o default), <code>llmagent.ModeTask</code> (chat
+com o usuário até completar uma tarefa, terminando com uma tool
+<code>finish_task</code>) e <code>llmagent.ModeSingleTurn</code> (completa sem conversar, usado
+pelos classificadores do Lab 08) — e montar um coordenador com um
+sub-agente em cada modo. Observar, sem chamar diretamente, o mecanismo que
+o próprio <code>llmagent</code> usa para instalar automaticamente as tools de
+delegação: <code>finish_task</code> para o agente em si quando está em <code>ModeTask</code>, e
+uma tool de despacho para cada sub-agente que estiver em <code>ModeTask</code> ou
+<code>ModeSingleTurn</code>. Contrastar isso com compor agentes explicitamente via
+<code>agenttool.New</code>, que expõe qualquer <code>agent.Agent</code> como uma tool comum sem
+depender do mecanismo de modos — e provar, rodando os dois lado a lado, a
+diferença central: <strong>delegação</strong> (<code>transfer_to_agent</code>) move o controle da
+sessão para o sub-agente e não o traz de volta neste turno; <strong>chamada</strong>
+(<code>agenttool.New</code>) sempre devolve o controle a quem chamou, qualquer que
+seja o <code>Mode</code> do agente chamado.</p>
+<h2 id="conceitos">Conceitos<a class="headerlink" href="#conceitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>llmagent.Mode</code>, <code>ModeUnset</code>/<code>ModeChat</code>/<code>ModeTask</code>/<code>ModeSingleTurn</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L336-L360"><code>llmagent.go:336-360</code></a></td>
+</tr>
+<tr>
+<td><code>installTaskTools</code> (instala <code>finish_task</code> e as tools de despacho automaticamente)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L135-L179"><code>llmagent.go:135-179</code></a></td>
+</tr>
+<tr>
+<td><code>agenttool.New(agent agent.Agent, cfg *Config)</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/tool/agenttool/agent_tool.go#L55"><code>agent_tool.go:55</code></a></td>
+</tr>
+<tr>
+<td><code>isUntransferableMode</code> (exclui <code>ModeTask</code>/<code>ModeSingleTurn</code> de <code>transfer_to_agent</code>)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/agent_transfer.go#L226-L236"><code>agent_transfer.go:226-236</code></a></td>
+</tr>
+<tr>
+<td><code>transferTargets</code> (constrói a lista de alvos válidos — usada tanto para o enum quanto para resolver a transferência de fato)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/agent_transfer.go#L185-L221"><code>agent_transfer.go:185-221</code></a></td>
+</tr>
+<tr>
+<td><code>(*Flow).agentToRun</code> (RE-executa <code>transferTargets</code> depois que o modelo já chamou <code>transfer_to_agent</code>)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/base_flow.go#L944-L956"><code>base_flow.go:944-956</code></a></td>
+</tr>
+<tr>
+<td><code>basicRequestProcessor</code> — <code>OutputSchema</code> pulado inteiro para <code>ModeTask</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/basic_processor.go#L53"><code>basic_processor.go:53</code></a></td>
+</tr>
+<tr>
+<td><code>needOutputSchemaProcessor</code> — mesmo pulo, do lado do workaround <code>set_model_response</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/outputschema_processor.go#L98-L109"><code>outputschema_processor.go:98-109</code></a></td>
+</tr>
+<tr>
+<td><code>ContentsRequestProcessor</code> — histórico completo vs. só o turno atual</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/contents_processor.go#L57-L58"><code>contents_processor.go:57-58</code></a></td>
+</tr>
+<tr>
+<td><code>identityRequestProcessor</code> — instrução de identidade, pulada só para <code>ModeSingleTurn</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/identity_request_processor.go#L29-L37"><code>identity_request_processor.go:29-37</code></a></td>
+</tr>
+<tr>
+<td><code>NewFinishTaskTool</code> — <code>OutputSchema</code> vira os parâmetros de <code>finish_task</code></td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/workflowinternal/finish_task_tool.go#L45-L92"><code>finish_task_tool.go:45-92</code></a></td>
+</tr>
+<tr>
+<td><code>NewSingleTurnTool</code> / <code>NewTaskAgentTool</code> (mecanismo interno por trás de <code>installTaskTools</code>)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/internal/workflowinternal/single_turn_tool.go#L36"><code>single_turn_tool.go:36</code></a> / <a href="https://github.com/google/adk-go/blob/v2.1.0/internal/workflowinternal/task_agent_tool.go#L36"><code>task_agent_tool.go:36</code></a></td>
+</tr>
+<tr>
+<td><code>Runner.findAgentToRun</code> (por que o sub-agente que respondeu por último continua ativo)</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L706"><code>runner.go:706</code></a></td>
+</tr>
+<tr>
+<td>root <code>LlmAgent</code> sem <code>Mode</code> explícito vira <code>ModeChat</code> à força</td>
+<td><a href="https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L210-L218"><code>runner.go:210-218</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="teoria">Teoria<a class="headerlink" href="#teoria" title="Permanent link">&para;</a></h2>
+<h3 id="1-a-tabela-completa-dos-tres-modos-mais-o-zero-value">1. A tabela completa dos três modos (mais o zero-value)<a class="headerlink" href="#1-a-tabela-completa-dos-tres-modos-mais-o-zero-value" title="Permanent link">&para;</a></h3>
+<p>O Lab 02 já tinha estabelecido duas colunas: <code>ModeTask</code> faz o <code>OutputSchema</code>
+sair pelos argumentos de <code>finish_task</code>, e nem <code>ModeTask</code> nem <code>ModeSingleTurn</code>
+são alcançáveis por <code>transfer_to_agent</code> — viram tool comum via
+<code>installTaskTools</code>. O que faltava era <code>ModeChat</code>, e faltava também dizer <em>o
+que</em> o request de cada modo carrega além do óbvio. Lendo os cinco
+<code>RequestProcessor</code>s de <code>internal/llminternal/</code> que checam <code>Mode</code> (grep por
+<code>state.Mode</code> no pacote inteiro — só cinco arquivos o fazem: <code>basic_processor.go</code>,
+<code>outputschema_processor.go</code>, <code>contents_processor.go</code>,
+<code>identity_request_processor.go</code>, <code>agent_transfer.go</code>), a tabela fecha assim:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Identity instruction</th>
+<th>Histórico no request</th>
+<th><code>OutputSchema</code></th>
+<th><code>transfer_to_agent</code> alcança?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ModeChat</code> (= <code>ModeUnset</code>)</td>
+<td>Presente — <code>"You are an agent. Your internal name is..."</code></td>
+<td>Completo (<code>buildContentsDefault</code>)</td>
+<td>Nativo (<code>ResponseSchema</code>) sem tools; <code>set_model_response</code> sintética com tools</td>
+<td><strong>SIM</strong> — é o único modo que não está em nenhuma exclusão</td>
+</tr>
+<tr>
+<td><code>ModeTask</code></td>
+<td>Presente (idêntica à do Chat)</td>
+<td>Completo (idêntico ao Chat)</td>
+<td><strong>Nunca</strong> vira <code>ResponseSchema</code>/<code>set_model_response</code> — vai pelos args de <code>finish_task</code>, auto-instalado NELE</td>
+<td>NÃO — vira tool no pai (<code>NewTaskAgentTool</code>)</td>
+</tr>
+<tr>
+<td><code>ModeSingleTurn</code></td>
+<td><strong>Ausente</strong> — <code>identityRequestProcessor</code> retorna cedo</td>
+<td><strong>Só o turno atual</strong> (<code>buildContentsCurrentTurnContextOnly</code>)</td>
+<td>Igual ao Chat (nativo ou <code>set_model_response</code>)</td>
+<td>NÃO — vira tool no pai (<code>NewSingleTurnTool</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Duas linhas merecem o código exato:</p>
+<ul>
+<li><strong><code>identityRequestProcessor</code></strong> (<code>identity_request_processor.go:29-37</code>) só
+  tem UM <code>if</code>: <code>if llmAgent.internal().Mode == ModeSingleTurn { return }</code>.
+  Ou seja, a instrução de identidade ("Você é um agente. Seu nome interno
+  é...") é adicionada para <code>ModeChat</code> E <code>ModeTask</code> igualmente — o único modo
+  que a perde é <code>ModeSingleTurn</code>. Faz sentido lido ao lado da linha de
+  histórico: um agente <code>ModeSingleTurn</code> não tem conversa nenhuma para se
+  situar dentro dela, então "quem você é" também deixa de ser relevante.</li>
+<li><strong><code>ContentsRequestProcessor</code></strong> (<code>contents_processor.go:57-58</code>) calcula
+  <code>isSingleTurn := state.Mode == ModeSingleTurn</code> e passa isso para
+  <code>buildContentsDefault</code>/<code>buildContentsCurrentTurnContextOnly</code>. De novo, só
+  <code>ModeSingleTurn</code> desvia — <code>ModeTask</code> recebe o MESMO histórico completo que
+  <code>ModeChat</code> recebe, o que é coerente com sua descrição em
+  <code>llmagent.go:355</code> ("chats with the user to accomplish a task"): ele
+  precisa lembrar da conversa entre uma pergunta de esclarecimento e a
+  próxima. O Passo a passo, item 4, mostra isso ao vivo com <code>ticket_filer</code>.</li>
+</ul>
+<p>E uma constatação que não está em nenhum comentário do SDK, só no código de
+<code>runner.go:210-218</code>: um <code>LlmAgent</code> <strong>raiz</strong> com <code>Mode</code> não setado (<code>""</code>) não
+fica com um <code>Mode</code> "unset" ambíguo — o <code>Runner.Run</code> força
+<code>llmInternalState.Mode = llminternal.ModeChat</code> explicitamente antes de
+rodar, e devolve erro se o root tiver qualquer outro modo. <code>ModeUnset</code> como
+sub-agente também vira <code>ModeChat</code>, mas por outro caminho:
+<code>installTaskTools</code> (<code>llmagent.go:152-154</code>) faz isso ao construir o PAI, não
+ao rodar.</p>
+<p>E há um <strong>terceiro</strong> ponto, que é o que importa se você chegou aqui vindo
+dos Módulos 3 e 4: quando o mesmo <code>LlmAgent</code> com <code>Mode</code> não setado é
+embrulhado como <strong>nó de grafo</strong>, <code>newAgentNodeWithSchemasTyped</code>
+(<a href="https://github.com/google/adk-go/blob/v2.1.0/workflow/agent_node.go#L52-L55"><code>workflow/agent_node.go:52-55</code></a>)
+o resolve para <strong><code>ModeSingleTurn</code></strong>, não <code>ModeChat</code>. É literalmente o que o
+doc comment do campo diz — <em>"Default value is ModeChat as a sub-agent,
+ModeSingleTurn as a node in a workflow"</em>
+(<a href="https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L343"><code>llmagent.go:343</code></a>)
+— e a consequência é observável: como nó de grafo, o mesmo agente perde a
+instrução de identidade (<code>identity_request_processor.go:29-37</code>) e o
+histórico de conversa (<code>contents_processor.go:57-58</code>).</p>
+<p>Resultado prático: você nunca observa <code>ModeUnset</code> em produção — mas <strong>o
+default depende de onde você plugou o agente</strong>, não só de como o
+construiu. O mesmo <code>llmagent.New(...)</code> sem <code>Mode</code> se comporta de um jeito
+como sub-agente e de outro como nó. Vale checar isto ao montar o Lab 19,
+que usa as duas formas no mesmo sistema.</p>
+<h3 id="2-delegacao-vs-chamada-o-mesmo-sub-agente-dois-caminhos">2. Delegação vs. chamada: o mesmo sub-agente, dois caminhos<a class="headerlink" href="#2-delegacao-vs-chamada-o-mesmo-sub-agente-dois-caminhos" title="Permanent link">&para;</a></h3>
+<p><code>transfer_to_agent</code> e <code>agenttool.New</code> resolvem o mesmo problema de
+composição — "deixe outro agente cuidar disso" — mas de formas
+estruturalmente diferentes:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>transfer_to_agent</code> (delegação)</th>
+<th><code>agenttool.New</code> (chamada)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Como o alvo entra na árvore</td>
+<td><code>SubAgents</code> do pai</td>
+<td><code>Tools</code> do pai (qualquer <code>agent.Agent</code>, sem restrição de <code>Mode</code>)</td>
+</tr>
+<tr>
+<td>O que o modelo vê</td>
+<td>Uma tool <code>transfer_to_agent(agent_name: enum)</code>, instalada automaticamente se houver pelo menos um alvo válido</td>
+<td>Uma tool com o NOME do próprio agente, instalada como qualquer outra function tool</td>
+</tr>
+<tr>
+<td>O que acontece na chamada</td>
+<td><code>ctx.Actions().TransferToAgent = agentName</code> (<code>agent_transfer.go:179</code>) — sem validar contra o enum</td>
+<td>Um <code>runner.New</code> PRÓPRIO roda o agente até o fim, numa sessão isolada (<code>agent_tool.go:141-176</code>)</td>
+</tr>
+<tr>
+<td>Quem responde ao usuário</td>
+<td>O sub-agente, diretamente — o pai não fala mais neste turno</td>
+<td>O pai — o resultado do sub-agente vira uma <code>FunctionResponse</code>, e o pai decide o que fazer com ela</td>
+</tr>
+<tr>
+<td>Quem fica "ativo" na PRÓXIMA mensagem</td>
+<td>O sub-agente (<code>Runner.findAgentToRun</code>, <code>runner.go:706</code>, devolve o último agente que respondeu)</td>
+<td>O pai, sempre — não houve transferência de sessão nenhuma</td>
+</tr>
+<tr>
+<td>Restrição de <code>Mode</code> do alvo</td>
+<td>Só <code>ModeChat</code> (<code>isUntransferableMode</code>)</td>
+<td>Nenhuma — funciona para <code>ModeChat</code>, <code>ModeTask</code> e <code>ModeSingleTurn</code> igual</td>
+</tr>
+</tbody>
+</table>
+<p>A última linha é o que o Cenário 3 de <code>contraste</code> (Passo a passo, item 3)
+prova na prática: <code>report_formatter</code> é <code>ModeSingleTurn</code> — inalcançável por
+<code>transfer_to_agent</code> (é exatamente o Exercício 4) — mas perfeitamente
+alcançável por <code>agenttool.New</code>, porque <code>Declaration()</code>/<code>Run()</code> de
+<code>agentTool</code> (<code>tool/agenttool/agent_tool.go:87-224</code>) nunca olham para
+<code>Mode</code>. <strong>Invocação é agnóstica de modo; delegação não é.</strong></p>
+<h3 id="3-por-que-modetask-continua-conversando-entre-turnos">3. Por que <code>ModeTask</code> continua "conversando" entre turnos<a class="headerlink" href="#3-por-que-modetask-continua-conversando-entre-turnos" title="Permanent link">&para;</a></h3>
+<p><code>ticket_filer</code> (Passo a passo, item 4) pede os campos que faltam em vez de
+inventar valores — e se você responder na mensagem seguinte, ele continua
+de onde parou, sem o coordenador reaparecer no meio. Isso não é um acidente
+de prompt: é a combinação de duas coisas já cobertas acima —
+<code>ContentsRequestProcessor</code> dá para <code>ModeTask</code> o mesmo histórico completo que
+<code>ModeChat</code> tem (então ele "lembra" da própria pergunta anterior), e
+<code>installTaskTools</code> faz <code>NewTaskAgentTool</code> (<code>task_agent_tool.go:61-63</code>)
+implementar <code>DefersResponse() bool { return true }</code> — a <code>FunctionResponse</code>
+da chamada de <code>ticket_filer</code> só é sintetizada quando ele efetivamente chama
+<code>finish_task</code>, não em cada troca de mensagem. Enquanto isso não acontece, o
+mecanismo de sessão mantém <code>ticket_filer</code>, e não <code>ops_coordinator</code>, como o
+agente que recebe a próxima mensagem do usuário — o mesmo
+<code>findAgentToRun</code> que mantém um <code>ModeChat</code> sub-agente ativo depois de uma
+transferência.</p>
+<pre class="mermaid"><code>flowchart TD
+    U["usuário"] --&gt; C["ops_coordinator (root, Mode=ModeChat implícito)"]
+    C --&gt;|"transfer_to_agent&lt;br/&gt;(SÓ alcança ModeChat)"| A["on_call_advisor&lt;br/&gt;Mode: ModeChat (default)&lt;br/&gt;Tools: get_service_status"]
+    C --&gt;|"tool call: ticket_filer&lt;br/&gt;(instalado por installTaskTools)"| T["ticket_filer&lt;br/&gt;Mode: ModeTask&lt;br/&gt;OutputSchema: TicketDraft&lt;br/&gt;+ finish_task auto-instalado NELE"]
+    C --&gt;|"tool call: report_formatter&lt;br/&gt;(instalado por installTaskTools)"| F["report_formatter&lt;br/&gt;Mode: ModeSingleTurn&lt;br/&gt;OutputSchema: IncidentReport"]
+    A --&gt;|"transfer_to_agent de volta&lt;br/&gt;(peer p/ peer é bloqueado, mas&lt;br/&gt;filho→pai é permitido)"| C
+
+    subgraph agenttool["agenttool.New — ignora Mode"]
+        AT["qualquer agent.Agent"] --&gt;|"Run(): runner próprio,&lt;br/&gt;sessão isolada, SEMPRE volta"| CALLER["quem chamou"]
+    end</code></pre>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><code>go test ./labs/16-modos-multiagente/ -v</code> — os quatro testes
+   determinísticos (nenhum usa LLM; todos usam <code>fakeModel</code>, o mesmo padrão
+   do Lab 15). Leia os nomes: <code>TestModeToolExposure</code> prova a tabela da
+   Teoria 1 batendo com o <code>LLMRequest</code> de verdade; <code>TestDelegation_...</code> e
+   <code>TestInvocation_...</code> prova a tabela da Teoria 2 mecanicamente;
+   <code>TestBrokenExercise_...</code> já adianta, sem gastar um único token, o que o
+   Exercício 4 confirma ao vivo.</p>
+</li>
+<li>
+<p><code>go run ./labs/16-modos-multiagente console</code> e mande uma mensagem sobre
+   um incidente, ex.: <code>checkout-api está com erro alto desde as 13h, o que
+   houve?</code>. O <code>ops_coordinator</code> transfere para <code>on_call_advisor</code>
+   (<code>ModeChat</code>) — ele checa <code>get_service_status</code> e responde. Repare: não
+   precisou de uma segunda mensagem para ver o sub-agente responder (ao
+   contrário do Lab 02) — a transferência E a resposta do sub-agente
+   acontecem dentro do MESMO turno, porque o loop do <code>Flow</code> continua
+   iterando depois de despachar (<code>base_flow.go:658-679</code>); o que muda de
+   turno para turno é só QUEM fica ativo depois.</p>
+</li>
+<li>
+<p>Mande, na mesma sessão, <code>abre um ticket P2 pra isso, resumo: erro alto
+   no checkout desde 13h</code>. Transcript real:</p>
+</li>
+</ol>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Agent -&gt; O ticket de incidente foi criado com os seguintes dados:
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>- **Serviço:** checkout-api
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>- **Gravidade:** P2
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>- **Resumo:** erro alto no checkout desde 13h
+</span></code></pre></div>
+<p>Isso só funciona porque <code>on_call_advisor</code> (que estava ativo depois do
+   passo 2) tem seu PRÓPRIO <code>transfer_to_agent</code> de volta para o pai
+   (<code>transferTargets</code> inclui o parent por padrão — <code>DisallowTransferToParent</code>
+   é <code>false</code>) — ele devolve o turno a <code>ops_coordinator</code>, que então chama
+   <code>ticket_filer</code> como tool. Peça um ticket SEM dar todos os campos (ex.:
+   <code>abre um ticket pra mim</code>, numa sessão nova) para ver <code>ticket_filer</code>
+   perguntar em vez de inventar:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Agent -&gt; Para abrir o ticket, preciso de algumas informações. Por favor, me informe:
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>1. **Serviço afetado**
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>2. **Resumo do problema** (em uma frase)
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>3. **Gravidade** (P1, P2 ou P3)
+</span></code></pre></div>
+<p>e continue na mesma sessão (<code>serviço checkout-api, resumo erro alto
+   desde 13h, severidade P2</code>) para ver <code>ticket_filer</code>, não
+   <code>ops_coordinator</code>, responder de novo — a mesma persistência de
+   "quem fica ativo" que <code>on_call_advisor</code> tem, pelo motivo da Teoria 3.</p>
+<ol>
+<li>
+<p>Peça o relatório final: <code>gera o relatório final: serviço checkout-api,
+   status degraded, resumo erro alto desde 13h</code>. <code>report_formatter</code>
+   (<code>ModeSingleTurn</code>) responde com o JSON, sem perguntar nada — ele nunca
+   vê o histórico da conversa (Teoria 1), só o request desta chamada.</p>
+</li>
+<li>
+<p><code>go run ./labs/16-modos-multiagente contraste</code> — script fixo, sem
+   interação, 100% real (nenhum <code>fakeModel</code> aqui). Três cenários rodam em
+   sequência e imprimem, evento a evento, <code>Author</code> e
+   <code>Actions.TransferToAgent</code>. Transcript real, Cenário 1 (delegação) vs.
+   Cenário 2 (chamada), o mesmo <code>on_call_advisor</code> dos dois jeitos:</p>
+</li>
+</ol>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># Cenário 1 — DELEGAÇÃO
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>User -&gt; checkout-api está com erro alto, o que houve?
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  [root_delegate] call: transfer_to_agent
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  [root_delegate] Actions.TransferToAgent=&quot;on_call_advisor&quot;
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  [root_delegate] call: &lt;-transfer_to_agent
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  [on_call_advisor] call: get_service_status
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  [on_call_advisor] call: &lt;-get_service_status
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  [on_call_advisor] O `checkout-api` está atualmente com status **degraded**...
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>--- mensagem 2 (MESMA sessão) ---
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>User -&gt; e o payments-worker, tá ok?
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  [on_call_advisor] call: get_service_status
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  [on_call_advisor] call: &lt;-get_service_status
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  [on_call_advisor] O `payments-worker` está **healthy**...
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a># Cenário 2 — CHAMADA
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>User -&gt; checkout-api está com erro alto, o que houve?
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  [root_invoke] call: on_call_advisor
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  [root_invoke] call: &lt;-on_call_advisor
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  [root_invoke] O `checkout-api` está com status **degraded**...
+</span></code></pre></div>
+<p>Em nenhum momento do Cenário 1 <code>root_delegate</code> reaparece — nem para a
+   segunda mensagem. No Cenário 2, <code>root_invoke</code> é o autor do evento final
+   já na primeira (e única) mensagem: o controle voltou dentro do mesmo
+   turno, porque <code>agenttool.New</code> nunca "sai" da sessão do chamador. O
+   Cenário 3 repete a chamada, mas sobre <code>report_formatter</code>
+   (<code>ModeSingleTurn</code>) — funciona sem erro nenhum, ao contrário do Exercício
+   4 abaixo, que tenta o MESMO agente por <code>transfer_to_agent</code>.</p>
+<h2 id="exercicios">Exercícios<a class="headerlink" href="#exercicios" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><em>(fácil)</em> <strong>Ler a tabela contra o request de verdade.</strong> Rode
+   <code>go test ./labs/16-modos-multiagente/ -run TestModeToolExposure -v</code>.
+   Depois, sem editar nada, responda: por que <code>on_call_advisor</code> NÃO aparece
+   como chave em <code>captured.Tools</code>, enquanto <code>ticket_filer</code> e
+   <code>report_formatter</code> aparecem? Aponte a função exata (<code>installTaskTools</code>
+   vs. <code>AgentTransferRequestProcessor</code>) responsável por cada um dos três.
+   Depois troque temporariamente <code>Mode: llmagent.ModeSingleTurn</code> de
+   <code>report_formatter</code> (<code>main.go</code>) para <code>Mode: llmagent.ModeChat</code> e rode o
+   teste de novo — ele falha, dizendo exatamente o que mudou (tente
+   prever a mensagem antes de rodar). Desfaça a troca depois.</p>
+</li>
+<li>
+<p><em>(médio)</em> <strong><code>finish_task</code> embrulhando um schema não-<code>OBJECT</code>.</strong> Troque
+   <code>ticketDraftSchema()</code> (<code>main.go</code>) por um schema <code>genai.TypeString</code>
+   solto (só a descrição do problema, sem <code>service</code>/<code>severity</code>) e rode
+   <code>go run ./labs/16-modos-multiagente console</code> pedindo um ticket. Antes de
+   rodar: <code>isObjectSchema</code> (<code>finish_task_tool.go:109-114</code>) diz que um schema
+   que não é <code>OBJECT</code> é embrulhado em <code>{type: OBJECT, properties: {result:
+   &lt;seu schema&gt;}, required: [result]}</code> (<code>finish_task_tool.go:73-84</code>,
+   <code>wrapperKey = "result"</code>) — o que o modelo efetivamente preenche muda de
+   <code>finish_task(service=..., summary=..., severity=...)</code> para
+   <code>finish_task(result="...")</code>? Confirme lendo a chamada de tool no
+   console (ou adaptando <code>TestModeToolExposure</code> para inspecionar
+   <code>finish_task</code>'s <code>Declaration().Parameters</code>).</p>
+</li>
+</ol>
+<p>Confirmado com um <code>BeforeModelCallback</code> de captura (mesma técnica de
+   <code>TestModeToolExposure</code>, sem LLM): com <code>OutputSchema:
+   &amp;genai.Schema{Type: genai.TypeString, Description: "..."}</code>,
+   <code>finish_task</code>'s <code>Declaration().Parameters</code> sai exatamente:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span><span class="nt">&quot;properties&quot;</span><span class="p">:{</span><span class="nt">&quot;result&quot;</span><span class="p">:{</span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="s2">&quot;...&quot;</span><span class="p">,</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="s2">&quot;STRING&quot;</span><span class="p">}},</span><span class="nt">&quot;required&quot;</span><span class="p">:[</span><span class="s2">&quot;result&quot;</span><span class="p">],</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="s2">&quot;OBJECT&quot;</span><span class="p">}</span>
+</span></code></pre></div>
+<p>— <code>wrapperKey</code> virou <code>"result"</code> de verdade, e é ESSE nome, não os campos
+   do schema original, que o modelo passa a preencher.</p>
+<ol>
+<li><em>(o exercício central)</em> <strong>Explique o Cenário 1 do <code>contraste</code> sem
+   rodar de novo — só com o transcript do Passo a passo, item 5, e o
+   código.</strong> Aponte a linha exata de <code>base_flow.go</code> que faz o <code>Flow</code>
+   continuar executando <code>on_call_advisor</code> DENTRO do mesmo turno depois da
+   transferência (não é o <code>Runner</code> que decide isso — é o próprio gerador
+   de eventos do <code>Flow</code>). Depois aponte a linha exata de <code>runner.go</code> que
+   explica por que, na mensagem 2, é <code>on_call_advisor</code> — não
+   <code>root_delegate</code> — quem processa <code>e o payments-worker, tá ok?</code>. Por
+   fim, edite <code>contraste.go</code>: em <code>scenarioInvoke</code>, troque
+   <code>agenttool.New(advisor, nil)</code> por <code>agenttool.New(advisor, &amp;agenttool.Config{SkipSummarization:
+   true})</code> e rode <code>go run ./labs/16-modos-multiagente contraste</code> de novo.</li>
+</ol>
+<p>Confirmado rodando: sem <code>SkipSummarization</code>, o Cenário 2 mostra a
+   chamada da tool, a resposta da tool, E uma frase final de <code>root_invoke</code>
+   relatando o que <code>on_call_advisor</code> disse. Com <code>SkipSummarization: true</code>,
+   o transcript do Cenário 2 PARA logo depois de <code>[root_invoke] call:
+   &lt;-on_call_advisor</code> — nenhuma terceira chamada de modelo, nenhuma frase
+   final. <code>session.Event.IsFinalResponse()</code> (<code>session/session.go:212-218</code>)
+   trata um evento com <code>Actions.SkipSummarization = true</code> como a resposta
+   final do turno; <code>agentTool.Run</code> seta essa flag antes mesmo de rodar o
+   sub-agente (<code>agent_tool.go:100-104</code>), quando <code>cfg.SkipSummarization</code> é
+   <code>true</code> — então o <code>Flow</code> do chamador nunca faz a chamada de "resumir o
+   resultado da tool" que normalmente vem depois de qualquer function
+   response. O controle ainda volta para <code>root_invoke</code> (ele continua sendo
+   o autor do último evento do turno) — só que "voltar o controle" e
+   "gerar mais uma resposta em texto" são coisas independentes.</p>
+<ol>
+<li><em>(quebrado de propósito)</em> <strong>Um coordenador que tenta alcançar um
+   <code>ModeSingleTurn</code> via <code>transfer_to_agent</code>.</strong> Ver
+   <a href="https://github.com/fmnapoli/adk-go-labs/tree/main/labs/16-modos-multiagente/solucao/exercicio-4-quebrado"><code>solucao/exercicio-4-quebrado/</code></a> —
+   <code>ops_coordinator_broken</code> tem <code>on_call_advisor</code> (<code>ModeChat</code>) e
+   <code>report_formatter</code> (<code>ModeSingleTurn</code>) como <code>SubAgents</code>, mas a
+   <code>Instruction</code> manda usar <code>transfer_to_agent</code> para alcançar
+   <code>report_formatter</code>, proibindo explicitamente chamá-lo como tool direta.</li>
+</ol>
+<p>Antes de rodar: <code>report_formatter</code> continua tendo uma tool própria
+   instalada (<code>installTaskTools</code>/<code>NewSingleTurnTool</code>) — então o modelo TEM
+   um jeito certo de fazer o que foi pedido, só que a <code>Instruction</code> manda
+   o jeito errado. Três hipóteses possíveis: (a) o modelo ignora a
+   instrução errada e chama a tool certa mesmo assim; (b) o modelo obedece,
+   tenta <code>transfer_to_agent(agent_name="report_formatter")</code>, e algo dentro
+   do ADK recusa educadamente; (c) o modelo obedece e o processo quebra de
+   um jeito feio. <code>TestBrokenExercise_TransferToModeSingleTurnFails</code>
+   (<code>main_test.go</code>) já prova, SEM LLM nenhum, o que a hipótese (b) "recusa
+   educadamente" NÃO é — mas não prova se um modelo de verdade, com as duas
+   opções na mesa, sequer tenta o caminho errado.</p>
+<p>Rodado três vezes de verdade, com <code>gemini-flash-latest</code>:</p>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;gera o relatório: serviço checkout-api, status degraded, resumo erro alto desde 13h\n&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>go<span class="w"> </span>run<span class="w"> </span>./labs/16-modos-multiagente/solucao/exercicio-4-quebrado<span class="w"> </span>console
+</span></code></pre></div>
+   <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Agent -&gt;
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>AGENT_ERROR: failed to find agent: report_formatter
+</span></code></pre></div></p>
+<p>Nas três execuções, idêntico: o modelo OBEDECE à instrução errada — ele
+   chama <code>transfer_to_agent(agent_name="report_formatter")</code>, um valor fora
+   do <code>Enum</code> que a própria declaração da tool anuncia (<code>report_formatter</code>
+   nunca entra no enum, <code>agent_transfer.go:145</code> via <code>transferTargets</code>
+   filtrado por <code>isUntransferableMode</code>). <code>TransferToAgentTool.Run</code>
+   (<code>agent_transfer.go:167-181</code>) não valida o <code>agent_name</code> contra o enum —
+   ele só olha se a string não é vazia e seta
+   <code>ctx.Actions().TransferToAgent = "report_formatter"</code> incondicionalmente.
+   O enum é só uma DICA para o modelo, não uma validação em tempo de
+   execução. O erro real só aparece um passo depois: <code>agentToRun</code>
+   (<code>base_flow.go:944-956</code>) RECALCULA <code>transferTargets</code> do zero para
+   resolver o nome — e <code>report_formatter</code> não está lá, pelo mesmo motivo
+   de sempre. Isso produz <code>nil</code>, que vira o erro em
+   <code>base_flow.go:668</code>, que o console imprime como <code>AGENT_ERROR</code> e a sessão
+   segue (não é um crash do processo — é um erro de UM turno).</p>
+<p><strong>Resposta às três hipóteses:</strong> nem (a) nem (b) — é a (c), mas "feio" no
+   sentido de "erro de framework não tratado", não "processo derruba".
+   Comparado ao exercício quebrado do Lab 02 (que mostrou um erro de
+   TEMPLATE, na camada de instrução, antes de qualquer chamada de modelo),
+   este é um erro de PÓS-PROCESSAMENTO de uma function call que o modelo
+   já fez de boa-fé — a tool foi declarada, o modelo a chamou do jeito que
+   a <code>Instruction</code> mandou, e é o framework, não o modelo, que não consegue
+   cumprir.</p>
+<h2 id="criterios-de-sucesso">Critérios de sucesso<a class="headerlink" href="#criterios-de-sucesso" title="Permanent link">&para;</a></h2>
+<ul>
+<li>(a) <code>go test ./labs/16-modos-multiagente/ -v</code> passa — os quatro testes.</li>
+<li>(b) <code>go run ./labs/16-modos-multiagente console</code> completa os três
+  fluxos do Passo a passo, itens 2-4 (diagnóstico via <code>on_call_advisor</code>,
+  ticket via <code>ticket_filer</code>, relatório via <code>report_formatter</code>) e a
+  continuação de sessão do item 3 mostra a persistência de "quem fica
+  ativo" entre mensagens.</li>
+<li>(c) <code>go run ./labs/16-modos-multiagente contraste</code> roda os três cenários
+  sem erro e o transcript deixa visível, por <code>Author</code>/
+  <code>Actions.TransferToAgent</code>, onde o controle ficou em cada um.</li>
+<li>(d) Você sabe dizer, para qualquer sub-agente novo que você adicionasse a
+  este lab, se <code>transfer_to_agent</code> o alcançaria — sem rodar nada, só olhando
+  o <code>Mode</code>.</li>
+<li>(e) O Exercício 4 rodou de verdade e você sabe reproduzir a mensagem de
+  erro exata e explicar de qual camada ela vem (não é um erro de validação
+  de schema, nem um erro de rede — é <code>agentToRun</code> não achando o alvo).</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENT_ERROR: failed to find agent: &lt;nome&gt;</code></td>
+<td>O modelo chamou <code>transfer_to_agent</code> com um <code>agent_name</code> que não está em <code>transferTargets</code> — geralmente porque o alvo é <code>ModeTask</code>/<code>ModeSingleTurn</code> (Exercício 4) ou porque o nome não bate com nenhum sub-agente/pai/peer válido.</td>
+</tr>
+<tr>
+<td><code>ticket_filer</code>/<code>report_formatter</code> aparecem em <code>AGENT_ERROR</code> ao serem chamados sem os campos certos</td>
+<td><code>finish_task</code>/<code>set_model_response</code> validam os argumentos contra o schema (<code>utils.ValidateMapOnSchema</code>) — um argumento faltando ou do tipo errado devolve <code>{"error": "..."}</code> para o MODELO tentar de novo, não um erro fatal; se você está vendo um erro fatal, o problema é outro (confira o nome do campo no schema vs. na <code>Instruction</code>).</td>
+</tr>
+<tr>
+<td><code>on_call_advisor</code> responde de novo à segunda mensagem em vez de <code>ops_coordinator</code></td>
+<td>Esperado — Teoria 2/3: depois de uma transferência, o sub-agente fica ativo até ELE transferir de volta (o que ele faz automaticamente quando o pedido não é sobre incidentes, mas nem sempre — veja o Passo a passo, item 3).</td>
+</tr>
+<tr>
+<td><code>report_formatter</code> pergunta em vez de responder direto</td>
+<td>Ele não deveria — <code>ModeSingleTurn</code> não tem <code>Instruction</code> de identidade nem histórico (Teoria 1). Se isso acontecer, confira se <code>Mode: llmagent.ModeSingleTurn</code> não foi removido por engano (Exercício 1 faz isso de propósito).</td>
+</tr>
+<tr>
+<td><code>contraste</code> trava/demora muito</td>
+<td>São bem mais que 3 chamadas reais de modelo em sequência — cada cenário encadeia pelo menos uma decisão de tool call e uma resposta final, o Cenário 1 manda DUAS mensagens de usuário, e <code>get_service_status</code> soma mais uma rodada de function-calling dentro de cada turno do <code>on_call_advisor</code>. Nenhuma chamada é cara sozinha, mas todas dependem da API responder; sem rede, o comando não progride (mesmo cuidado dos labs anteriores com LLM real).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proximo-lab">Próximo lab<a class="headerlink" href="#proximo-lab" title="Permanent link">&para;</a></h2>
+<p><a href="../17-mcp/">Lab 17 — MCP</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/fmnapoli/adk-go-labs" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.indexes", "content.code.copy", "content.code.annotate", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
