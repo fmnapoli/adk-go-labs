@@ -10,6 +10,48 @@
 
 ## Decisões e descobertas
 
+- **2026-07-28 — `ARGS="web webui"` estava errado em 9 lugares: a Web UI
+  precisa de dois sublaunchers, `webui` *e* `api`.** Achado na primeira
+  sessão em que o Lab 00 foi cursado de verdade. A UI subia, pintava a tela
+  e morria em `Failed to load agents` / `Http failure response for
+  http://localhost:8080/api/list-apps: 404 Not Found`.
+
+  `web` não é um servidor: é um host de sublaunchers, e `web.Parse`
+  ([`web.go:126-140`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/web/web.go#L126-L140))
+  ativa **cada** keyword reconhecida nos argumentos restantes — eles se
+  acumulam. `webui` monta só o Angular estático em `/ui/`
+  ([`webui.go:122`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/web/webui/webui.go#L122));
+  quem serve `list-apps` é o sublauncher `api`, em `/api`
+  ([`api.go:143`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/web/api/api.go#L143)).
+  Com só `webui`, sobe front sem back.
+
+  Medido na mesma porta livre, com os processos anteriores mortos (a
+  primeira tentativa de medição foi **inválida** — um servidor velho ainda
+  segurava a porta e respondia pelos testes novos, o que produziu um `200`
+  e depois um `404` ambos vindos do processo errado):
+
+  | `ARGS` | `/ui/` | `/api/list-apps` |
+  |---|---|---|
+  | `web webui` | 200 | 404 page not found |
+  | `web webui api` | 200 | 200 → `["adk_tutor"]` |
+
+  Corrigido em `Makefile` (2×), `README.md`, `CLAUDE.md`,
+  `labs/00-setup/main.go` e `labs/00-setup/README.md` (4×). A Teoria do Lab
+  00 ganhou o parágrafo sobre composição de sublaunchers, a tabela de
+  Conceitos ganhou `web.Sublauncher`
+  ([`web.go:70`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/web/web.go#L70)),
+  e o Troubleshooting ganhou a falha exata mais a armadilha da porta: os
+  defaults de `webui -api_server_address` e `api -webui_address` (CORS) são
+  fixos em `localhost:8080`, então trocar `-port` sem trocar as duas flags
+  quebra a UI mesmo com os dois sublaunchers ativos.
+
+  **O que isso diz sobre a validação anterior:** o critério de sucesso (b) do
+  Lab 00 nunca passou como estava escrito, apesar de o `PROGRESS.md` afirmar
+  que os 4 critérios passaram num run real. A lição não é sobre o ADK: um
+  critério de sucesso verificado por quem escreveu o comando errado valida o
+  comando, não o critério. O (b) só falha para quem abre o navegador — e
+  `curl http://localhost:8080/ui/` responde 200 nas duas configurações.
+
 - **2026-07-28 — o harness de tutoria saiu do `CLAUDE.md` para `.claude/`.**
   O `CLAUDE.md` tinha 276 linhas (~4.375 tokens) e carregava as perguntas de
   verificação dos **20 labs** em toda sessão, mesmo com o aluno num lab só —

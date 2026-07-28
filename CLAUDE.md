@@ -33,7 +33,9 @@ material nunca explica Go — só ADK e padrões de agentes/RAG.
 ## Comandos
 
 - `make setup` — valida toolchain e credenciais, clona/atualiza a referência.
-- `make run-NN [ARGS="web webui"]` — roda um lab.
+- `make run-NN [ARGS="web webui api"]` — roda um lab. A Web UI precisa dos
+  dois sublaunchers: `webui` serve o front em `/ui/`, `api` serve a REST API
+  em `/api`. Só `webui` carrega a página e dá 404 em `/api/list-apps`.
 - `make test` — testes (nenhum depende de LLM).
 - `make lint` — `golangci-lint run ./...`.
 - `make infra-up` / `make infra-up-pgvector` / `make infra-up-jaeger` /

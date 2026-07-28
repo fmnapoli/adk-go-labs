@@ -2,7 +2,7 @@
 #
 #   make setup                     valida Go, clona a referência, checa .env
 #   make run-00                    roda o lab 00 no console
-#   make run-02 ARGS="web webui"   roda o lab 02 na Web UI
+#   make run-02 ARGS="web webui api"   roda o lab 02 na Web UI
 #   make test / lint
 #   make infra-up / infra-down     Qdrant (e pgvector com PROFILE=pgvector)
 
@@ -40,7 +40,7 @@ setup: ## Valida toolchain e credenciais, clona/atualiza o repo de referência
 	@echo "✓ setup completo"
 
 .PHONY: run-%
-run-%: ## Roda um lab: make run-07 [ARGS="web webui"]
+run-%: ## Roda um lab: make run-07 [ARGS="web webui api"]
 	@if [ "$(MAKECMDGOALS)" = "run-" ]; then \
 		echo "ERRO: informe o número do lab, ex.: make run-00"; exit 1; \
 	fi; \

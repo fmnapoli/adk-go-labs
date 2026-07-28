@@ -245,7 +245,7 @@ vai versionado no repositório — cada um cria o seu.
 $ make help
   help                   Lista os alvos disponíveis
   setup                  Valida toolchain e credenciais, clona/atualiza o repo de referência
-  run-%                  Roda um lab: make run-07 [ARGS="web webui"]
+  run-%                  Roda um lab: make run-07 [ARGS="web webui api"]
   test                   Roda todos os testes (nenhum precisa de LLM)
   lint                   golangci-lint sobre o módulo
   infra-up               Sobe o Qdrant (labs 05, 12, 13, 19)

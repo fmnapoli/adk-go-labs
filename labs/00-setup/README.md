@@ -18,6 +18,7 @@ faz esse wiring por você para que cada `main.go` mostre só o conceito novo.
 | `agent.NewSingleLoader` | [`agent/loader.go:43`](https://github.com/google/adk-go/blob/v2.1.0/agent/loader.go#L43) |
 | `cmd/launcher.Config` | [`cmd/launcher/launcher.go:58`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/launcher.go#L58) |
 | `cmd/launcher/full.NewLauncher` | [`cmd/launcher/full/full.go:31`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/full/full.go#L31) |
+| `web.Sublauncher` (interface) | [`cmd/launcher/web/web.go:70`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/web/web.go#L70) |
 
 Exemplo oficial equivalente: [`examples/quickstart/main.go`](https://github.com/google/adk-go/blob/v2.1.0/examples/quickstart/main.go).
 
@@ -29,6 +30,21 @@ terminal, por uma Web UI, por uma API REST, por A2A ou por pubsub/eventarc —
 sem que uma linha do agente mude. Quem decide *como* servir é o subcomando
 passado em `os.Args`; quem decide *o que* é servido é o `agent.Agent` que
 você constrói antes de chamar `l.Execute`.
+
+`web` não é um servidor único: é um host de **sublaunchers**, cada um
+montando as suas próprias rotas. `web.Parse`
+([`web.go:126-140`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/web/web.go#L126-L140))
+varre os argumentos restantes e ativa cada keyword que reconhece, então eles
+se acumulam. Por isso a Web UI precisa de **dois**: `webui` serve o Angular
+estático em `/ui/`
+([`webui.go:122`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/web/webui/webui.go#L122))
+e `api` serve a REST API em `/api`
+([`api.go:143`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/web/api/api.go#L143)),
+que é onde vive o `list-apps` que a página chama ao abrir. Com só `webui` a
+página carrega, pinta a tela e toma 404 — front sem back. E note que os dois
+se acham por *configuração*, não por descoberta: `webui -api_server_address`
+e `api -webui_address` (CORS) têm defaults fixos em `localhost:8080`, o que
+explica por que trocar `-port` sem trocar as duas flags quebra a UI.
 
 `Instruction` não é uma string estática: é um template resolvido pelo ADK
 contra o session state em runtime. Placeholders como `{chave}` são
@@ -61,7 +77,7 @@ flowchart LR
     SL --> C["launcher.Config"]
     C --> L["full.NewLauncher()"]
     L -->|"arg: console"| CON["REPL no terminal"]
-    L -->|"arg: web webui"| WEB["Web UI :8080"]
+    L -->|"args: web webui api"| WEB["Web UI :8080/ui/<br/>+ REST API :8080/api"]
 ```
 
 ## Passo a passo
@@ -72,7 +88,7 @@ flowchart LR
    clona `reference/adk-go` na tag usada por este repositório.
 3. `make run-00` sobe o agente no REPL — pergunte algo sobre ADK Go e veja a
    resposta.
-4. `make run-00 ARGS="web webui"` sobe a Web UI; abra a URL impressa no log
+4. `make run-00 ARGS="web webui api"` sobe a Web UI; abra a URL impressa no log
    (por padrão `http://localhost:8080/ui/`) e converse pelo navegador.
 5. Leia `main.go` de cima a baixo mapeando cada bloco numerado (`1.` a `4.`)
    contra os nós do diagrama acima — cada comentário corresponde a uma seta.
@@ -97,7 +113,7 @@ flowchart LR
 ## Critérios de sucesso
 
 - (a) `make run-00` responde a uma pergunta sobre ADK no terminal.
-- (b) `ARGS="web webui"` serve a UI e a conversa aparece no navegador.
+- (b) `ARGS="web webui api"` serve a UI e a conversa aparece no navegador.
 - (c) Você consegue apontar, sem olhar este README, qual linha do `main.go`
   decide *o que* o agente é e qual decide *como* ele é servido.
 - (d) Rodar `env -u GOOGLE_API_KEY go run ./labs/00-setup console` (bypassa o
@@ -113,7 +129,9 @@ flowchart LR
 | `Error 400 ... API key not valid` | Chave errada ou de projeto sem a Generative Language API habilitada. |
 | `Error 404 ... models/... is not found` | Alias de modelo inválido (exercício 2). |
 | `run failed: cannot parse following arguments: [...]` | Subcomando do launcher digitado errado (ex.: `consle`); a própria mensagem lista os subcomandos válidos (`console`, `web`). |
-| Web UI abre em branco | Confira a porta impressa no log; o webui sobe junto do `web`, o subcomando é `web webui`. |
+| Web UI carrega mas mostra `Failed to load agents` / `404` em `/api/list-apps` | Faltou o sublauncher `api`. `webui` serve só o front; use `web webui api`. |
+| Web UI abre em branco | Confira a porta impressa no log — o `web` imprime uma linha por sublauncher ativo (`webui: .../ui/`, `api: .../api`). |
+| Web UI não conversa numa porta diferente de 8080 | Os defaults se apontam mutuamente: `webui -api_server_address` e `api -webui_address`. Mudou `-port`, mude as duas. |
 
 ## Próximo lab
 

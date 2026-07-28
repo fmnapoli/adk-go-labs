@@ -5,7 +5,7 @@
 // cada main.go mostre só o conceito novo. Aqui o wiring É o conteúdo.
 //
 //	go run ./labs/00-setup console
-//	go run ./labs/00-setup web webui
+//	go run ./labs/00-setup web webui api
 package main
 
 import (
