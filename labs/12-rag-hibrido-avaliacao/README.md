@@ -18,20 +18,20 @@ uma linha — só a implementação por trás dela troca, escolhida por
 
 ## Conceitos
 
-| Símbolo | Pacote | Fonte de referência |
-|---|---|---|
-| `functiontool.New[TArgs,TResults](cfg, handler) (tool.Tool, error)` | `tool/functiontool` | [`reference/adk-go/tool/functiontool/function.go:79`](../../reference/adk-go/tool/functiontool/function.go#L79) |
-| `functiontool.Config` | `tool/functiontool` | [`reference/adk-go/tool/functiontool/function.go:37`](../../reference/adk-go/tool/functiontool/function.go#L37) |
-| `tool.Tool` (interface) | `tool` | [`reference/adk-go/tool/tool.go:38`](../../reference/adk-go/tool/tool.go#L38) |
-| `llmagent.New(cfg) (agent.Agent, error)` | `agent/llmagent` | [`reference/adk-go/agent/llmagent/llmagent.go:35`](../../reference/adk-go/agent/llmagent/llmagent.go#L35) |
-| `agent.NewSingleLoader(a) Loader` | `agent` | [`reference/adk-go/agent/loader.go:43`](../../reference/adk-go/agent/loader.go#L43) |
-| `launcher.Config` | `cmd/launcher` | [`reference/adk-go/cmd/launcher/launcher.go:58`](../../reference/adk-go/cmd/launcher/launcher.go#L58) |
-| `full.NewLauncher() launcher.Launcher` | `cmd/launcher/full` | [`reference/adk-go/cmd/launcher/full/full.go:31`](../../reference/adk-go/cmd/launcher/full/full.go#L31) |
-| `model.LLM` (interface — usada pelo Reranker, Lab 12 parte B) | `model` | [`reference/adk-go/model/llm.go:26`](../../reference/adk-go/model/llm.go#L26) |
-| `model.LLMRequest` / `model.LLMResponse` | `model` | [`reference/adk-go/model/llm.go:32`](../../reference/adk-go/model/llm.go#L32) / [`:42`](../../reference/adk-go/model/llm.go#L42) |
-| `rag.Retriever`, `rag.HybridStore`, `rag.Reranker`, `rag.NewLLMReranker`, `rag.NewRerankingRetriever` — **NÃO fazem parte do ADK** | `labs/05-rag-fundamentos/rag` (deste repo) | [`hybrid.go`](../05-rag-fundamentos/rag/hybrid.go), [`rerank.go`](../05-rag-fundamentos/rag/rerank.go) |
-| Qdrant Query API (`QueryPoints`, `PrefetchQuery`, `NewQueryFusion`, `Fusion_RRF`, vetores nomeados) — **biblioteca externa, não é ADK** | `github.com/qdrant/go-client/qdrant` | não faz parte do `reference/adk-go`; ver a seção "Divergências" abaixo para o shape real confirmado via `go doc` |
-| `genai.Schema` / `GenerateContentConfig.ResponseSchema` (saída estruturada do reranker) — **biblioteca externa (`google.golang.org/genai`), não é ADK** | `google.golang.org/genai` | usada diretamente por `rag.NewLLMReranker`, do mesmo jeito que `rag.NewGeminiEmbedder` (Lab 05) já ia direto a `genai` para embeddings |
+| Símbolo | Onde |
+|---|---|
+| `functiontool.New[TArgs,TResults](cfg, handler) (tool.Tool, error)` | [`reference/adk-go/tool/functiontool/function.go:79`](../../reference/adk-go/tool/functiontool/function.go#L79) |
+| `functiontool.Config` | [`reference/adk-go/tool/functiontool/function.go:37`](../../reference/adk-go/tool/functiontool/function.go#L37) |
+| `tool.Tool` (interface) | [`reference/adk-go/tool/tool.go:38`](../../reference/adk-go/tool/tool.go#L38) |
+| `llmagent.New(cfg) (agent.Agent, error)` | [`reference/adk-go/agent/llmagent/llmagent.go:35`](../../reference/adk-go/agent/llmagent/llmagent.go#L35) |
+| `agent.NewSingleLoader(a) Loader` | [`reference/adk-go/agent/loader.go:43`](../../reference/adk-go/agent/loader.go#L43) |
+| `launcher.Config` | [`reference/adk-go/cmd/launcher/launcher.go:58`](../../reference/adk-go/cmd/launcher/launcher.go#L58) |
+| `full.NewLauncher() launcher.Launcher` | [`reference/adk-go/cmd/launcher/full/full.go:31`](../../reference/adk-go/cmd/launcher/full/full.go#L31) |
+| `model.LLM` (interface — usada pelo Reranker, Lab 12 parte B) | [`reference/adk-go/model/llm.go:26`](../../reference/adk-go/model/llm.go#L26) |
+| `model.LLMRequest` / `model.LLMResponse` | [`reference/adk-go/model/llm.go:32`](../../reference/adk-go/model/llm.go#L32) / [`:42`](../../reference/adk-go/model/llm.go#L42) |
+| `rag.Retriever`, `rag.HybridStore`, `rag.Reranker`, `rag.NewLLMReranker`, `rag.NewRerankingRetriever` (`labs/05-rag-fundamentos/rag`, deste repo) — **NÃO fazem parte do ADK** | [`hybrid.go`](../05-rag-fundamentos/rag/hybrid.go), [`rerank.go`](../05-rag-fundamentos/rag/rerank.go) |
+| Qdrant Query API (`QueryPoints`, `PrefetchQuery`, `NewQueryFusion`, `Fusion_RRF`, vetores nomeados) — **biblioteca externa** (`github.com/qdrant/go-client/qdrant`), não é ADK | não faz parte do `reference/adk-go`; ver a seção "Divergências" abaixo para o shape real confirmado via `go doc` |
+| `genai.Schema` / `GenerateContentConfig.ResponseSchema` (saída estruturada do reranker) — **biblioteca externa** (`google.golang.org/genai`), não é ADK | usada diretamente por `rag.NewLLMReranker`, do mesmo jeito que `rag.NewGeminiEmbedder` (Lab 05) já ia direto a `genai` para embeddings |
 
 - O ADK continua sem opinião sobre RAG: nada na tabela acima que é ADK de
   verdade é novo em relação ao Lab 05/11 — `functiontool`, `llmagent`,
