@@ -261,6 +261,19 @@ completo.
    [`solucao/exercicio-3-quebrado/main.go`](solucao/exercicio-3-quebrado/main.go)
    para os detalhes linha a linha.
 
+   **E como fazer o grafo recusar isso na construção?** Trocando o
+   construtor. [`NewFunctionNodeWithSchema`](../../reference/adk-go/workflow/function_node.go#L66)
+   recebe `inputSchema, outputSchema *jsonschema.Schema` explícitos; com os
+   dois lados de uma edge declarando schema, `validateStaticSchemas` deixa
+   de pular a comparação e o mismatch vira erro de `workflowagent.New`, não
+   de execução. O trade-off é o de sempre: você paga em verbosidade — dois
+   schemas escritos à mão por nó — para mover a falha da execução para a
+   construção. Num grafo de três nós puros como este, não compensa; num
+   grafo grande, com nós que só rodam num ramo raro, compensa muito, porque
+   sem isso o mismatch só aparece no dia em que aquele ramo executa. Vale
+   como quinto exercício opcional: converter só a edge `enrich → render`
+   para schemas explícitos e confirmar que o erro muda de lugar.
+
 4. *(o exercício central)* Embrulhe o grafo inteiro deste lab como
    sub-agente de um `llmagent`, provando "um grafo é um agente" na prática:
 

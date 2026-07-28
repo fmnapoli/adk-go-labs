@@ -16,7 +16,7 @@
 // A resposta, confirmada rodando este arquivo: workflowagent.New (que
 // chama workflow.New por baixo) constrói o grafo SEM ERRO — a validação
 // de tipos entre nós (validateStaticSchemas em
-// reference/adk-go/workflow/validation.go:484-500) só compara
+// reference/adk-go/workflow/validation.go:487-503) só compara
 // InputSchema()/OutputSchema() quando AMBOS os lados de uma edge
 // declaram um schema explícito, e workflow.NewFunctionNode (a função que
 // este lab usa, diferente de NewFunctionNodeWithSchema) nunca declara
