@@ -343,14 +343,28 @@ primeiro.
    incidente pode afetar mais de um serviço — mude `parseIncident` para
    aceitar uma lista separada por vírgula, ex.:
    `"auth-gateway,checkout-api 71.5"`) e, no corpo de `responder`, rode o
-   plano inteiro (o `for` sobre `planSteps`) uma vez POR serviço afetado,
-   com `workflow.RunNode` usando `workflow.WithRunID(service)` para
-   distinguir as execuções. O tamanho dessa lista só existe depois de
-   fazer `strings.Split` no input — um fan-out cujo grau nenhuma
-   `[]workflow.Edge` estática (nem o fan-out de 3 investigadores fixos do
-   Lab 09) conseguiria expressar. Escreva um teste que rode com 1, 2 e 3
-   serviços e confirme que o número de eventos `StepResult` cresce
-   proporcionalmente ao número de serviços.
+   plano inteiro (o `for` sobre `planSteps`) uma vez POR serviço afetado.
+   O tamanho dessa lista só existe depois de fazer `strings.Split` no
+   input — um fan-out cujo grau nenhuma `[]workflow.Edge` estática (nem o
+   fan-out de 3 investigadores fixos do Lab 09) conseguiria expressar.
+
+   **Cuidado com o RunID aqui, e é o ponto do exercício.** A tentação é
+   `workflow.WithRunID(service)`. Não faça: um plano SEV1 chama `check`
+   duas vezes (`"pre"` e `"post"`), e com um RunID explícito você desliga
+   o contador automático — as duas chamadas passam a ter o mesmo
+   `childPath`, e a segunda recebe o resultado cacheado da primeira em
+   vez de rodar. É exatamente a colisão do Exercício 3, reintroduzida por
+   você. O identificador precisa ser único por **execução**, não por
+   serviço:
+
+   ```go
+   workflow.WithRunID(service + "-" + step.RunTag)
+   ```
+
+   Escreva um teste que rode com 1, 2 e 3 serviços e confirme que o número
+   de eventos `StepResult` cresce proporcionalmente — e faça-o falhar de
+   propósito uma vez, usando `WithRunID(service)`, para ver a contagem
+   ficar menor que a esperada.
 
 2. *(fácil)* **`WithIsolationScope` e o histórico visível.** Adicione
    `workflow.WithIsolationScope("diagnostics")` às duas chamadas de

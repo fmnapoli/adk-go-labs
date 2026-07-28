@@ -41,7 +41,7 @@
 // "responder/restart@1" — o MESMO path que a PRIMEIRA ativação já
 // preencheu com sucesso. rehydrateCache acha esse evento antigo e
 // devolve o valor em cache SEM rodar restartNode de novo
-// (dynamic_scheduler.go:254-257, "Cached (WithRunID replay): the child
+// (dynamic_scheduler.go:251-254, "Cached (WithRunID replay): the child
 // already ran"). O nó "restart" nunca soube que devia rodar de novo — o
 // resultado da PRIMEIRA tentativa foi reciclado silenciosamente na
 // segunda.
