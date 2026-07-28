@@ -191,15 +191,32 @@ Todos os comandos usam `env -u GOOGLE_API_KEY -u GEMINI_API_KEY` pelo mesmo
 motivo dos Labs 13-16: este shell tinha as duas variáveis exportadas por
 fora do repo, sombreando o `.env`.
 
-1. **A dependência já estava no grafo — `go mod tidy` só a promove.**
+1. **`go mod tidy` acrescenta o SDK do MCP — e a versão não é escolha sua.**
 
-   `google.golang.org/adk/v2 v2.1.0`'s próprio `go.mod` já exige
-   `github.com/modelcontextprotocol/go-sdk v1.4.1` (indiretamente, para
-   compilar `tool/mcptoolset`). Antes deste lab importar
-   `github.com/modelcontextprotocol/go-sdk/mcp` diretamente em `main.go` e
-   `mcpserver.go`, rodar `go mod tidy` promoveu essa entrada de indireta
-   para direta em `go.mod` — nenhuma dependência NOVA entrou no grafo, só
-   uma que já estava lá ficou visível como direta:
+   Cuidado com a intuição errada aqui, porque ela é sedutora: "o ADK já
+   depende do go-sdk do MCP, então ele já está no meu grafo e o `tidy` só
+   o promove a direto". **Não é o que acontece.** Verificável:
+
+   ```bash
+   git show <commit-anterior-a-este-lab>:go.sum | grep -c modelcontextprotocol   # 0
+   git show <commit-deste-lab>:go.sum        | grep -c modelcontextprotocol   # 2
+   ```
+
+   O `go.mod` do `google.golang.org/adk/v2 v2.1.0` realmente exige
+   `github.com/modelcontextprotocol/go-sdk v1.4.1` — mas o **module graph
+   pruning** do Go (`go 1.17+`) só traz para o SEU `go.sum` os módulos que
+   o seu grafo de imports de fato alcança. Enquanto nenhum lab importava
+   `tool/mcptoolset`, o pacote não era compilado e o SDK não entrava. Este
+   lab é a primeira vez que ele entra, e ele entra como **dependência
+   nova**.
+
+   O que continua verdade — e é a parte que importa na prática — é que
+   você **não escolhe a versão**: `go mod tidy` resolve para `v1.4.1`, a
+   mesma que o `reference/adk-go/go.mod` pina, porque a MVS do Go junta as
+   duas exigências. Isso te protege do problema real, que seria seu
+   servidor MCP falar uma versão do protocolo e o `mcptoolset` do ADK
+   falar outra. Confirme com `go list -m github.com/modelcontextprotocol/go-sdk`
+   e compare com o `go.mod` da referência.
 
    ```diff
     require (
@@ -511,7 +528,7 @@ fora do repo, sombreando o `.env`.
 
 | Sintoma | Causa |
 |---|---|
-| `missing go.sum entry for module providing package github.com/modelcontextprotocol/go-sdk/mcp` | `go mod tidy` ainda não rodou depois de importar o pacote diretamente. O SDK já estava no grafo de módulos (indireto, via `google.golang.org/adk/v2`) — `go mod tidy` só promove a entrada para direta em `go.mod`, não adiciona uma dependência nova (ver Passo a passo, item 1). |
+| `missing go.sum entry for module providing package github.com/modelcontextprotocol/go-sdk/mcp` | `go mod tidy` ainda não rodou depois de importar o pacote diretamente. `go mod tidy` resolve e acrescenta `github.com/modelcontextprotocol/go-sdk v1.4.1` — que, apesar de o `go.mod` do ADK também o exigir, NÃO estava no seu `go.sum` antes (module graph pruning: só entra o que seu grafo de imports alcança). A versão não é escolha sua, é a que a MVS resolve junto com a do ADK — ver Passo a passo, item 1. |
 | `Warning: Both GOOGLE_API_KEY and GEMINI_API_KEY are set` seguido de `API key not valid` | O shell tinha as duas variáveis exportadas de fora do repo, sombreando o `.env` (mesmo sintoma dos Labs 13-16) — `env -u GOOGLE_API_KEY -u GEMINI_API_KEY go run ...` força a releitura do `.env`. |
 | `AGENT_ERROR: failed to call model: Error 400 ... unrecognized type '...'` | Esperado, se você está rodando o Exercício 4 modo `badschema` — não é um bug deste lab, é O PONTO do exercício (ver Exercícios, item 4). Contra `go run ./labs/17-mcp console` (o `sre_fleet_server` bem-comportado), isso nunca deveria aparecer. |
 | `failed to close MCP session: exit status 2` aparece no meio de uma resposta | Esperado, se você está rodando o Exercício 4 modo `crash` — é `connectionRefresher` (`tool/mcptoolset/client.go:176`) logando a tentativa (e falha) de fechar uma sessão cujo processo já morreu, antes de reconectar. Contra `go run ./labs/17-mcp console`, isso nunca deveria aparecer. |
