@@ -34,7 +34,7 @@ dois para pausar e retomar.
 | `ErrNothingToResume` | [`reference/adk-go/workflow/resume.go:43`](../../reference/adk-go/workflow/resume.go#L43) |
 | `Context.ResumedInput(interruptID string) (any, bool)` | [`reference/adk-go/agent/context.go:208`](../../reference/adk-go/agent/context.go#L208) |
 | `Workflow.ReconstructRunState(sess, invocationID)` | [`reference/adk-go/workflow/persistence.go:80`](../../reference/adk-go/workflow/persistence.go#L80) |
-| `RunState` / `NodeState.Interrupts` / `NodeState.ResumedInputs` | [`reference/adk-go/workflow/state.go:156`](../../reference/adk-go/workflow/state.go#L156) / [`:112`](../../reference/adk-go/workflow/state.go#L112) / [`:139`](../../reference/adk-go/workflow/state.go#L139) |
+| `RunState` / `NodeState.Interrupts` / `NodeState.ResumedInputs` | [`reference/adk-go/workflow/state.go:156`](../../reference/adk-go/workflow/state.go#L156) / [`:117`](../../reference/adk-go/workflow/state.go#L117) / [`:150`](../../reference/adk-go/workflow/state.go#L150) |
 | `workflowAgent.run` / `.detectResume` (dispatch Run × Resume) | [`reference/adk-go/agent/workflowagent/workflow.go:96`](../../reference/adk-go/agent/workflowagent/workflow.go#L96) / [`:125`](../../reference/adk-go/agent/workflowagent/workflow.go#L125) |
 | `resolveInvocationID` (reusa o invocation ID que pausou) | [`reference/adk-go/runner/run_node.go:370`](../../reference/adk-go/runner/run_node.go#L370) |
 | `WorkflowInputFunctionCallName` | [`reference/adk-go/workflow/request_input.go:36`](../../reference/adk-go/workflow/request_input.go#L36) |
@@ -398,12 +398,33 @@ sequenceDiagram
    `kill -9` (confirmado morto, não um EOF gracioso):
 
    ```bash
+   go build -o hitl11 ./labs/11-human-in-the-loop
+   mkfifo fifo
+
    ADK_LAB_SESSION=sqlite ./hitl11 resume proof-restart <fifo >outA.log 2>&1 &
    CPID=$!
-   echo "auth-gateway" >fifo
-   sleep 1
+   exec 3>fifo                  # segura a ponta de escrita ABERTA
+   echo "auth-gateway" >&3      # escreve sem fechar o FD
+   sleep 3
+   kill -0 "$CPID" && echo "A vivo, pausado no approve"
    kill -9 "$CPID"
+   exec 3>&-
    ```
+
+   **O `exec 3>fifo` não é frescura — sem ele a prova não prova nada.** Um
+   FIFO entrega EOF ao leitor assim que o último escritor fecha. Se você
+   fizer só `echo "auth-gateway" >fifo`, o `echo` abre, escreve e
+   **fecha**; o `hitl11` vê EOF na leitura seguinte, sai do loop de
+   entrada e termina normalmente com código 0 — **antes** do `sleep`
+   acabar. O `kill -9` que vem depois erra o alvo ("processo
+   inexistente") e você fica com uma prova que parece ter matado o
+   processo e não matou. Mantendo o descritor 3 aberto no shell, o leitor
+   nunca vê EOF, fica de fato bloqueado esperando a resposta humana, e o
+   `kill -9` mata um processo vivo. Confira sempre com `kill -0` antes de
+   matar; se ele falhar, o processo já tinha saído sozinho e o resto do
+   experimento é encenação. A ordem também importa: abrir um FIFO para
+   escrita **bloqueia** até existir um leitor, então o `exec 3>fifo` tem
+   de vir **depois** de subir o processo A, nunca antes.
 
    Saída real de `outA.log` (o processo nunca chegou a ler a segunda
    linha — foi morto enquanto esperava por ela):
@@ -417,12 +438,13 @@ sequenceDiagram
    User -> 
    ```
 
-   Confirmação de que o `kill -9` matou o processo de verdade:
+   Confirmação de que o `kill -9` matou um processo **vivo** — o `kill -0`
+   antes dele é o que separa esta prova de uma encenação:
 
    ```
-   === killing -9 2137926 ===
-   === process status after kill -9 ===
-   process 2137926 is gone — confirmed killed
+   A (PID 2170584) VIVO, pausado no approve
+   bash: linha 11: 2170584 Morto   ADK_LAB_SESSION=sqlite ./hitl11 resume proof-restart
+   >>> A morto por SIGKILL, confirmado
    ```
 
    **Processo B** — invocação NOVA do binário (nenhum estado Go
