@@ -119,12 +119,13 @@ escreveu nada. `rollout_planner` e `comms_drafter`, no modo `parallel` deste
 lab, sempre veem `{risk_assessment?}` (e `{rollout_plan?}`) como string
 vazia — não por azar de escalonamento, mas porque a arquitetura do
 `parallelagent` não dá NENHUMA garantia de ordem entre sub-agentes que rodam
-concorrentemente sobre a mesma sessão. É o motivo de `comms_drafter`, neste
-lab, receber a tool `check_deploy_readiness` **só** no papel de
-`risk_assessor`: dar a mesma tool aos três disfarçaria essa limitação (cada
-um investigaria de novo, de forma redundante, em vez de expor a
-incapacidade de se coordenar). Ver Exercício 2 para reproduzir isso e
-confirmar contra a saída real.
+concorrentemente sobre a mesma sessão. É o motivo de a tool
+`check_deploy_readiness` estar **só** no `risk_assessor`, e não nos três:
+dar a mesma tool a todos disfarçaria essa limitação — cada um investigaria
+por conta própria e o resultado pareceria coordenado, quando na verdade
+seria trabalho redundante. Com a tool num só, a incapacidade de os outros
+dois enxergarem o resultado dele fica visível. Ver Exercício 2 para
+reproduzir isso e confirmar contra a saída real.
 
 ### `loopagent`: duas saídas independentes, e o que acontece quando nenhuma dispara
 
@@ -143,6 +144,14 @@ confirmar contra a saída real.
    sub-agentes** (`agent.go:97-100`), não chamadas de LLM individuais. Com 3
    sub-agentes e `MaxIterations: 3` (o valor deste lab), o corpo do loop
    pode chamar o modelo até 9 vezes antes de parar por teto.
+
+Por que este lab põe **os três** agentes no corpo do loop, e não só um
+crítico? Porque é o arranjo que torna o item 2 visível. Com um agente só, os
+dois mecanismos ficam indistinguíveis — "3 iterações" e "3 chamadas de
+modelo" viram a mesma coisa, e você não descobre que `MaxIterations` conta
+passagens. Com três, o teto de 3 vira até 9 chamadas, e a diferença aparece
+sozinha na saída. O custo é que o loop refaz trabalho que já estava pronto;
+o Exercício 3 explora justamente isso.
 
 Se nenhuma tool com `Escalate=true` existir em nenhum sub-agente **e**
 `MaxIterations == 0` (o zero value — "se não seta, roda pra sempre" é
