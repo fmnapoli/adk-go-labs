@@ -33,6 +33,9 @@ linters:
         - passagens
         - PASSAGENS
         - variantes
+        - convers
+        - correspondente
+        - devolvendo
   exclusions:
     paths:
       - reference
