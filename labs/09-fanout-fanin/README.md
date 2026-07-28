@@ -332,11 +332,23 @@ declaradas.
    `workflow.New` valida isso na construção (`validateFanIn`,
    `validation.go:369-386`) e devolve `ErrUnsupportedFanIn` em vez de
    deixar o padrão "N arestas incondicionais convergindo num nó não-Join"
-   rodar com semântica indefinida. Contraste direto com o Exercício 2 do
-   Lab 08 (grafo mal desenhado ali → dead-end silencioso em runtime, sem
-   erro nenhum): dois jeitos bem diferentes de "esqueci uma peça do
-   grafo", dois labs seguidos — vale comparar os dois Troubleshooting lado
-   a lado.
+   rodar com semântica indefinida.
+
+   Com este exercício você já tem os três pontos da régua, um por lab, e
+   eles não são o mesmo ponto:
+
+   | O que está errado no grafo | Quando aparece | Lab |
+   |---|---|---|
+   | Fan-in sem `JoinNode` | **construção** — `workflow.New` recusa | 09, este |
+   | Tipo de saída ≠ tipo de entrada do sucessor | **execução**, na primeira ativação do nó receptor | [07, ex. 3](../07-graph-basico/README.md) |
+   | Nenhuma rota casa e não há `Default` | **execução**, em silêncio — sem erro e sem hang | [08, ex. 2](../08-routing/README.md) |
+
+   A conclusão que interessa: a validação de construção do motor cobre a
+   **forma** do grafo, não a **compatibilidade de tipos** entre os nós nem
+   a **cobertura** das rotas. Saber de qual lado dessa linha cai o erro que
+   você acabou de escrever é o que decide se você vai descobri-lo em
+   `workflow.New` ou às três da manhã. O Lab 07 mostra como puxar o caso do
+   tipo para o lado da construção, com `NewFunctionNodeWithSchema`.
 
 3. *(o exercício central)* Torne `merge` (`investigators.go`) dependente
    da ordem de chegada — por exemplo, trocando `sorted[0].Service` por
