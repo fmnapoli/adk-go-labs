@@ -38,6 +38,7 @@ linters:
         - devolvendo
         - condicional
         - sucessor
+        - predecessores
   exclusions:
     paths:
       - reference
