@@ -359,7 +359,40 @@ precisam de modelo nenhum; só `ADK_LAB_RETRY=reflect` precisa.
    sobre a diferença entre "o modelo tenta algo diferente" e "o modelo
    tenta a coisa CERTA"?
 
-3. *(quebrado de propósito)* **`ShouldRetry` sempre `true`, sobre um erro
+3. *(o exercício central)* **Torne o nó com retry idempotente.** Este é o
+   exercício em que você edita código, não só lê saída.
+
+   `restartService` (em `main.go`) hoje é um `restart` que o retry pode
+   repetir. Isso é benigno porque o fixture é falso. Troque-o por uma ação
+   que **não** pode ser repetida impunemente — o padrão que o Lab 19 vai
+   precisar: um nó que abre um ticket de mudança, ou incrementa um
+   contador de "reinícios executados", ou grava uma linha num arquivo sob
+   `data/`. Faça o nó falhar de forma transitória nas duas primeiras
+   tentativas, com `RetryConfig{MaxAttempts: 5}`, e **conte quantas vezes
+   o efeito colateral aconteceu**.
+
+   Você vai ver 3. O retry do ADK é mecânico: ele reexecuta a função do
+   nó, não desfaz o que ela já fez. Se o efeito colateral acontece **antes**
+   do ponto que falha, ele acontece uma vez por tentativa.
+
+   Agora conserte, e note que há duas correções possíveis com propriedades
+   diferentes:
+
+   - **Chave de idempotência** — derive um ID estável da entrada (o mesmo
+     truque do UUIDv5 sobre `Chunk.ID` do Lab 05) e faça a ação virar
+     no-op quando esse ID já foi visto. Funciona mesmo se o processo
+     morrer no meio, desde que o registro seja durável.
+   - **Reordenar** — mova o efeito colateral para **depois** do ponto que
+     pode falhar. Barato, mas só resolve se houver um único ponto de
+     falha; com dois, você voltou ao problema.
+
+   Implemente as duas e diga qual você levaria para produção, e por quê.
+   Isto é a mesma lição do Exercício 4 do Lab 11 (resume não idempotente)
+   vista de outro ângulo: **qualquer mecanismo que reexecuta código —
+   retry, resume, reflexão — transforma "efeito colateral" em "efeito
+   colateral vezes N".**
+
+4. *(quebrado de propósito)* **`ShouldRetry` sempre `true`, sobre um erro
    permanente.** Ver
    [`solucao/exercicio-3-quebrado/`](solucao/exercicio-3-quebrado/) —
    `alwaysRetry` ignora completamente o erro recebido. Antes de rodar:
