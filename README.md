@@ -6,7 +6,15 @@
 Kit (ADK) para Go**, `google.golang.org/adk/v2 v2.1.0`. Cada lab é um
 programa Go pequeno e independente que ensina um conceito novo do ADK —
 tools, sessions, memória, RAG, grafos de workflow, guardrails, MCP,
-telemetria — construído em cima do que os labs anteriores já ensinaram.
+telemetria — construído em cima do que os labs anteriores já ensinaram. Os
+20 labs (00–19) estão implementados, revisados e validados de ponta a ponta.
+
+O curso também está publicado como site navegável em
+**<https://fmnapoli.github.io/adk-go-labs/>** — gerado via MkDocs Material a
+partir dos mesmos READMEs deste repositório (`docs/labs/*` são symlinks para
+`labs/*`; não há conteúdo duplicado). Para acompanhar os exercícios,
+`git clone` continua sendo o caminho certo — o site é para leitura e
+referência.
 
 Este repositório assume um engenheiro de plataforma sênior já fluente em Go
 e em Kubernetes: não há explicação de sintaxe de Go, de módulos, de
@@ -20,8 +28,11 @@ produção.
 - **Go 1.26.5+.** O ADK v2 exige `go >= 1.26.5` (ver `go.mod`). Se seu Go
   instalado for mais antigo mas tiver `GOTOOLCHAIN=auto` (o default), o `go`
   baixa e usa a toolchain correta sozinho na primeira build.
-- **Docker + Docker Compose** — só necessário a partir do Lab 05 (RAG com
-  Qdrant). Nenhum lab dos módulos 1–2 (00 a 04) precisa de infra.
+- **Docker + Docker Compose** — necessário a partir do Lab 05. Nenhum lab
+  dos módulos 1–2 (00 a 04) precisa de infra. A partir do Lab 05: Qdrant
+  (Labs 05, 12, 13, 19 — `make infra-up`), opcionalmente PostgreSQL +
+  pgvector (exercício do Lab 05 — `make infra-up-pgvector`) e Jaeger
+  (backend de trace do Lab 18 — `make infra-up-jaeger`).
 - **`golangci-lint`** (opcional) — para rodar `make lint` localmente.
 - **Uma credencial para a Gemini API**: uma chave do
   [Google AI Studio](https://aistudio.google.com/apikey) (`GOOGLE_API_KEY`)
@@ -107,10 +118,8 @@ flowchart TD
 Todo `labs/NN-nome/README.md` segue as mesmas oito seções, nesta ordem:
 **Objetivo**, **Conceitos** (tabela símbolo → arquivo de referência),
 **Teoria**, **Passo a passo**, **Exercícios**, **Critérios de sucesso**,
-**Troubleshooting** e **Próximo lab**. Labs ainda não implementados (14–19,
-no estado atual) são esqueletos: só têm Objetivo, Conceitos e Próximo lab —
-o resto entra quando o lab é escrito. Os Labs 00–13 já estão implementados
-(Módulos 1–5 fechados).
+**Troubleshooting** e **Próximo lab**. Todos os 20 labs (00–19) estão
+implementados, com as oito seções completas e quatro exercícios cada.
 
 Cada lab implementado tem um `main.go` na raiz do diretório e, quando os
 exercícios têm solução de referência, um subdiretório `solucao/` com um
@@ -151,5 +160,6 @@ $ make help
   lint                   golangci-lint sobre o módulo
   infra-up               Sobe o Qdrant (labs 05, 12, 13, 19)
   infra-up-pgvector      Sobe também o PostgreSQL + pgvector (exercício do lab 05)
+  infra-up-jaeger        Sobe também o Jaeger (backend de trace do lab 18)
   infra-down             Derruba a infra e apaga os volumes
 ```

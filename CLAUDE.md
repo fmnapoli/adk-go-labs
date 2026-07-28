@@ -158,9 +158,82 @@ por lab, começando pelos três já implementados:
   qual muda o `topK` e qual muda a query, e por que um corretor que só
   soubesse fazer um dos dois erraria metade dos casos?"
 
-Para os labs 14–19 (ainda esqueletos), formule perguntas equivalentes a
-partir da seção "Conceitos" do README do lab quando ele for implementado —
-elas devem testar entendimento do *porquê*, não pedir para repetir sintaxe.
+- **Lab 14:** "Qual a diferença estrutural entre o que `NodeConfig.RetryConfig`
+  faz quando um nó falha e o que `retryandreflect` faz quando uma tool
+  falha — quem 'sabe' que uma tentativa anterior deu errado em cada caso?";
+  "Por que usar `DefaultRetryConfig()` sem sobrescrever `ShouldRetry` é
+  perigoso sobre um erro permanente — o que `MaxAttempts` decide e o que
+  ele não decide?"; "Um nó com `RetryConfig` reexecuta a MESMA função do
+  zero a cada tentativa — o que isso implica para um nó com efeito
+  colateral, e quais são as duas formas independentes de corrigir isso?"
+- **Lab 15:** "Por que o exercício quebrado (guardrail só em `Instruction`)
+  não é o modelo 'desobedecendo' quando falha — o que ele revela sobre a
+  diferença entre 'o modelo trapaceia' e 'a frase nunca cobriu aquele
+  caso'?"; "Entre callback de agente e plugin, qual dos dois vê a chamada de
+  modelo do agente ROOT antes de qualquer delegação — e por que isso
+  importa para um guardrail de PII?"; "Por que `BeforeToolCallback`
+  retornando um resultado não-nulo é uma defesa mais forte que
+  `RequireConfirmation` sozinho?"
+- **Lab 16:** "Por que o mesmo `LlmAgent` sem `Mode` explícito vira
+  `ModeChat` quando é sub-agente mas `ModeSingleTurn` quando é nó de
+  grafo — o que isso muda na prática (instrução de identidade, histórico
+  de conversa)?"; "Delegação (`transfer_to_agent`) e chamada
+  (`agenttool.New`) resolvem o mesmo problema de composição — qual das
+  duas deixa o sub-agente 'ativo' para a PRÓXIMA mensagem do usuário, e
+  qual sempre devolve o controle a quem chamou?"; "Por que `ModeTask` e
+  `ModeSingleTurn` nunca são alcançáveis via `transfer_to_agent`, mesmo que
+  a `Instruction` do coordenador mande fazer isso?"
+- **Lab 17:** "O que `mcptoolset`'s `convertTool` NÃO faz que talvez você
+  esperasse que fizesse — e em que camada (conectar, declarar, chamar o
+  modelo, chamar a tool) um schema malformado finalmente vira erro?"; "Por
+  que `BeforeToolCallback` continua funcionando como guardrail mesmo
+  quando você não pode ler o código do handler da tool remota?"; "O que
+  muda, estruturalmente, entre uma tool local (`functiontool.New`) e uma
+  tool MCP, em termos de quem escreve a `Description` que o modelo lê?"
+- **Lab 18:** "Por que `OTEL_EXPORTER_OTLP_ENDPOINT` sozinho já basta para
+  exportar traces, sem nenhuma `telemetry.Option` de configuração?"; "Por
+  que os seis spans `invoke_node` do fan-out/fan-in aparecem como IRMÃOS do
+  span raiz, não aninhados seguindo a forma visual do grafo?"; "No
+  exercício quebrado (sem `Shutdown`), a árvore de spans no terminal
+  continua perfeita mesmo quando nada chega ao coletor — o que isso ensina
+  sobre confiar só no que aparece no terminal?"
+- **Lab 19:** "Por que `ctx.Session().State()` — a mecânica que o Lab 13 usa
+  para o loop de retry — não é segura para um dado que precisa sobreviver a
+  um checkpoint HITL entre dois turnos, e por que a correção foi trocar
+  para re-entry em vez de tentar consertar a persistência do estado?"; "Por
+  que os investigadores de runbook NÃO entram no mesmo fan-out que os
+  investigadores de métricas e deploys?"; "O que fecha 'o ciclo' neste lab,
+  literalmente — que dado sai do pipeline e volta a ser uma entrada
+  possível da PRÓXIMA execução?"
+
+## O curso publica no GitHub Pages
+
+O site em <https://fmnapoli.github.io/adk-go-labs/> é gerado por
+`mkdocs build` a partir de `mkdocs.yml` + `docs/index.md` e publicado na
+branch `gh-pages` pelo workflow `.github/workflows/docs.yml`, que roda a
+cada push em `main` que toque `docs/**`, `labs/**/README.md`,
+`labs/**/solucao/README.md` ou `mkdocs.yml`. Três coisas para uma sessão
+futura ter em mente ao editar qualquer README de lab:
+
+- **Os READMEs continuam sendo a fonte de verdade.** `docs/labs/*` são
+  **symlinks** para `labs/*` (conferir com `ls -la docs/`) — não existe
+  conteúdo duplicado para manter sincronizado. Editar
+  `labs/NN-nome/README.md` já é editar o que o site publica.
+- **O workflow roda `mkdocs build --strict`.** Um link relativo quebrado
+  (para outro lab, para um arquivo `.go`, para uma âncora) falha o build
+  inteiro, não só gera um aviso — é o mesmo motivo pelo qual todo lab deste
+  repo já passou por um link-check antes de ser fechado (ver as tasks em
+  `.superpowers/sdd/`).
+- **Citações ao ADK devem usar URL absoluta de
+  `https://github.com/google/adk-go/blob/v2.1.0/...`, nunca um caminho
+  relativo para dentro de `reference/`.** `reference/` está no
+  `.gitignore` (é um clone local, recriado por `make setup`) — um link
+  relativo tipo `` [`llmagent.go:241`](../../reference/adk-go/agent/llmagent/llmagent.go#L241) ``
+  resolve certo num clone local, mas quebra em qualquer lugar que não seja
+  ESSE clone específico: no GitHub (a pasta nunca é commitada) e no site do
+  GitHub Pages (o `mkdocs build --strict` do CI roda sem `reference/`
+  também). A URL absoluta pinada em `v2.1.0` é a única forma que funciona
+  nos três lugares (clone local, GitHub, site) ao mesmo tempo.
 
 ## PROGRESS.md
 
@@ -170,9 +243,10 @@ acrescente.
 
 ## Convenções do repo
 
-- Todo README de lab segue as oito seções: Objetivo, Conceitos, Teoria,
-  Passo a passo, Exercícios, Critérios de sucesso, Troubleshooting, Próximo
-  lab (esqueletos têm só Objetivo, Conceitos e Próximo lab).
+- Todo README de lab segue as oito seções, nesta ordem: Objetivo, Conceitos,
+  Teoria, Passo a passo, Exercícios, Critérios de sucesso, Troubleshooting,
+  Próximo lab — os 20 labs (00–19) já estão implementados, cada um com as
+  oito completas e quatro exercícios.
 - Soluções de exercício só existem em `labs/NN/solucao/`, nunca substituindo
   o `main.go` principal do lab.
 - Prosa (READMEs, comentários de alto nível) em pt-BR; identificadores de

@@ -4,8 +4,17 @@
 
 ## Estado atual
 
-- **Lab atual:** 14 — Resiliência e reflexão (próximo a implementar; Módulo 5 fechado)
-- **Último lab concluído:** 13 — RAG agêntico como grafo (implementado e validado; ver Task 4 abaixo)
+- **Curso completo.** Os 20 labs (00–19) estão implementados, revisados e
+  validados de ponta a ponta — build, vet, lint, testes (unitários e de
+  integração com infra real), `mkdocs build --strict` e a suíte de
+  integração completa contra Qdrant/pgvector/Gemini reais. Ver Task 7 (course
+  wrap-up) abaixo para a validação final e o relatório completo em
+  `.superpowers/sdd/m67-task-7-report.md`.
+- **Último lab concluído:** 19 — Capstone SRE (fecha o curso; ver Task 7 do
+  Módulo 6/7 e esta entrada).
+- **Site publicado:** <https://fmnapoli.github.io/adk-go-labs/> (MkDocs
+  Material, `docs/labs/*` symlinks para `labs/*`, deploy via
+  `.github/workflows/docs.yml` para `gh-pages`).
 - **ADK:** `google.golang.org/adk/v2 v2.1.0` (referência em `reference/adk-go` @ `v2.1.0`)
 
 ## Labs
@@ -26,7 +35,12 @@
 | 11 — Human-in-the-loop | implementado, não cursado — não usa LLM; testes unitários passam, incluindo a prova automatizada de persistência entre duas instâncias de `session/database` (Task 7) | 0/4 | — |
 | 12 — Hybrid search, reranking e avaliação | implementado, não cursado — `go test ./labs/05-rag-fundamentos/rag/ -v` e `go test ./labs/12-rag-hibrido-avaliacao/ -v` passam sem rede/infra; suíte de integração (`-tags=integration`, `TestEval_Configurations`) rodou de verdade contra Qdrant real e mediu hit@3=hit@5=1.000 nas três configurações (efeito teto no corpus de 36 chunks) com MRR 0.796 (denso) → 0.898 (híbrido) → 1.000 (híbrido+rerank); a mesma tool `search_runbooks` do Lab 05 respondeu certo sob os três valores de `ADK_LAB_RETRIEVER` via console real (Task 4) | 0/4 | — |
 | 13 — RAG agêntico como grafo | implementado, não cursado — `go test ./labs/13-rag-agentico-grafo/ -v` passa sem rede/infra (`TestDecideRoute`, `TestParseGradeOutput`, `TestRenderDegraded`, `TestGraph_RoutesEachGradeCorrectly`); as três perguntas de ponta a ponta rodaram contra Qdrant + Gemini reais (acerto de primeira, retry que converge, e esgotamento de orçamento terminando em `answer_degraded` sem loop); o exercício quebrado (item 4) foi rodado sob `timeout 60s` e fez 19 chamadas reais de grade em 60s sem nada interno parar o loop (Task 4) | 0/4 | — |
-| 14–19 | esqueleto | — | — |
+| 14 — Resiliência e reflexão | implementado, não cursado — `go test ./labs/14-resiliencia-reflexao/ -v` passa sem rede/infra; os quatro modos offline (`none`/`default`/`tuned`/`timeout`) e o modo `reflect` (LLM real) rodaram de ponta a ponta; o exercício quebrado (`ShouldRetry` sempre `true`) rodou de verdade — 5 tentativas, 3s de parede, zero chance de sucesso (Task 7 — este fechamento) | 0/4 | — |
+| 15 — Guardrails | implementado, não cursado — `go test ./labs/15-guardrails/ -v` passa sem rede/infra (23 subtestes de `TestDetectPII`, ordenação de callback offline); os dois guardrails obrigatórios (PII antes do modelo, tool destrutiva vetada) rodaram ao vivo nos dois modos (`callback`/`plugin`); o exercício quebrado (guardrail só em `Instruction`) rodou de verdade — a regra de CPF segurou contra 6 tentativas de jailbreak, mas um vazamento de e-mail/telefone (fora do escopo da frase) passou direto (Task 7 — este fechamento) | 0/4 | — |
+| 16 — Modos de agente e multi-agente | implementado, não cursado — `go test ./labs/16-modos-multiagente/ -v` passa sem rede/infra; os três fluxos do console (delegação, tool `ModeTask`, tool `ModeSingleTurn`) e o script `contraste` (delegação × chamada, 3 cenários) rodaram contra o modelo real; o exercício quebrado (transferir para um `ModeSingleTurn`) rodou de verdade três vezes — `AGENT_ERROR: failed to find agent: report_formatter`, idêntico nas três (Task 7 — este fechamento) | 0/4 | — |
+| 17 — MCP | implementado, não cursado — `go test ./labs/17-mcp/... -v` passa sem rede/infra, incluindo o round-trip por subprocesso real (`TestMCPToolSet_Subprocess`, reexecuta o próprio binário de teste); o agente chamou as três tools do `sre_fleet_server` contra o modelo real, via subprocesso MCP real; o exercício quebrado rodou nos dois modos (`badschema` → `400 INVALID_ARGUMENT` real da API Gemini; `crash` → processo morre e o reconnect automático falha de novo, determinístico) (Task 7 — este fechamento) | 0/4 | — |
+| 18 — Telemetria | implementado, não cursado — `go test ./labs/18-telemetria/ -v -race -count=3 -shuffle=on` passa sem rede/infra/LLM; o grafo rodou sem coletor e com Jaeger via OTLP real (1 trace / 7 spans confirmado via `curl` na API do Jaeger); `WithMaxConcurrency(1)` vs `(3)` bateu com os números do Lab 09 medidos no relógio de parede; o exercício quebrado (sem `Shutdown`) rodou 5x — terminal sempre perfeito, Jaeger sempre com 0 spans novos (Task 7 — este fechamento) | 0/4 | — |
+| 19 — Capstone SRE | implementado, não cursado — `go test ./labs/19-capstone-sre/ -v` passa sem rede/infra (32 funções de teste, grafo inteiro com router/grader falsos); as três execuções de ponta a ponta (aprovação com ticket, negação sem ticket, segunda triagem citando o postmortem da primeira) rodaram contra Gemini + Qdrant reais; `TestLoopCloses_PostmortemBecomesSearchableAfterReingest` e `TestReingestPostmortem_SameInvocationDoesNotDuplicate` passaram contra Qdrant real (Task 7 — este fechamento, ver saída literal abaixo); HITL durável (`ADK_LAB_SESSION=sqlite` + `resume`) sobreviveu matar o processo de verdade, documentado no próprio README do lab | 0/4 | — |
 
 ## Dúvidas em aberto
 
@@ -540,3 +554,277 @@
   - Nenhum achado do brief precisou de correção de conteúdo ou de nuance
     desta vez — os sete bateram exatamente com o código-fonte e com as
     execuções reais já documentadas nos READMEs dos Labs 12 e 13.
+
+- **2026-07-28 (Task 7 — fechamento do curso: Labs 14–19 fechados
+  anteriormente; esta task valida o REPOSITÓRIO INTEIRO de ponta a ponta e
+  atualiza `README.md`/`CLAUDE.md`/`PROGRESS.md` para refletir um curso
+  completo).** Relatório completo com a saída literal de cada comando em
+  `.superpowers/sdd/m67-task-7-report.md`. Resumo:
+
+  - **Validação de módulo, sem infra:** `go build ./...`, `go vet ./...`,
+    `go vet -tags=integration ./...` — limpos, exit 0 nos três.
+    `go test ./... -count=1` — `ok` em todo pacote com teste (`internal/labkit`
+    e cada `labs/NN` de 00 a 19, mais `labs/05-rag-fundamentos/rag`),
+    `[no test files]` só em `main` packages e exercícios de `solucao/` sem
+    teste próprio. `golangci-lint run ./...` e `golangci-lint run
+    --build-tags=integration ./...` (v2.12.2) — **0 issues** nos dois.
+    `make test` — saída idêntica a `go test ./...`. `make help` — lista os
+    oito alvos do `Makefile`, incluindo `infra-up-jaeger` (adicionado pelo
+    Lab 18; `README.md` estava desatualizado listando só sete — corrigido
+    nesta task).
+  - **`mkdocs build --strict`** (`mkdocs` + `mkdocs-material` via
+    `uv tool install`, `$HOME/.local/bin` no `PATH`) — **exit 0, zero
+    warnings.** As únicas linhas que o build imprime são `INFO` (não
+    `WARNING`) listando páginas fora do `nav` — os `solucao/README.md` de
+    18 labs e os seis arquivos do corpus do Lab 05 — que o `mkdocs.yml`
+    deliberadamente não navega (são referenciados por link relativo de
+    dentro dos READMEs de lab, não precisam de entrada própria no menu);
+    isso não conta como warning em modo `--strict` e não falha o build.
+  - **Achado operacional, não de conteúdo:** havia um diretório `site/`
+    (build anterior do MkDocs) já materializado localmente antes desta
+    task — gitignorado, então nunca apareceria em `git status`, mas
+    contaminava `go test ./...` fazendo o Go compilar os pacotes symlinkados
+    sob `site/labs/*` como se fossem pacotes distintos (mesmo código,
+    caminho de import diferente). Removido (`rm -rf site/`) antes de rodar
+    qualquer verificação; `mkdocs build` recria o diretório de forma
+    determinística, então isso não é uma correção permanente necessária —
+    é limpeza de estado local, documentada aqui para quem repetir esta
+    validação sem saber que `site/` não deveria estar de pé antes de rodar
+    `go test`.
+  - **Suíte de integração completa, com infra real:** `make infra-up-pgvector`
+    subiu Qdrant e pgvector (`healthy` em poucos segundos). Rodar
+    `go test -tags=integration ./...` de cara falhou em exatamente dois
+    pacotes — `labs/12-rag-hibrido-avaliacao` e seu
+    `solucao/exercicio-4-golden-enviesado` — com `Collection
+    "adk_labs_12_dense" doesn't exist`. **Não é uma regressão**: é o
+    comportamento documentado na própria tabela de Troubleshooting do Lab 12
+    (`README.md:580`) — os testes de avaliação só LEEM uma collection que
+    `go run ./labs/12-rag-hibrido-avaliacao ingest` precisa popular antes.
+    Rodando `ingest` para os Labs 12 e 19 (`go run
+    ./labs/19-capstone-sre ingest` — mesma exigência, documentada no Passo a
+    passo 1 do próprio lab) e repetindo a suíte inteira: **tudo verde**,
+    zero `FAIL`, incluindo `TestEval_Configurations` (Lab 12, hit@3=hit@5=1.000
+    nas três configurações, MRR 0.796→0.898→1.000 — mesma leitura já
+    registrada na Task 4 do Módulo 5) e, o critério mais forte do curso
+    inteiro medido diretamente:
+    `TestLoopCloses_PostmortemBecomesSearchableAfterReingest` (Lab 19) —
+    um marcador único (`zqmarker...`) devolveu zero resultados ANTES da
+    reingestão do postmortem e foi encontrado imediatamente depois, mesma
+    `rag.Retriever`, mesma chamada — e
+    `TestReingestPostmortem_SameInvocationDoesNotDuplicate` — reingerido
+    duas vezes com o mesmo `invocationID`, 1 ponto, não 2. `make infra-down`
+    derrubou Qdrant, pgvector, os volumes e a rede ao final.
+  - **Higiene:** `git status --porcelain` limpo (fora as edições desta task
+    em `README.md`/`CLAUDE.md`/`PROGRESS.md`); `git ls-files | grep -E
+    '^\.env$|^reference/|\.db$|^site/'` não casou nada; nenhum binário ELF
+    solto fora de `reference/`/`.git/`.
+  - **Todos os 20 labs têm `main.go`** na raiz (`ls labs/*/main.go | wc -l`
+    → 20). **Todo `labs/NN/README.md` tem as oito seções na ordem exata**
+    (Objetivo, Conceitos, Teoria, Passo a passo, Exercícios, Critérios de
+    sucesso, Troubleshooting, Próximo lab) e **exatamente quatro
+    exercícios** cada — checado programaticamente para os 20, não por
+    amostragem.
+  - **Link check, reescrito para cobrir `README.md` + `CLAUDE.md` + os 20
+    `labs/NN/README.md` de topo** (script Python ad hoc, mesmo método das
+    tasks anteriores): **541 links relativos encontrados, 540 resolvem,
+    1 falso positivo esperado** — o próprio `CLAUDE.md` desta task passou a
+    conter, dentro de um code-span duplo-backtick, um EXEMPLO deliberado de
+    link relativo quebrado (`` [`llmagent.go:241`](../../reference/adk-go/...) ``,
+    ilustrando a nova seção sobre por que citar o ADK por URL absoluta) —
+    a mesma categoria de falso positivo que `labs/10-dynamic-nodes/README.md`
+    já tinha (assinatura de generics Go entre crases), citada explicitamente
+    no brief desta task como "excluir, não consertar". Nenhum link real
+    quebrado.
+  - **Os dezenove achados do brief desta task foram verificados por um
+    agente dedicado, lendo `reference/adk-go` @ `v2.1.0` linha a linha —
+    dezessete bateram exatamente, dois precisaram de correção, dois
+    ganharam uma ressalva que não muda a conclusão prática:**
+    - `llmagent.Config.OutputSchema`'s doc comment ("cannot use any
+      tools") — texto exato confirmado em `llmagent.go:307-311`; a tool
+      sintética `set_model_response` é injetada por
+      `outputschema_processor.go:40-64` (nome em `:118`), condicionada a
+      `hasTools && NeedsOutputSchemaProcessor(model)` (`:98-109`) — tools,
+      backend E modo, os três eixos do achado. As quatro combinações já
+      estavam documentadas em tabela no README do Lab 02 (linhas 61-66) e
+      batem com o código: (1) sem tools → `ResponseSchema` nativo; (2)
+      com tools na Gemini API → `set_model_response` sintética; (3) com
+      tools no Vertex AI com Gemini 2.x+ → `ResponseSchema` nativo mesmo
+      com tools; (4) `ModeTask` → nunca usa nenhum dos dois caminhos, vira
+      parâmetros de `finish_task`.
+    - `session/inmemory` não é pacote importável — confirmado:
+      `session/inmemory.go` declara `package session` (linha 15), não
+      `package inmemory`. `InMemoryService()` está em `session/service.go:35`.
+    - `ctx.State().Set` e `ctx.Session().State().Set` — confirmado que
+      `callbackContextState.Set` (`agent/common_context.go:441-458`)
+      termina chamando literalmente `c.ctx.invocationContext.Session().State().Set(key, val)`
+      na linha 457 — a mesma chamada. **Ressalva que não muda a conclusão
+      prática**: `ctx.State().Set` faz uma escrita A MAIS antes disso —
+      `c.ctx.actions.StateDelta[key] = val` (linhas 442-444) — que
+      `ctx.Session().State().Set()` chamado diretamente não faz. Isso não
+      invalida o achado seguinte (nenhum dos dois sobrevive ao boundary de
+      HITL por um motivo diferente — ver abaixo), mas é uma diferença real
+      entre as duas chamadas que vale registrar para quem for ler o código
+      de perto.
+    - Nem `ctx.State().Set` nem `ctx.Session().State().Set` sobrevivem a um
+      pause/resume de HITL para `FunctionNode`/`EmittingFunctionNode` —
+      confirmado: `session.NewEvent` (`session/session.go:226-233`) sempre
+      aloca `StateDelta: make(map[string]any)` vazio; nem `FunctionNode.Run`
+      (`workflow/function_node.go:345`) nem `runEmitting` (`:374`) copiam
+      `ctx.Actions().StateDelta` para o evento que emitem (checado por grep
+      no pacote `workflow` inteiro — zero ocorrências). O que atravessa o
+      boundary é `workflow/persistence.go`'s `ReconstructRunState` (linha
+      80), que reconstrói o estado pausado varrendo `sess.Events()` e lendo
+      o `Event.Output` TIPADO de cada nó (`collectNodeOutputs`,
+      linhas 201-243) — nunca `StateDelta`/state de sessão. Achado do
+      Lab 19 (a seção "O bug real" do próprio README) é exatamente essa
+      mecânica encontrada ao vivo, não só lida no código.
+    - Nenhum launcher resume por session ID — confirmado para `console.go`
+      (só flags `streaming_mode`/`shutdown-timeout`/`otel_to_cloud`, sempre
+      `Create` nunca `Get` por ID) e `web.go` (mesma ausência). **Ressalva**:
+      a API REST que o launcher `web` expõe em runtime (`server/adkrest/controllers/sessions.go:121`)
+      SUPORTA buscar sessão por ID via HTTP — a frase certa é "nenhum
+      launcher aceita retomar por ID via flag de linha de comando", não
+      "o ADK não tem como resumir por ID em lugar nenhum". Os Labs 03, 11 e
+      19 continuam sendo a única forma de fazer isso pelo `console`.
+    - Console launcher fixa `appName="console_app"`/`userID="console_user"`
+      — confirmado literalmente em `cmd/launcher/console/console.go:86-87`,
+      inclusive o comentário do próprio ADK ("not important at this
+      moment, we can just use any").
+    - Visibilidade de output por construtor — confirmado o mecanismo
+      (`NewFunctionNode` só popula `Event.Output` para um retorno bruto tipo
+      `string`; `NewEmittingFunctionNode` promove `string` para
+      `Event.Content` também). **Correção de precisão sobre o console**: a
+      frase "o console latch no primeiro evento com `Content`" está
+      IMPRECISA. O mecanismo real (`cmd/launcher/console/console.go:209-267`)
+      é: o console itera TODOS os eventos do turno, imprime o texto de
+      QUALQUER evento com `Content` não-nulo, e marca uma flag
+      (`printedContent`) se algum deles tinha texto; só no FIM do turno,
+      SE `printedContent` continua falso, ele cai para o `Output` do último
+      evento como fallback. Não é "trava no primeiro" — é "qualquer evento
+      com `Content` durante o turno desliga o fallback de `Output` para o
+      turno inteiro". A consequência prática que o achado original queria
+      capturar continua verdadeira (um nó terminal só-`Output` fica
+      invisível se outro evento do mesmo turno já tinha `Content`), mas a
+      explicação do MECANISMO estava errada.
+    - Validação de grafo só de forma — confirmados os três: `ErrUnsupportedFanIn`
+      (`workflow/validation.go:65`, aplicado por `validateFanIn`,
+      linhas 369-386); mismatch de tipo não barrado por padrão
+      (`validateStaticSchemas`, linhas 487-505, pula quando qualquer schema
+      é nil, e `NewFunctionNode` passa `nil, nil` sempre); `Default`
+      ausente dead-enda em silêncio — o comentário de
+      `findSuccessors` (`workflow/scheduler.go:906-909`) documenta isso
+      quase literalmente.
+    - `WithMaxConcurrency` inalcançável de `workflowagent.Config` —
+      confirmado (`agent/workflowagent/workflow.go:32-39` não tem esse
+      campo) e o workaround batendo linha a linha com
+      `internal/configurable/configurable_workflow.go:101,107-112`.
+    - `WithRunID` — confirmado: o contador (`runCountByChild`,
+      `workflow/dynamic_scheduler.go:140`) é por INSTÂNCIA de
+      `dynamicSubScheduler`, uma nova a cada ativação
+      (`newDynamicSubScheduler`), então nunca colide DENTRO de uma
+      ativação mas reseta a cada ativação nova — o comentário de
+      `rehydrateCache` (linhas 153-159) descreve exatamente esse risco
+      entre ativações da MESMA invocation.
+    - `Mode` não setado: `ModeChat` como sub-agente
+      (`agent/llmagent/llmagent.go:152-153`), `ModeSingleTurn` como nó de
+      grafo (`workflow/agent_node.go:55-56`) — confirmado, e documentado
+      quase literalmente no doc comment do próprio campo (`llmagent.go:343`).
+    - Plugin antes de callback de agente — confirmado no mesmo padrão em
+      `callLLM` (`internal/llminternal/base_flow.go:757-775`) e
+      `runAfterModelCallbacks` (linhas 890-907): o plugin roda primeiro,
+      SEMPRE, em ambos os hooks checados.
+    - `loadmemorytool.ProcessRequest` injeta instrução por baixo —
+      confirmado: `tool/loadmemorytool/tool.go:112-118` chama
+      `utils.AppendInstructions`, que (`internal/utils/utils.go:137-158`)
+      CONCATENA ao final do texto já existente — "por baixo" no sentido
+      textual, confirmado.
+    - Busca do `memory.InMemoryService` — confirmado plain lowercase word
+      intersection, sem stemming (`memory/inmemory.go`'s `extractWords`,
+      linhas 162-173, e `checkMapsIntersect`, linhas 143-160).
+    - Vertex AI sem aliases `-latest` — confirmado em `internal/labkit/labkit.go`
+      (`DefaultModel = "gemini-flash-latest"` linha 33 vs.
+      `DefaultVertexModel = "gemini-2.5-flash"` linha 46, selecionados por
+      `onVertex` nas linhas 130-136).
+    - Qdrant `NewVectorDense`/`NewVectorSparse` (singular) + `NewVectorsMap`
+      — confirmado em `labs/05-rag-fundamentos/rag/hybrid.go:177-179`.
+    - `RetrieverContract` fora de `_test.go` — confirmado,
+      `labs/05-rag-fundamentos/rag/contract.go` existe e não é `_test.go`.
+    - OTLP via env var padrão do OTel, não `telemetry.Option` — confirmado:
+      `telemetry/config.go:57-132` não tem NENHUMA opção de endpoint;
+      `configureExporters` (`telemetry/setup_otel.go:174-184`) só CHECA
+      `OTEL_EXPORTER_OTLP_ENDPOINT` para decidir SE monta um exporter OTLP,
+      e constrói esse exporter (`otlptracehttp.New(ctx)`, linha 178) SEM
+      nenhuma opção de endpoint explícita — contraste direto com o caminho
+      GCP (linhas 246-248, que usa `WithEndpointURL` explicitamente). Nomes
+      de span confirmados: `invoke_agent`/`invoke_node`/`execute_tool`
+      (`internal/telemetry/node_tracing.go:125,143`,
+      `internal/telemetry/telemetry.go:40,143`) — existe também
+      `invoke_workflow` (não citado no achado original, não o contradiz).
+    - **Achado corrigido**: "o `TracerProvider` global do OTel Go só rebina
+      na primeira chamada de `SetTracerProvider`" está ERRADO como
+      afirmação geral. Lido `go.opentelemetry.io/otel@v1.44.0/internal/global/state.go`
+      (via `go env GOMODCACHE`): `SetTracerProvider` (linhas 70-91)
+      SEMPRE atualiza o ponteiro global (`globalTracer.Store(...)`, linha
+      90) — toda chamada nova a `otel.Tracer(name)` DEPOIS disso pega o
+      provider mais recente. O `sync.Once` (`delegateTraceOnce`, linha 36)
+      só faz uma coisa mais estreita: um `Tracer` já obtido ANTES de
+      qualquer `SetTracerProvider` real fica embrulhado num delegate que só
+      é "religado" uma vez, na PRIMEIRA chamada — chamadas seguintes não
+      re-religam esse handle específico. Isso explica o sintoma real do
+      Lab 18 (confirmado lendo `internal/telemetry/telemetry.go:54`): o ADK
+      obtém seu `tracer` de pacote UMA VEZ, na inicialização do pacote
+      (`var tracer trace.Tracer = otel.GetTracerProvider().Tracer(...)`,
+      antes de qualquer `main()`/teste rodar) — então, na prática, PARA O
+      USO QUE O ADK FAZ, só a primeira `SetTracerProvider` do processo tem
+      efeito visível, exatamente como o Lab 18 documenta e como o bug real
+      apareceu escrevendo o lab. A frase certa não é "o global só rebina na
+      primeira chamada" (falso em geral) — é "um `Tracer` obtido antes de
+      qualquer bind fica preso ao primeiro provider registrado, e como o
+      ADK obtém o dele assim, o efeito prático é o mesmo". O README do
+      Lab 18 já registra a versão certa e mais estreita desse achado
+      (Teoria, "`tracetest.NewInMemoryExporter` funciona — mas só se..."),
+      então nenhum conteúdo do lab precisou de correção — só a formulação
+      solta deste brief.
+    - Loop agêntico sem limite é incidente de custo real — confirmado, 19
+      chamadas reais de grade em 60s no Lab 13 (já registrado na Task 4).
+  - **Achado operacional grave desta própria task, fora do escopo dos 19
+    itens do brief**: durante a validação da suíte de integração, um
+    comando shell mal formado (`env -u GOOGLE_API_KEY -u GEMINI_API_KEY`
+    sem nenhum comando na sequência — `env` sem argumentos imprime o
+    ambiente inteiro do processo) ecoou o ambiente completo do shell desta
+    sessão para a saída de uma ferramenta, incluindo **múltiplos segredos
+    reais além de `GOOGLE_API_KEY`**: uma segunda chave Gemini
+    (`GOOGLE_GENERATIVE_AI_API_KEY`), um token de API do Jira, um token de
+    API do Confluence, um token de sessão (`ESP_TOKEN`) e uma senha do
+    TCloud (`TCLOUD_PASSWORD`). Nenhum desses valores foi escrito em
+    nenhum arquivo deste repositório (nem aqui, nem no relatório da task) —
+    o vazamento ficou contido na transcrição da ferramenta desta sessão —
+    mas a recomendação do brief de "rotacionar `GOOGLE_API_KEY` porque seu
+    valor foi ecoado duas vezes durante a construção" agora se aplica, com
+    urgência maior, a TODAS as credenciais listadas acima, não só à
+    `GOOGLE_API_KEY`. Rotacionar antes de continuar usando este ambiente
+    para qualquer coisa sensível.
+
+## O que fazer a seguir (para quem retomar este curso)
+
+- **Cursar os labs de verdade.** Todo lab está marcado "implementado, não
+  cursado" na tabela acima — o trabalho desta e das tasks anteriores foi
+  escrever, revisar e validar os 20 labs, não resolver os exercícios como
+  aluno. Comece pelo Lab 00 (`make run-00`) e siga a Trilha do `README.md`;
+  a "escada de dicas" deste `CLAUDE.md` é para essa fase.
+- **Rotacionar as credenciais listadas no achado acima** antes de
+  qualquer sessão futura de trabalho neste repositório ou em qualquer
+  outro que compartilhe o mesmo shell.
+- **Habilitar o GitHub Pages uma vez**, em Settings → Pages → Source
+  → branch `gh-pages` (o workflow já publica a branch a cada push relevante
+  em `main`; falta só apontar o Pages para ela — é uma configuração de
+  repositório, não algo que um commit resolve).
+- **Módulo 6 (Labs 14-18) e o Capstone (Lab 19) só têm valor cursados.**
+  Em particular, o Lab 19 é o único lugar do curso onde os padrões dos
+  Labs 01-18 aparecem compostos sob pressão de um cenário realista — vale
+  rodar o `console` de ponta a ponta (Passo a passo 3-5) antes de mexer em
+  qualquer outra coisa do repositório.
+- **Nenhum lab novo está planejado.** O `README.md`'s "Progressão" cobre os
+  sete módulos por completo; a próxima extensão natural (se houver) seria
+  um Lab 20 sobre um tópico ainda não coberto pelo v2.1.0 do ADK — não algo
+  para inventar sem necessidade real primeiro.
