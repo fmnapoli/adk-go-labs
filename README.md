@@ -107,10 +107,10 @@ flowchart TD
 Todo `labs/NN-nome/README.md` segue as mesmas oito seções, nesta ordem:
 **Objetivo**, **Conceitos** (tabela símbolo → arquivo de referência),
 **Teoria**, **Passo a passo**, **Exercícios**, **Critérios de sucesso**,
-**Troubleshooting** e **Próximo lab**. Labs ainda não implementados (12–19,
+**Troubleshooting** e **Próximo lab**. Labs ainda não implementados (14–19,
 no estado atual) são esqueletos: só têm Objetivo, Conceitos e Próximo lab —
-o resto entra quando o lab é escrito. Os Labs 00–11 já estão implementados
-(Módulos 1–4 fechados).
+o resto entra quando o lab é escrito. Os Labs 00–13 já estão implementados
+(Módulos 1–5 fechados).
 
 Cada lab implementado tem um `main.go` na raiz do diretório e, quando os
 exercícios têm solução de referência, um subdiretório `solucao/` com um

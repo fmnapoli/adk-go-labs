@@ -139,8 +139,26 @@ por lab, começando pelos três já implementados:
   de grafo pausada — no agente ou na sessão?"; "Por que trocar
   `session.InMemoryService()` por `session/database` não muda nada no
   grafo em si, só onde a durabilidade mora?"
+- **Lab 12:** "hit@3 e hit@5 saturam em 1.000 nas três configurações neste
+  corpus — isso prova que hybrid search e reranking não valeram a pena?
+  Que métrica conta a história real, e por quê ela não satura aqui?"; "RRF
+  funde por posição, não por score — o que isso te impede de fazer com o
+  `Result.Score` que `HybridStore.Retrieve` devolve, e por que a fusão
+  funciona mesmo com cosseno em `[-1,1]` de um lado e BM25 sem limite
+  superior do outro?"; "No par-armadilha (`runbook-checkout-latency.md` ×
+  `runbook-postgres-connection-pool.md`), denso e híbrido já devolvem o
+  documento certo entre os top-5 — então o que exatamente o reranker
+  corrige, se não é 'o documento errado'?"
+- **Lab 13:** "Por que o nó `grade` não pode devolver a query nem os
+  chunks recuperados no `Event.Output`, e de onde o nó `route` tira esses
+  dois valores?"; "A chave de `session.State` do contador de iteração
+  inclui `ctx.InvocationID()` em vez de ser fixa com prefixo `temp:` — que
+  comportamento real de `trimTempDeltaState` isso evita?"; "`retry` e
+  `rewrite` reagem de formas diferentes a uma evidência insuficiente —
+  qual muda o `topK` e qual muda a query, e por que um corretor que só
+  soubesse fazer um dos dois erraria metade dos casos?"
 
-Para os labs 12–19 (ainda esqueletos), formule perguntas equivalentes a
+Para os labs 14–19 (ainda esqueletos), formule perguntas equivalentes a
 partir da seção "Conceitos" do README do lab quando ele for implementado —
 elas devem testar entendimento do *porquê*, não pedir para repetir sintaxe.
 

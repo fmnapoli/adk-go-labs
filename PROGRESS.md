@@ -4,8 +4,8 @@
 
 ## Estado atual
 
-- **Lab atual:** 12 — RAG híbrido, reranking e avaliação (próximo a implementar; Módulos 3 e 4 fechados)
-- **Último lab concluído:** 11 — Human-in-the-loop (implementado e validado; ver Task 7 abaixo)
+- **Lab atual:** 14 — Resiliência e reflexão (próximo a implementar; Módulo 5 fechado)
+- **Último lab concluído:** 13 — RAG agêntico como grafo (implementado e validado; ver Task 4 abaixo)
 - **ADK:** `google.golang.org/adk/v2 v2.1.0` (referência em `reference/adk-go` @ `v2.1.0`)
 
 ## Labs
@@ -24,7 +24,9 @@
 | 09 — Fan-out/fan-in | implementado, não cursado — testes unitários passam, incluindo `TestFanOut_MaxConcurrencyTiming` (Task 7) | 0/4 | — |
 | 10 — Dynamic nodes | implementado, não cursado — não usa LLM; testes unitários passam (Task 7) | 0/4 | — |
 | 11 — Human-in-the-loop | implementado, não cursado — não usa LLM; testes unitários passam, incluindo a prova automatizada de persistência entre duas instâncias de `session/database` (Task 7) | 0/4 | — |
-| 12–19 | esqueleto | — | — |
+| 12 — Hybrid search, reranking e avaliação | implementado, não cursado — `go test ./labs/05-rag-fundamentos/rag/ -v` e `go test ./labs/12-rag-hibrido-avaliacao/ -v` passam sem rede/infra; suíte de integração (`-tags=integration`, `TestEval_Configurations`) rodou de verdade contra Qdrant real e mediu hit@3=hit@5=1.000 nas três configurações (efeito teto no corpus de 36 chunks) com MRR 0.796 (denso) → 0.898 (híbrido) → 1.000 (híbrido+rerank); a mesma tool `search_runbooks` do Lab 05 respondeu certo sob os três valores de `ADK_LAB_RETRIEVER` via console real (Task 4) | 0/4 | — |
+| 13 — RAG agêntico como grafo | implementado, não cursado — `go test ./labs/13-rag-agentico-grafo/ -v` passa sem rede/infra (`TestDecideRoute`, `TestParseGradeOutput`, `TestRenderDegraded`, `TestGraph_RoutesEachGradeCorrectly`); as três perguntas de ponta a ponta rodaram contra Qdrant + Gemini reais (acerto de primeira, retry que converge, e esgotamento de orçamento terminando em `answer_degraded` sem loop); o exercício quebrado (item 4) foi rodado sob `timeout 60s` e fez 19 chamadas reais de grade em 60s sem nada interno parar o loop (Task 4) | 0/4 | — |
+| 14–19 | esqueleto | — | — |
 
 ## Dúvidas em aberto
 
@@ -436,3 +438,105 @@
     "broken" porque nem chegavam a ser comparados contra o filesystem),
     mas o relatório desta task é o primeiro a de fato validar sua
     existência. Heurístico corrigido (ver acima) para as próximas tasks.
+
+- **2026-07-28 (Task 4 — fechamento do Módulo 5: Labs 12 e 13 implementados,
+  revisados e validados).** Relatório completo com a saída literal de cada
+  comando em `.superpowers/sdd/m5-task-4-report.md`. Resumo:
+
+  - `go build ./...`, `go vet ./...` e `go vet -tags=integration ./...` —
+    limpos, exit 0 nos três. `go test ./...` (sem infra nenhuma de pé) —
+    `ok` em todos os pacotes com teste (`internal/labkit`, cada `labs/NN` de
+    01 a 13, `labs/05-rag-fundamentos/rag`), `[no test files]` só nos `main`
+    packages e exercícios de `solucao/` sem teste próprio, e em
+    `labs/12-rag-hibrido-avaliacao` (seu único teste,
+    `TestEval_Configurations`, está atrás de `//go:build integration` de
+    propósito — mede contra Qdrant real). `golangci-lint run ./...` e
+    `golangci-lint run --build-tags=integration ./...` (v2.12.2) — **0
+    issues** nos dois. `make test` e `make help` — saída idêntica ao `go
+    test ./...` e à listagem de targets do `Makefile`.
+  - Higiene: `git status --porcelain` vazio; `git ls-files | grep -E
+    '^\.env$|^reference/|\.db$'` não casou nada; nenhum binário ELF solto na
+    working tree.
+  - Confirmado por listagem de diretório: Labs 00–13 têm `main.go` na raiz;
+    Labs 14–19 têm só `README.md` — a fronteira implementado/esqueleto está
+    exatamente em 13/14 agora.
+  - Link check (script Python ad hoc, mesmo método das tasks anteriores,
+    restrito ao escopo desta task: `README.md` + `CLAUDE.md` + cada
+    `labs/NN/README.md` de topo, sem descer em `labs/NN/solucao/README.md`):
+    305 links relativos checados, **zero quebrados**; 10 descartados como
+    assinaturas de generics Go (heurístico: alvo do link contém espaço),
+    confirmado manualmente que nenhum é link de verdade. **Achado fora do
+    escopo desta task, não corrigido:** rodar o mesmo script incluindo os
+    `solucao/README.md` (não pedido pelo brief, que só cobre
+    `labs/*/README.md` de topo) acusa um link quebrado de verdade em
+    `labs/09-fanout-fanin/solucao/README.md:116` —
+    `` [`../../main.go`](../../main.go) `` resolve para
+    `labs/main.go` (não existe); o alvo certo seria `../main.go`
+    (`labs/09-fanout-fanin/main.go`). Não é um documento coberto pelo
+    escopo desta task ("só toca os três documentos de nível de repo") e não
+    foi alterado — registrado aqui para uma task futura que mexer em
+    `labs/09-fanout-fanin/`.
+  - **Os sete achados do brief desta task foram verificados contra o código
+    e batem exatamente — nenhum precisou de correção:**
+    - Lab 12, `TestEval_Configurations` medido: hit@3 = hit@5 = 1.000 nas
+      três configurações (denso, híbrido, híbrido+rerank) — efeito teto no
+      corpus de 36 chunks, não uma vitória. MRR 0.796 (denso) → 0.898
+      (híbrido) → 1.000 (híbrido+rerank) — confirmado linha a linha contra
+      a tabela colada em `labs/12-rag-hibrido-avaliacao/README.md`, Passo a
+      passo 6, que já registra essa leitura como "o que ESTE golden set,
+      sobre ESTE corpus, mostrou", não uma generalização.
+    - Divergência da API do Qdrant: `HybridStore.Ingest`
+      (`labs/05-rag-fundamentos/rag/hybrid.go:177-179`) usa
+      `qdrant.NewVectorDense(vecs[i])` e
+      `qdrant.NewVectorSparse(sparse.Indices, sparse.Values)` (singular),
+      combinados via `qdrant.NewVectorsMap(map[string]*qdrant.Vector{...})`
+      — confirmado no código, e documentado explicitamente em
+      `labs/12-rag-hibrido-avaliacao/README.md`, Passo a passo 1, como a
+      correção sobre a suposição original do plano (`NewVectorsSparse`,
+      plural, é para um vetor esparso sem nome por ponto).
+    - Scores de fusão RRF não são comparáveis a scores de cosseno nem entre
+      configurações — confirmado como conteúdo explícito da seção Teoria
+      ("RRF: fusão por posição, não por score") do README do Lab 12: o
+      `Result.Score` de `HybridStore.Retrieve` é o score de fusão, sem
+      significado fora daquela chamada específica; o que se compara é
+      ranking e métricas do golden set.
+    - Política do reranker: `NewLLMReranker.Rerank` devolve um erro
+      descritivo (`validatePermutation`,
+      `labs/05-rag-fundamentos/rag/rerank.go`) sobre uma permutação
+      malformada, nunca um resultado parcial —
+      `TestLLMReranker_MalformedOutput` cobre 7 formas; e
+      `NewRerankingRetriever.Retrieve` degrada para a ordem do retriever
+      base sobre QUALQUER erro do reranker (incluindo esse), sem propagar —
+      `TestRerankingRetriever_DegradesToBaseOrderingOnRerankerError`.
+      Confirmado.
+    - Visibilidade de output por construtor de nó: `NewFunctionNode`
+      (`reference/adk-go/workflow/function_node.go:61`) só transforma o
+      retorno em `Event.Content` para `*genai.Content`/`genai.Content` —
+      uma `string` de retorno vira só `Event.Output`. `NewEmittingFunctionNode`
+      (`function_node.go:91`, variante `runEmitting`, `function_node.go:361`)
+      trata `string` como caso especial e SEMPRE promove para
+      `Event.Content`. O console launcher só cai para `Event.Output` como
+      fallback quando NENHUM evento do turno teve `Content`. Confirmado
+      contra o código E contra um bug real encontrado rodando o Lab 13 de
+      ponta a ponta (Passo a passo 4): `answer_degraded` como
+      `NewFunctionNode` comum produzia uma mensagem de degradação que nunca
+      aparecia no console, porque as respostas JSON do grader já tinham
+      marcado o turno como "já imprimiu conteúdo" antes desse nó rodar.
+    - Escopo do contador de iteração: `(*session).appendEvent`
+      (`reference/adk-go/session/inmemory.go:352-363`) chama
+      `updateSessionState` (aplica o `Event.Actions.StateDelta` COMPLETO,
+      sem filtro, ao mapa "ao vivo") ANTES de `trimTempDeltaState`, que só
+      filtra o que entra no registro PERSISTIDO do evento — não o mapa em
+      memória. Uma chave fixa com prefixo `temp:` continuaria visível no
+      mapa ao vivo na invocação seguinte da MESMA sessão. Confirmado, e é
+      exatamente por isso que o Lab 13 escopa `loopStateKey` por
+      `ctx.InvocationID()` (README do Lab 13, Teoria, item 3).
+    - O exercício quebrado do Lab 13 (`decideRouteUnbounded`, sem
+      `iter`/`maxIter`) fez 19 chamadas reais de grade em 60 segundos, e a
+      única coisa que parou o processo foi o `timeout 60s` do shell — nada
+      dentro do programa jamais pediu para parar. Confirmado, transcrição
+      completa em `labs/13-rag-agentico-grafo/README.md`, Exercícios, item
+      4.
+  - Nenhum achado do brief precisou de correção de conteúdo ou de nuance
+    desta vez — os sete bateram exatamente com o código-fonte e com as
+    execuções reais já documentadas nos READMEs dos Labs 12 e 13.
