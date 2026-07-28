@@ -29,6 +29,10 @@ linters:
         - intencional
         - respondendo
         - independente
+        - componentes
+        - passagens
+        - PASSAGENS
+        - variantes
   exclusions:
     paths:
       - reference
