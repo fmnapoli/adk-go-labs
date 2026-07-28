@@ -154,9 +154,12 @@ Infra só é necessária a partir do Lab 05 — ver **Comandos**.
 
 ### Claude Code em modo tutor
 
-Este repositório tem um [`CLAUDE.md`](CLAUDE.md) que instrui sessões do
-[Claude Code](https://claude.com/claude-code) a agir como **tutor, não
-executor**. Abra uma sessão nesta pasta e diga em que lab está. A sessão vai:
+Este repositório traz um harness de tutoria versionado em
+[`.claude/`](https://github.com/fmnapoli/adk-go-labs/tree/main/.claude) que
+faz sessões do [Claude Code](https://claude.com/claude-code) agirem como
+**tutor, não executor**. Abra uma sessão nesta pasta e diga em que lab está —
+na primeira vez, aceite o prompt de confiança da pasta, que é o que ativa as
+configurações do projeto. A sessão vai:
 
 - guiar por **dicas incrementais**, numa escada de quatro níveis — aponta o
   conceito, depois o arquivo de referência, depois a linha exata, e só então
@@ -169,7 +172,25 @@ executor**. Abra uma sessão nesta pasta e diga em que lab está. A sessão vai:
   documentação do ADK sugere e o que o v2.1.0 implementa;
 - fazer **2–3 perguntas conceituais** ao fim de cada lab antes de liberar o
   próximo;
-- registrar onde você parou em [`PROGRESS.md`](PROGRESS.md).
+- registrar onde você parou em [`PROGRESS.md`](PROGRESS.md) — o diário do
+  aluno. (O registro de como o curso foi construído, com as oito
+  divergências de API encontradas no caminho, está em
+  [`HISTORICO.md`](HISTORICO.md).)
+
+Como está montado, se você quiser adaptar para o seu próprio material:
+
+| Peça | Onde | O que carrega |
+|---|---|---|
+| Papel de tutor, escada de dicas, regra da solução | output style `tutor-adk` | sempre |
+| Conduzir um lab: perguntas de verificação, exercício quebrado | skill `tutoring-labs` | sob demanda |
+| As perguntas de um lab específico | `references/lab-NN.md` da skill | só o lab corrente |
+| Regras de autoria do site | skill `editing-course-docs` | só ao editar README |
+| Comandos, layout, convenções | [`CLAUDE.md`](CLAUDE.md) | sempre |
+
+O papel fica no output style porque essa é a camada que **não é compactada**
+em sessão longa; as perguntas de verificação dos 20 labs ficam fora do
+contexto até você chegar no lab, o que corta ~74% do que a versão anterior
+carregava em toda sessão.
 
 Sessão nova por lab funciona melhor que uma sessão longa: contexto limpo, e
 o `PROGRESS.md` carrega o histórico entre elas.

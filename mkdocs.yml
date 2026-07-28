@@ -101,6 +101,7 @@ markdown_extensions:
 # versionados e legíveis no repositório, mas fora do site.
 exclude_docs: |
   superpowers/
+  prompt-*.md
 
 plugins:
   - search:
