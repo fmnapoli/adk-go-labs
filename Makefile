@@ -77,6 +77,11 @@ infra-up-pgvector: ## Sobe também o PostgreSQL + pgvector (exercício do lab 05
 	docker compose --profile pgvector up -d
 	@echo "→ pgvector em localhost:5433 (db adklabs, user adk)"
 
+.PHONY: infra-up-jaeger
+infra-up-jaeger: ## Sobe também o Jaeger (backend de trace do lab 18)
+	docker compose --profile otel up -d
+	@echo "→ Jaeger UI http://localhost:16686  OTLP HTTP :4318  gRPC :4317"
+
 .PHONY: infra-down
 infra-down: ## Derruba a infra e apaga os volumes
-	docker compose --profile pgvector down -v
+	docker compose --profile pgvector --profile otel down -v

@@ -1,7 +1,8 @@
-# Infra dos labs de RAG. Nada aqui é usado antes do Lab 05.
+# Infra dos labs de RAG e telemetria. Nada aqui é usado antes do Lab 05.
 #
 #   make infra-up            só o Qdrant
 #   make infra-up-pgvector   Qdrant + PostgreSQL/pgvector
+#   make infra-up-jaeger     Qdrant + Jaeger (backend de trace do Lab 18)
 #   make infra-down          derruba tudo e apaga os volumes
 
 # A rede é fixada em 192.168.99.0/24 de propósito.
@@ -58,6 +59,26 @@ services:
       - pgvector-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U adk -d adklabs"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  # Só sobe com --profile otel. Backend de trace para o Lab 18: recebe OTLP
+  # (HTTP :4318, gRPC :4317 — nenhum dos dois exige TLS local) e expõe a UI
+  # de busca de traces em :16686. labs/18-telemetria/main.go aponta pra cá
+  # via OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 — ver README do
+  # lab para o porquê desse env var (não uma Option do pacote telemetry do
+  # ADK) ser o jeito real de exportar localmente sem GCP.
+  jaeger:
+    image: jaegertracing/all-in-one:1.65.0
+    container_name: adk-labs-jaeger
+    profiles: ["otel"]
+    ports:
+      - "16686:16686"  # UI — http://localhost:16686
+      - "4318:4318"    # OTLP HTTP — o que este lab usa
+      - "4317:4317"    # OTLP gRPC — publicado por padrão, não usado por este lab
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:16686"]
       interval: 5s
       timeout: 3s
       retries: 12
