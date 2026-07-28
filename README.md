@@ -131,6 +131,49 @@ partir do Lab 07**, todo lab tem adicionalmente pelo menos um exercício
 "quebrado de propósito" — código que compila mas se comporta errado até você
 consertar o ponto ensinado naquele lab.
 
+## Como cursar
+
+O ciclo de cada lab:
+
+1. **Leia o README do lab** — comece por **Objetivo** (o que você vai saber
+   no fim) e **Teoria** (o mecanismo, com link para a linha exata do
+   código-fonte do ADK que sustenta cada afirmação).
+2. **`make run-NN`** e siga o **Passo a passo**.
+3. **Faça os quatro exercícios** antes de abrir `solucao/`.
+4. **Confira os Critérios de sucesso** — são observáveis de propósito. Na
+   maioria dos labs, um `go test` que passa, não "a resposta pareceu boa".
+
+A trilha é sequencial de verdade: cada lab só usa o que os anteriores
+ensinaram, e o Lab 19 pressupõe roteamento, fan-out, HITL e retry. Se
+precisar de um caminho curto para uma dor específica: **00 → 01 → 02** dá
+base para qualquer coisa; **+ 05** se o problema é RAG; **+ 07, 08** se é
+orquestração. Reserve mais tempo para o **05** (RAG do zero) e o **19**
+(capstone); os demais são de uma sentada.
+
+Infra só é necessária a partir do Lab 05 — ver **Comandos**.
+
+### Claude Code em modo tutor
+
+Este repositório tem um [`CLAUDE.md`](CLAUDE.md) que instrui sessões do
+[Claude Code](https://claude.com/claude-code) a agir como **tutor, não
+executor**. Abra uma sessão nesta pasta e diga em que lab está. A sessão vai:
+
+- guiar por **dicas incrementais**, numa escada de quatro níveis — aponta o
+  conceito, depois o arquivo de referência, depois a linha exata, e só então
+  o código;
+- **não** escrever a solução a menos que você peça explicitamente. Pedir
+  dica não é pedir solução;
+- **verificar toda API** no clone em `reference/adk-go` (tag `v2.1.0`) antes
+  de sugerir código, e dizer qual arquivo conferiu — a regra existe porque a
+  construção deste curso encontrou oito divergências reais entre o que a
+  documentação do ADK sugere e o que o v2.1.0 implementa;
+- fazer **2–3 perguntas conceituais** ao fim de cada lab antes de liberar o
+  próximo;
+- registrar onde você parou em [`PROGRESS.md`](PROGRESS.md).
+
+Sessão nova por lab funciona melhor que uma sessão longa: contexto limpo, e
+o `PROGRESS.md` carrega o histórico entre elas.
+
 ## Fonte de verdade
 
 Nenhuma chamada de API do ADK deste repositório deveria ser tomada de
