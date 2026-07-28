@@ -18,19 +18,19 @@ três formas e escrever, com suas próprias palavras, por que não dá.
 
 | Símbolo | Onde |
 |---|---|
-| `sequentialagent.New(cfg Config)` | [`reference/adk-go/agent/workflowagents/sequentialagent/agent.go:46`](../../reference/adk-go/agent/workflowagents/sequentialagent/agent.go#L46) |
-| `sequentialagent.Config` | [`reference/adk-go/agent/workflowagents/sequentialagent/agent.go:71`](../../reference/adk-go/agent/workflowagents/sequentialagent/agent.go#L71) |
-| `parallelagent.New(cfg Config)` | [`reference/adk-go/agent/workflowagents/parallelagent/agent.go:45`](../../reference/adk-go/agent/workflowagents/parallelagent/agent.go#L45) |
-| sub-agente do parallel roda em goroutine própria, branch própria | [`reference/adk-go/agent/workflowagents/parallelagent/agent.go:82-88`](../../reference/adk-go/agent/workflowagents/parallelagent/agent.go#L82-L88) |
-| `loopagent.New(cfg Config)` | [`reference/adk-go/agent/workflowagents/loopagent/agent.go:45`](../../reference/adk-go/agent/workflowagents/loopagent/agent.go#L45) |
-| `loopagent.Config.MaxIterations` (0 = sem teto) | [`reference/adk-go/agent/workflowagents/loopagent/agent.go:29-34`](../../reference/adk-go/agent/workflowagents/loopagent/agent.go#L29-L34) |
-| `loopAgent.Run` — o `for {}` que decide quando parar | [`reference/adk-go/agent/workflowagents/loopagent/agent.go:75-105`](../../reference/adk-go/agent/workflowagents/loopagent/agent.go#L75-L105) |
-| `agent.Config` (embutido em todo `workflowagents.Config.AgentConfig`) | [`reference/adk-go/agent/agent.go:77`](../../reference/adk-go/agent/agent.go#L77) |
-| `exitlooptool.New()` | [`reference/adk-go/tool/exitlooptool/tool.go:33`](../../reference/adk-go/tool/exitlooptool/tool.go#L33) |
-| `exitLoop` — o que a tool faz de verdade (`Actions().Escalate = true`) | [`reference/adk-go/tool/exitlooptool/tool.go:26-28`](../../reference/adk-go/tool/exitlooptool/tool.go#L26-L28) |
-| `llmagent.Config.OutputKey` | [`reference/adk-go/agent/llmagent/llmagent.go:334`](../../reference/adk-go/agent/llmagent/llmagent.go#L334) |
-| onde `OutputKey` grava no `session.State` | [`reference/adk-go/agent/llmagent/llmagent.go:541`](../../reference/adk-go/agent/llmagent/llmagent.go#L541) |
-| `{chave?}` ausente na Instruction resolve para `""`, não erro | [`reference/adk-go/internal/llminternal/instruction_processor.go:150-155`](../../reference/adk-go/internal/llminternal/instruction_processor.go#L150-L155) |
+| `sequentialagent.New(cfg Config)` | [`agent/workflowagents/sequentialagent/agent.go:46`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/sequentialagent/agent.go#L46) |
+| `sequentialagent.Config` | [`agent/workflowagents/sequentialagent/agent.go:71`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/sequentialagent/agent.go#L71) |
+| `parallelagent.New(cfg Config)` | [`agent/workflowagents/parallelagent/agent.go:45`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/parallelagent/agent.go#L45) |
+| sub-agente do parallel roda em goroutine própria, branch própria | [`agent/workflowagents/parallelagent/agent.go:82-88`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/parallelagent/agent.go#L82-L88) |
+| `loopagent.New(cfg Config)` | [`agent/workflowagents/loopagent/agent.go:45`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/loopagent/agent.go#L45) |
+| `loopagent.Config.MaxIterations` (0 = sem teto) | [`agent/workflowagents/loopagent/agent.go:29-34`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/loopagent/agent.go#L29-L34) |
+| `loopAgent.Run` — o `for {}` que decide quando parar | [`agent/workflowagents/loopagent/agent.go:75-105`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagents/loopagent/agent.go#L75-L105) |
+| `agent.Config` (embutido em todo `workflowagents.Config.AgentConfig`) | [`agent/agent.go:77`](https://github.com/google/adk-go/blob/v2.1.0/agent/agent.go#L77) |
+| `exitlooptool.New()` | [`tool/exitlooptool/tool.go:33`](https://github.com/google/adk-go/blob/v2.1.0/tool/exitlooptool/tool.go#L33) |
+| `exitLoop` — o que a tool faz de verdade (`Actions().Escalate = true`) | [`tool/exitlooptool/tool.go:26-28`](https://github.com/google/adk-go/blob/v2.1.0/tool/exitlooptool/tool.go#L26-L28) |
+| `llmagent.Config.OutputKey` | [`agent/llmagent/llmagent.go:334`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L334) |
+| onde `OutputKey` grava no `session.State` | [`agent/llmagent/llmagent.go:541`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L541) |
+| `{chave?}` ausente na Instruction resolve para `""`, não erro | [`internal/llminternal/instruction_processor.go:150-155`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/instruction_processor.go#L150-L155) |
 | `CheckResult` / `runPreflightChecks` / `summarize` (fixture **deste lab**, não do ADK) | [`checks.go:11`](checks.go#L11), [`checks.go:68`](checks.go#L68), [`checks.go:128`](checks.go#L128) |
 | `check_deploy_readiness` (tool que expõe o fixture a `risk_assessor`) | [`main.go:92`](main.go#L92) |
 

@@ -13,13 +13,13 @@ faz esse wiring por você para que cada `main.go` mostre só o conceito novo.
 
 | Símbolo | Onde |
 |---|---|
-| `model/gemini.NewModel` | [`reference/adk-go/model/gemini/gemini.go:49`](../../reference/adk-go/model/gemini/gemini.go#L49) |
-| `agent/llmagent.New` + `Config` | [`reference/adk-go/agent/llmagent/llmagent.go:182`](../../reference/adk-go/agent/llmagent/llmagent.go#L182) |
-| `agent.NewSingleLoader` | [`reference/adk-go/agent/loader.go:43`](../../reference/adk-go/agent/loader.go#L43) |
-| `cmd/launcher.Config` | [`reference/adk-go/cmd/launcher/launcher.go:58`](../../reference/adk-go/cmd/launcher/launcher.go#L58) |
-| `cmd/launcher/full.NewLauncher` | [`reference/adk-go/cmd/launcher/full/full.go:31`](../../reference/adk-go/cmd/launcher/full/full.go#L31) |
+| `model/gemini.NewModel` | [`model/gemini/gemini.go:49`](https://github.com/google/adk-go/blob/v2.1.0/model/gemini/gemini.go#L49) |
+| `agent/llmagent.New` + `Config` | [`agent/llmagent/llmagent.go:182`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L182) |
+| `agent.NewSingleLoader` | [`agent/loader.go:43`](https://github.com/google/adk-go/blob/v2.1.0/agent/loader.go#L43) |
+| `cmd/launcher.Config` | [`cmd/launcher/launcher.go:58`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/launcher.go#L58) |
+| `cmd/launcher/full.NewLauncher` | [`cmd/launcher/full/full.go:31`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/full/full.go#L31) |
 
-Exemplo oficial equivalente: [`reference/adk-go/examples/quickstart/main.go`](../../reference/adk-go/examples/quickstart/main.go).
+Exemplo oficial equivalente: [`examples/quickstart/main.go`](https://github.com/google/adk-go/blob/v2.1.0/examples/quickstart/main.go).
 
 ## Teoria
 
@@ -42,7 +42,7 @@ código-fonte — respondeu com confiança total citando
 `google.golang.org/adk/cmd/launcher` numa tentativa e
 `google.golang.org/adk/runner` noutra. Nenhum dos dois pacotes existe; o real
 é `google.golang.org/adk/v2/cmd/launcher/console` (composto em
-[`reference/adk-go/cmd/launcher/full/full.go:31`](../../reference/adk-go/cmd/launcher/full/full.go#L31),
+[`cmd/launcher/full/full.go:31`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/full/full.go#L31),
 via `console.NewLauncher()`). Um agente sem tools e sem grounding só tem os pesos do
 treinamento para responder: o que ele produz é uma resposta *fluente*, não
 uma resposta *fundamentada*, e a olho nu fluência é indistinguível de

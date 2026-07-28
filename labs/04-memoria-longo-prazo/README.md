@@ -15,17 +15,17 @@ parafraseadas não encontram um incidente que claramente deveriam encontrar.
 
 | Símbolo | Onde |
 |---|---|
-| `memory.Service` (interface) | [`reference/adk-go/memory/service.go:31`](../../reference/adk-go/memory/service.go#L31) |
-| `memory.InMemoryService` | [`reference/adk-go/memory/inmemory.go:30`](../../reference/adk-go/memory/inmemory.go#L30) |
-| `inMemoryService.AddSessionToMemory` | [`reference/adk-go/memory/inmemory.go:59`](../../reference/adk-go/memory/inmemory.go#L59) |
-| `inMemoryService.SearchMemory` | [`reference/adk-go/memory/inmemory.go:109`](../../reference/adk-go/memory/inmemory.go#L109) |
-| `checkMapsIntersect` | [`reference/adk-go/memory/inmemory.go:143`](../../reference/adk-go/memory/inmemory.go#L143) |
-| `extractWords` | [`reference/adk-go/memory/inmemory.go:162`](../../reference/adk-go/memory/inmemory.go#L162) |
-| `loadmemorytool.New` | [`reference/adk-go/tool/loadmemorytool/tool.go:42`](../../reference/adk-go/tool/loadmemorytool/tool.go#L42) |
-| `preloadmemorytool.New` | [`reference/adk-go/tool/preloadmemorytool/tool.go:50`](../../reference/adk-go/tool/preloadmemorytool/tool.go#L50) |
-| `launcher.Config.MemoryService` | [`reference/adk-go/cmd/launcher/launcher.go:61`](../../reference/adk-go/cmd/launcher/launcher.go#L61) |
-| `session.NewEvent` | [`reference/adk-go/session/session.go:226`](../../reference/adk-go/session/session.go#L226) |
-| console launcher fixa `appName`/`userID` | [`reference/adk-go/cmd/launcher/console/console.go:87`](../../reference/adk-go/cmd/launcher/console/console.go#L87) |
+| `memory.Service` (interface) | [`memory/service.go:31`](https://github.com/google/adk-go/blob/v2.1.0/memory/service.go#L31) |
+| `memory.InMemoryService` | [`memory/inmemory.go:30`](https://github.com/google/adk-go/blob/v2.1.0/memory/inmemory.go#L30) |
+| `inMemoryService.AddSessionToMemory` | [`memory/inmemory.go:59`](https://github.com/google/adk-go/blob/v2.1.0/memory/inmemory.go#L59) |
+| `inMemoryService.SearchMemory` | [`memory/inmemory.go:109`](https://github.com/google/adk-go/blob/v2.1.0/memory/inmemory.go#L109) |
+| `checkMapsIntersect` | [`memory/inmemory.go:143`](https://github.com/google/adk-go/blob/v2.1.0/memory/inmemory.go#L143) |
+| `extractWords` | [`memory/inmemory.go:162`](https://github.com/google/adk-go/blob/v2.1.0/memory/inmemory.go#L162) |
+| `loadmemorytool.New` | [`tool/loadmemorytool/tool.go:42`](https://github.com/google/adk-go/blob/v2.1.0/tool/loadmemorytool/tool.go#L42) |
+| `preloadmemorytool.New` | [`tool/preloadmemorytool/tool.go:50`](https://github.com/google/adk-go/blob/v2.1.0/tool/preloadmemorytool/tool.go#L50) |
+| `launcher.Config.MemoryService` | [`cmd/launcher/launcher.go:61`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/launcher.go#L61) |
+| `session.NewEvent` | [`session/session.go:226`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L226) |
+| console launcher fixa `appName`/`userID` | [`cmd/launcher/console/console.go:87`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/console.go#L87) |
 
 `memory.Service` não compartilha tipos com `session.Service` (Lab 03): entra
 uma `session.Session` inteira em `AddSessionToMemory`, sai um
@@ -53,7 +53,7 @@ nomeável fora do pacote que o define, só o **valor** precisa circular. Tanto
 bool`), então `New()` devolve um valor que já satisfaz a interface pública
 no ato — sem cast, sem type assertion, sem wrapper. O próprio exemplo
 oficial confirma isso na prática:
-[`reference/adk-go/examples/tools/loadmemory/main.go:59-62`](../../reference/adk-go/examples/tools/loadmemory/main.go#L59-L62)
+[`examples/tools/loadmemory/main.go:59-62`](https://github.com/google/adk-go/blob/v2.1.0/examples/tools/loadmemory/main.go#L59-L62)
 usa as duas direto dentro de `[]tool.Tool{...}`. Este lab faz o mesmo em
 `main.go` e a solução do exercício 2 faz o mesmo com `preloadmemorytool`.
 

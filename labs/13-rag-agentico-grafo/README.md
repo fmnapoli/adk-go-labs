@@ -29,20 +29,20 @@ genuinamente fora do corpus.
 
 | Símbolo | Onde |
 |---|---|
-| `workflow.NewFunctionNode[IN,OUT]` | [`reference/adk-go/workflow/function_node.go:61`](../../reference/adk-go/workflow/function_node.go#L61) |
-| `workflow.NewEmittingFunctionNode[IN,OUT]` (só ela pode setar `Event.Routes`) | [`reference/adk-go/workflow/function_node.go:91`](../../reference/adk-go/workflow/function_node.go#L91) |
-| `workflow.NewAgentNode(a, cfg)` | [`reference/adk-go/workflow/agent_node.go:86`](../../reference/adk-go/workflow/agent_node.go#L86) |
-| `workflow.StringRoute` (tipo) / `workflow.Default` (var) | [`reference/adk-go/workflow/workflow.go:76`](../../reference/adk-go/workflow/workflow.go#L76) / [`:109`](../../reference/adk-go/workflow/workflow.go#L109) |
-| `workflow.Edge`, `workflow.Start` | [`reference/adk-go/workflow/workflow.go:118`](../../reference/adk-go/workflow/workflow.go#L118) / [`:125`](../../reference/adk-go/workflow/workflow.go#L125) |
-| `workflow.Chain`, `workflow.Concat` | [`reference/adk-go/workflow/edgebuilder.go:71`](../../reference/adk-go/workflow/edgebuilder.go#L71) / [`:83`](../../reference/adk-go/workflow/edgebuilder.go#L83) |
-| `workflow.NodeConfig` | [`reference/adk-go/workflow/config.go:55`](../../reference/adk-go/workflow/config.go#L55) |
-| `workflowagent.New(cfg)` | [`reference/adk-go/agent/workflowagent/workflow.go:47`](../../reference/adk-go/agent/workflowagent/workflow.go#L47) |
-| `llmagent.New(cfg)` / `llmagent.Config.OutputSchema` | [`reference/adk-go/agent/llmagent/llmagent.go:35`](../../reference/adk-go/agent/llmagent/llmagent.go#L35) / [`:311`](../../reference/adk-go/agent/llmagent/llmagent.go#L311) |
-| `agent.Context` (`.Session()`, `.InvocationID()`, `.State()`) | [`reference/adk-go/agent/context.go:142`](../../reference/adk-go/agent/context.go#L142) (`Session`/`InvocationID` herdados de `InvocationContext`, [`:76`](../../reference/adk-go/agent/context.go#L76)/[`:78`](../../reference/adk-go/agent/context.go#L78)) |
-| `session.State` (interface `Get`/`Set`) | [`reference/adk-go/session/session.go:53`](../../reference/adk-go/session/session.go#L53) |
-| `session.Event.Routes` / `.Output` | [`reference/adk-go/session/session.go:126`](../../reference/adk-go/session/session.go#L126) / [`:138`](../../reference/adk-go/session/session.go#L138) |
-| `runner.NewInMemory(appName, a)` | [`reference/adk-go/runner/runner.go:129`](../../reference/adk-go/runner/runner.go#L129) |
-| `model.LLM.GenerateContent` (chamada direta ao modelo, sem `llmagent`) | [`reference/adk-go/model/llm.go:26`](../../reference/adk-go/model/llm.go#L26) |
+| `workflow.NewFunctionNode[IN,OUT]` | [`workflow/function_node.go:61`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L61) |
+| `workflow.NewEmittingFunctionNode[IN,OUT]` (só ela pode setar `Event.Routes`) | [`workflow/function_node.go:91`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L91) |
+| `workflow.NewAgentNode(a, cfg)` | [`workflow/agent_node.go:86`](https://github.com/google/adk-go/blob/v2.1.0/workflow/agent_node.go#L86) |
+| `workflow.StringRoute` (tipo) / `workflow.Default` (var) | [`workflow/workflow.go:76`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L76) / [`:109`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L109) |
+| `workflow.Edge`, `workflow.Start` | [`workflow/workflow.go:118`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L118) / [`:125`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L125) |
+| `workflow.Chain`, `workflow.Concat` | [`workflow/edgebuilder.go:71`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L71) / [`:83`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L83) |
+| `workflow.NodeConfig` | [`workflow/config.go:55`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L55) |
+| `workflowagent.New(cfg)` | [`agent/workflowagent/workflow.go:47`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L47) |
+| `llmagent.New(cfg)` / `llmagent.Config.OutputSchema` | [`agent/llmagent/llmagent.go:35`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L35) / [`:311`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L311) |
+| `agent.Context` (`.Session()`, `.InvocationID()`, `.State()`) | [`agent/context.go:142`](https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L142) (`Session`/`InvocationID` herdados de `InvocationContext`, [`:76`](https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L76)/[`:78`](https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L78)) |
+| `session.State` (interface `Get`/`Set`) | [`session/session.go:53`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L53) |
+| `session.Event.Routes` / `.Output` | [`session/session.go:126`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L126) / [`:138`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L138) |
+| `runner.NewInMemory(appName, a)` | [`runner/runner.go:129`](https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L129) |
+| `model.LLM.GenerateContent` (chamada direta ao modelo, sem `llmagent`) | [`model/llm.go:26`](https://github.com/google/adk-go/blob/v2.1.0/model/llm.go#L26) |
 | `rag.Retriever`, `rag.NewQdrantStore`, `rag.LoadCorpus`, `rag.NewSectionChunker` (`labs/05-rag-fundamentos/rag`, deste repo) — **NÃO fazem parte do ADK** | [`retriever.go`](../05-rag-fundamentos/rag/retriever.go), [`qdrant.go`](../05-rag-fundamentos/rag/qdrant.go) |
 | `genai.Schema` (`OutputSchema` do grader) — **biblioteca externa** (`google.golang.org/genai`), não é ADK | usado do mesmo jeito que no Lab 02/08 |
 | `decideRoute`, `Grade`, `parseGradeOutput` — **deste lab, não do ADK** | [`grade.go`](grade.go) |

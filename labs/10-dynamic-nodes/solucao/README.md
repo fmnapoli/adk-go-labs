@@ -58,7 +58,7 @@ erro, ou dado sobrescrito". Rodando de verdade **dentro de uma só
 ativação** do dynamic node (chamar `RunNode(mesmoNó, ...)` duas vezes
 seguidas, sem retry, sem HITL), essa suposição está **errada** — nada
 colide.
-[`dynamicSubScheduler.resolveRunID`](../../../reference/adk-go/workflow/dynamic_scheduler.go#L457-L468)
+[`dynamicSubScheduler.resolveRunID`](https://github.com/google/adk-go/blob/v2.1.0/workflow/dynamic_scheduler.go#L457-L468)
 mantém um contador automático por nome de filho (`runCountByChild`),
 incrementado sob mutex a cada chamada: a primeira chamada recebe runID
 `"1"`, a segunda `"2"` — `childPath` `"responder/restart@1"` e
@@ -77,15 +77,15 @@ contagem de chamada) aparecer em DUAS ativações diferentes do dynamic
 node, dentro da mesma invocation" — o caso deste exercício:
 `RetryConfig` faz o motor chamar `Run()` do dynamic node de novo, do
 zero, quando o corpo falha.
-[`(*dynamicNode).Run`](../../../reference/adk-go/workflow/dynamic_node.go#L100-L109)
+[`(*dynamicNode).Run`](https://github.com/google/adk-go/blob/v2.1.0/workflow/dynamic_node.go#L100-L109)
 cria um `dynamicSubScheduler` **novo** a cada chamada — o contador volta
 a zero.
-[`rehydrateCache`](../../../reference/adk-go/workflow/dynamic_scheduler.go#L160-L182),
+[`rehydrateCache`](https://github.com/google/adk-go/blob/v2.1.0/workflow/dynamic_scheduler.go#L160-L182),
 porém, escaneia o histórico da MESMA `invocation_id` e repovoa o cache de
 resultados por `childPath`. Sem `WithRunID`, a segunda ativação recebe de
 novo runID `"1"` para `restart` — o MESMO `childPath` que a primeira
 ativação já preencheu com sucesso — e
-[`dynamic_scheduler.go:251-254`](../../../reference/adk-go/workflow/dynamic_scheduler.go#L251-L254)
+[`dynamic_scheduler.go:251-254`](https://github.com/google/adk-go/blob/v2.1.0/workflow/dynamic_scheduler.go#L251-L254)
 ("Cached (WithRunID replay): the child already ran") devolve o valor
 antigo sem rodar `restartNode` de novo.
 

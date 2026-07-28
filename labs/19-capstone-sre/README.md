@@ -51,21 +51,21 @@ Teoria.
 
 | Símbolo | Onde |
 |---|---|
-| `workflow.NewFunctionNode[IN,OUT]` | [`reference/adk-go/workflow/function_node.go:61`](../../reference/adk-go/workflow/function_node.go#L61) |
-| `workflow.NewEmittingFunctionNode[IN,OUT]` (só ela pode setar `Event.Routes`) | [`reference/adk-go/workflow/function_node.go:91`](../../reference/adk-go/workflow/function_node.go#L91) |
-| `workflow.NewAgentNode(a, cfg)` | [`reference/adk-go/workflow/agent_node.go:86`](../../reference/adk-go/workflow/agent_node.go#L86) |
-| `workflow.NewJoinNode(name)` | [`reference/adk-go/workflow/join_node.go:42`](../../reference/adk-go/workflow/join_node.go#L42) |
-| `workflow.StringRoute` (tipo) / `workflow.Default` (var) | [`workflow.go:76`](../../reference/adk-go/workflow/workflow.go#L76) / [`:109`](../../reference/adk-go/workflow/workflow.go#L109) |
-| `workflow.Edge`, `workflow.Start` | [`workflow.go:118`](../../reference/adk-go/workflow/workflow.go#L118) / [`:125`](../../reference/adk-go/workflow/workflow.go#L125) |
-| `workflow.Chain`, `workflow.Concat` | [`edgebuilder.go:71`](../../reference/adk-go/workflow/edgebuilder.go#L71) / [`:83`](../../reference/adk-go/workflow/edgebuilder.go#L83) |
-| `workflow.NodeConfig` / `.RetryConfig` / `.Timeout` / `.RerunOnResume` | [`config.go:55`](../../reference/adk-go/workflow/config.go#L55) / [`:78`](../../reference/adk-go/workflow/config.go#L78) / [`:84`](../../reference/adk-go/workflow/config.go#L84) / [`:66`](../../reference/adk-go/workflow/config.go#L66) |
-| `workflow.RetryConfig` / `workflow.DefaultRetryConfig()` | [`config.go:110`](../../reference/adk-go/workflow/config.go#L110) / [`:44`](../../reference/adk-go/workflow/config.go#L44) |
-| `workflow.ResumeOrRequestInput` / `session.RequestInput` | [`request_input.go:123`](../../reference/adk-go/workflow/request_input.go#L123) / [`session/session.go:178`](../../reference/adk-go/session/session.go#L178) |
-| `workflowagent.New(cfg)` | [`agent/workflowagent/workflow.go:47`](../../reference/adk-go/agent/workflowagent/workflow.go#L47) |
-| `llmagent.New(cfg)` / `.OutputSchema` / `.Mode`/`ModeSingleTurn` | [`llmagent.go:35`](../../reference/adk-go/agent/llmagent/llmagent.go#L35) / [`:311`](../../reference/adk-go/agent/llmagent/llmagent.go#L311) / [`:359`](../../reference/adk-go/agent/llmagent/llmagent.go#L359) |
-| `session.Event.Routes` / `.Output` / `session.NewEvent` | [`session.go:126`](../../reference/adk-go/session/session.go#L126) / [`:138`](../../reference/adk-go/session/session.go#L138) / [`:226`](../../reference/adk-go/session/session.go#L226) |
-| `memory.Service` / `.AddSessionToMemory` | [`memory/service.go:31`](../../reference/adk-go/memory/service.go#L31) / [`:35`](../../reference/adk-go/memory/service.go#L35) |
-| `workflow.ErrUnsupportedFanIn` | [`validation.go:65`](../../reference/adk-go/workflow/validation.go#L65) |
+| `workflow.NewFunctionNode[IN,OUT]` | [`workflow/function_node.go:61`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L61) |
+| `workflow.NewEmittingFunctionNode[IN,OUT]` (só ela pode setar `Event.Routes`) | [`workflow/function_node.go:91`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L91) |
+| `workflow.NewAgentNode(a, cfg)` | [`workflow/agent_node.go:86`](https://github.com/google/adk-go/blob/v2.1.0/workflow/agent_node.go#L86) |
+| `workflow.NewJoinNode(name)` | [`workflow/join_node.go:42`](https://github.com/google/adk-go/blob/v2.1.0/workflow/join_node.go#L42) |
+| `workflow.StringRoute` (tipo) / `workflow.Default` (var) | [`workflow.go:76`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L76) / [`:109`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L109) |
+| `workflow.Edge`, `workflow.Start` | [`workflow.go:118`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L118) / [`:125`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L125) |
+| `workflow.Chain`, `workflow.Concat` | [`edgebuilder.go:71`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L71) / [`:83`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L83) |
+| `workflow.NodeConfig` / `.RetryConfig` / `.Timeout` / `.RerunOnResume` | [`config.go:55`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L55) / [`:78`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L78) / [`:84`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L84) / [`:66`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L66) |
+| `workflow.RetryConfig` / `workflow.DefaultRetryConfig()` | [`config.go:110`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L110) / [`:44`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L44) |
+| `workflow.ResumeOrRequestInput` / `session.RequestInput` | [`request_input.go:123`](https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L123) / [`session/session.go:178`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L178) |
+| `workflowagent.New(cfg)` | [`agent/workflowagent/workflow.go:47`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L47) |
+| `llmagent.New(cfg)` / `.OutputSchema` / `.Mode`/`ModeSingleTurn` | [`llmagent.go:35`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L35) / [`:311`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L311) / [`:359`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L359) |
+| `session.Event.Routes` / `.Output` / `session.NewEvent` | [`session.go:126`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L126) / [`:138`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L138) / [`:226`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L226) |
+| `memory.Service` / `.AddSessionToMemory` | [`memory/service.go:31`](https://github.com/google/adk-go/blob/v2.1.0/memory/service.go#L31) / [`:35`](https://github.com/google/adk-go/blob/v2.1.0/memory/service.go#L35) |
+| `workflow.ErrUnsupportedFanIn` | [`validation.go:65`](https://github.com/google/adk-go/blob/v2.1.0/workflow/validation.go#L65) |
 | `rag.Chunk` / `rag.Retriever` / `rag.Ingester` | [`labs/05-rag-fundamentos/rag/chunk.go:18`](../05-rag-fundamentos/rag/chunk.go#L18) / [`retriever.go:21`](../05-rag-fundamentos/rag/retriever.go#L21) / [`:28`](../05-rag-fundamentos/rag/retriever.go#L28) |
 | `rag.NewHybridStore` / `rag.NewRerankingRetriever` / `rag.NewLLMReranker` | [`hybrid.go:71`](../05-rag-fundamentos/rag/hybrid.go#L71) / [`rerank.go:245`](../05-rag-fundamentos/rag/rerank.go#L245) / [`:75`](../05-rag-fundamentos/rag/rerank.go#L75) |
 | `rag.NewQdrantStore` / `chunkPointID` (UUIDv5, o antídoto do Exercício 4) | [`qdrant.go:66`](../05-rag-fundamentos/rag/qdrant.go#L66) / [`:43`](../05-rag-fundamentos/rag/qdrant.go#L43) |

@@ -1,0 +1,57 @@
+name: docs
+
+on:
+  push:
+    branches:
+      - main
+    # O site é 100% gerado a partir dos READMEs dos labs e do mkdocs.yml.
+    # Um push que só mexe em código Go não precisa republicar o site.
+    paths:
+      - "docs/**"
+      - "labs/**/README.md"
+      - "labs/**/solucao/README.md"
+      - "mkdocs.yml"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure Git Credentials
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - run: echo "cache_id=$(date --utc '+%V')" >> $GITHUB_ENV
+
+      - uses: actions/cache@v4
+        with:
+          key: mkdocs-material-${{ env.cache_id }}
+          path: ~/.cache
+          restore-keys: |
+            mkdocs-material-
+
+      - run: pip install mkdocs-material
+
+      # --strict transforma link quebrado e nav inconsistente em erro de build.
+      # Sem isso o site publica com links mortos silenciosamente — que é
+      # exatamente o problema que motivou normalizar as citações do ADK para
+      # URLs absolutas de github.com/google/adk-go@v2.1.0.
+      - name: Build (strict)
+        run: mkdocs build --strict
+
+      - run: mkdocs gh-deploy --force

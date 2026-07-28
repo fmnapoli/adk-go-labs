@@ -15,14 +15,14 @@ conversa continua de onde parou — coisa que uma sessão em RAM não sobrevive.
 
 | Símbolo | Onde |
 |---|---|
-| `session.Service` (interface) | [`reference/adk-go/session/service.go:25`](../../reference/adk-go/session/service.go#L25) |
-| `session.InMemoryService` | [`reference/adk-go/session/service.go:35`](../../reference/adk-go/session/service.go#L35) |
-| `database.NewSessionService` | [`reference/adk-go/session/database/service.go:44`](../../reference/adk-go/session/database/service.go#L44) |
-| `session.Event` | [`reference/adk-go/session/session.go:94`](../../reference/adk-go/session/session.go#L94) |
-| `session.EventActions.StateDelta` | [`reference/adk-go/session/session.go:236-238`](../../reference/adk-go/session/session.go#L236-L238) |
-| `agent.Context.State()` | [`reference/adk-go/agent/context.go:148`](../../reference/adk-go/agent/context.go#L148) |
-| `agent.Context.Actions()` | [`reference/adk-go/agent/context.go:159`](../../reference/adk-go/agent/context.go#L159) |
-| `launcher.Config.SessionService` | [`reference/adk-go/cmd/launcher/launcher.go:59`](../../reference/adk-go/cmd/launcher/launcher.go#L59) |
+| `session.Service` (interface) | [`session/service.go:25`](https://github.com/google/adk-go/blob/v2.1.0/session/service.go#L25) |
+| `session.InMemoryService` | [`session/service.go:35`](https://github.com/google/adk-go/blob/v2.1.0/session/service.go#L35) |
+| `database.NewSessionService` | [`session/database/service.go:44`](https://github.com/google/adk-go/blob/v2.1.0/session/database/service.go#L44) |
+| `session.Event` | [`session/session.go:94`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L94) |
+| `session.EventActions.StateDelta` | [`session/session.go:236-238`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L236-L238) |
+| `agent.Context.State()` | [`agent/context.go:148`](https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L148) |
+| `agent.Context.Actions()` | [`agent/context.go:159`](https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L159) |
+| `launcher.Config.SessionService` | [`cmd/launcher/launcher.go:59`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/launcher.go#L59) |
 
 Não existe pacote `session/inmemory` importável — é fácil chutar esse nome
 porque é o padrão de outros SDKs (e do adk-python). No adk-go,

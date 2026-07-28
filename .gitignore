@@ -27,5 +27,9 @@
 coverage.out
 *.test
 
+# Site estático gerado pelo MkDocs (`mkdocs build`). O que vai pro GitHub
+# Pages é publicado na branch gh-pages pelo workflow, nunca commitado aqui.
+/site/
+
 # Estado do superpowers SDD (scratch local)
 /.superpowers/

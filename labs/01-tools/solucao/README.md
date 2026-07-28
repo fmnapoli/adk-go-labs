@@ -107,7 +107,7 @@ request, misturar um "built-in tool" como `GoogleSearch` (que vira
 tipadas.
 
 O contorno, copiado de
-[`examples/tools/multipletools/main.go`](../../../reference/adk-go/examples/tools/multipletools/main.go):
+[`examples/tools/multipletools/main.go`](https://github.com/google/adk-go/blob/v2.1.0/examples/tools/multipletools/main.go):
 cada tipo de tool que não convive com o outro vira um sub-agente só dele, e
 o sub-agente é exposto ao root como `tool.Tool` via `agenttool.New(agent,
 nil)`. Cada sub-agente faz sua própria chamada ao Gemini com um único

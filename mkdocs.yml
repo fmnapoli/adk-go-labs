@@ -1,0 +1,112 @@
+site_name: "ADK Go Labs — Google Agent Development Kit para Go"
+site_description: "Trilha prática de 20 labs sobre o Google ADK para Go v2 (google.golang.org/adk/v2), de agentes simples a um sistema SRE completo"
+site_url: https://fmnapoli.github.io/adk-go-labs/
+repo_url: https://github.com/fmnapoli/adk-go-labs
+repo_name: fmnapoli/adk-go-labs
+edit_uri: ""
+
+# Os diretórios sob docs/labs/ são SYMLINKS para labs/. Os READMEs continuam
+# sendo a fonte de verdade, editados no lugar onde o aluno os lê ao clonar o
+# repo — o MkDocs só os inclui. Nada de conteúdo duplicado.
+#
+# Consequência: o site precisa ser buildado com os symlinks resolvidos, e é o
+# que o `mkdocs build` faz por padrão (segue links simbólicos dentro de docs/).
+
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: deep orange
+      toggle:
+        icon: material/brightness-7
+        name: Modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: deep orange
+      toggle:
+        icon: material/brightness-4
+        name: Modo claro
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - content.code.copy
+    - content.code.annotate
+    - search.highlight
+    - search.suggest
+    - toc.follow
+  icon:
+    repo: fontawesome/brands/github
+
+nav:
+  - Início: index.md
+  - "Módulo 1 — Fundamentos":
+      - "Lab 00 — Setup e quickstart": labs/00-setup/README.md
+      - "Lab 01 — Tools": labs/01-tools/README.md
+      - "Lab 02 — Instructions e structured output": labs/02-instructions-output/README.md
+  - "Módulo 2 — Estado, memória e conhecimento":
+      - "Lab 03 — Sessions e estado": labs/03-sessions-estado/README.md
+      - "Lab 04 — Memória de longo prazo": labs/04-memoria-longo-prazo/README.md
+      - "Lab 05 — RAG fundamentos (Qdrant)": labs/05-rag-fundamentos/README.md
+  - "Módulo 3 — Ponte":
+      - "Lab 06 — Workflow agents clássicos": labs/06-workflow-agents/README.md
+  - "Módulo 4 — Graph workflows":
+      - "Lab 07 — Graph workflow básico": labs/07-graph-basico/README.md
+      - "Lab 08 — Routing": labs/08-routing/README.md
+      - "Lab 09 — Fan-out / fan-in": labs/09-fanout-fanin/README.md
+      - "Lab 10 — Dynamic nodes": labs/10-dynamic-nodes/README.md
+      - "Lab 11 — Human-in-the-loop": labs/11-human-in-the-loop/README.md
+  - "Módulo 5 — RAG avançado":
+      - "Lab 12 — Hybrid search, reranking e avaliação": labs/12-rag-hibrido-avaliacao/README.md
+      - "Lab 13 — RAG agêntico como grafo": labs/13-rag-agentico-grafo/README.md
+  - "Módulo 6 — Produção":
+      - "Lab 14 — Resiliência e reflexão": labs/14-resiliencia-reflexao/README.md
+      - "Lab 15 — Guardrails": labs/15-guardrails/README.md
+      - "Lab 16 — Modos de agente e multi-agente": labs/16-modos-multiagente/README.md
+      - "Lab 17 — MCP": labs/17-mcp/README.md
+      - "Lab 18 — Telemetria": labs/18-telemetria/README.md
+  - "Módulo 7 — Capstone":
+      - "Lab 19 — Capstone SRE": labs/19-capstone-sre/README.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+# Os planos de implementação e relatórios do processo ficam em docs/superpowers/
+# — são artefatos de como o curso foi construído, não material do curso. Ficam
+# versionados e legíveis no repositório, mas fora do site.
+exclude_docs: |
+  superpowers/
+
+plugins:
+  - search:
+      lang: pt
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/fmnapoli/adk-go-labs

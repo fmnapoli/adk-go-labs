@@ -23,20 +23,20 @@ seja o `Mode` do agente chamado.
 
 | Símbolo | Onde |
 |---|---|
-| `llmagent.Mode`, `ModeUnset`/`ModeChat`/`ModeTask`/`ModeSingleTurn` | [`llmagent.go:336-360`](../../reference/adk-go/agent/llmagent/llmagent.go#L336-L360) |
-| `installTaskTools` (instala `finish_task` e as tools de despacho automaticamente) | [`llmagent.go:135-179`](../../reference/adk-go/agent/llmagent/llmagent.go#L135-L179) |
-| `agenttool.New(agent agent.Agent, cfg *Config)` | [`agent_tool.go:55`](../../reference/adk-go/tool/agenttool/agent_tool.go#L55) |
-| `isUntransferableMode` (exclui `ModeTask`/`ModeSingleTurn` de `transfer_to_agent`) | [`agent_transfer.go:226-236`](../../reference/adk-go/internal/llminternal/agent_transfer.go#L226-L236) |
-| `transferTargets` (constrói a lista de alvos válidos — usada tanto para o enum quanto para resolver a transferência de fato) | [`agent_transfer.go:185-221`](../../reference/adk-go/internal/llminternal/agent_transfer.go#L185-L221) |
-| `(*Flow).agentToRun` (RE-executa `transferTargets` depois que o modelo já chamou `transfer_to_agent`) | [`base_flow.go:944-956`](../../reference/adk-go/internal/llminternal/base_flow.go#L944-L956) |
-| `basicRequestProcessor` — `OutputSchema` pulado inteiro para `ModeTask` | [`basic_processor.go:53`](../../reference/adk-go/internal/llminternal/basic_processor.go#L53) |
-| `needOutputSchemaProcessor` — mesmo pulo, do lado do workaround `set_model_response` | [`outputschema_processor.go:98-109`](../../reference/adk-go/internal/llminternal/outputschema_processor.go#L98-L109) |
-| `ContentsRequestProcessor` — histórico completo vs. só o turno atual | [`contents_processor.go:57-58`](../../reference/adk-go/internal/llminternal/contents_processor.go#L57-L58) |
-| `identityRequestProcessor` — instrução de identidade, pulada só para `ModeSingleTurn` | [`identity_request_processor.go:29-37`](../../reference/adk-go/internal/llminternal/identity_request_processor.go#L29-L37) |
-| `NewFinishTaskTool` — `OutputSchema` vira os parâmetros de `finish_task` | [`finish_task_tool.go:45-92`](../../reference/adk-go/internal/workflowinternal/finish_task_tool.go#L45-L92) |
-| `NewSingleTurnTool` / `NewTaskAgentTool` (mecanismo interno por trás de `installTaskTools`) | [`single_turn_tool.go:36`](../../reference/adk-go/internal/workflowinternal/single_turn_tool.go#L36) / [`task_agent_tool.go:36`](../../reference/adk-go/internal/workflowinternal/task_agent_tool.go#L36) |
-| `Runner.findAgentToRun` (por que o sub-agente que respondeu por último continua ativo) | [`runner.go:706`](../../reference/adk-go/runner/runner.go#L706) |
-| root `LlmAgent` sem `Mode` explícito vira `ModeChat` à força | [`runner.go:210-218`](../../reference/adk-go/runner/runner.go#L210-L218) |
+| `llmagent.Mode`, `ModeUnset`/`ModeChat`/`ModeTask`/`ModeSingleTurn` | [`llmagent.go:336-360`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L336-L360) |
+| `installTaskTools` (instala `finish_task` e as tools de despacho automaticamente) | [`llmagent.go:135-179`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L135-L179) |
+| `agenttool.New(agent agent.Agent, cfg *Config)` | [`agent_tool.go:55`](https://github.com/google/adk-go/blob/v2.1.0/tool/agenttool/agent_tool.go#L55) |
+| `isUntransferableMode` (exclui `ModeTask`/`ModeSingleTurn` de `transfer_to_agent`) | [`agent_transfer.go:226-236`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/agent_transfer.go#L226-L236) |
+| `transferTargets` (constrói a lista de alvos válidos — usada tanto para o enum quanto para resolver a transferência de fato) | [`agent_transfer.go:185-221`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/agent_transfer.go#L185-L221) |
+| `(*Flow).agentToRun` (RE-executa `transferTargets` depois que o modelo já chamou `transfer_to_agent`) | [`base_flow.go:944-956`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/base_flow.go#L944-L956) |
+| `basicRequestProcessor` — `OutputSchema` pulado inteiro para `ModeTask` | [`basic_processor.go:53`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/basic_processor.go#L53) |
+| `needOutputSchemaProcessor` — mesmo pulo, do lado do workaround `set_model_response` | [`outputschema_processor.go:98-109`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/outputschema_processor.go#L98-L109) |
+| `ContentsRequestProcessor` — histórico completo vs. só o turno atual | [`contents_processor.go:57-58`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/contents_processor.go#L57-L58) |
+| `identityRequestProcessor` — instrução de identidade, pulada só para `ModeSingleTurn` | [`identity_request_processor.go:29-37`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/identity_request_processor.go#L29-L37) |
+| `NewFinishTaskTool` — `OutputSchema` vira os parâmetros de `finish_task` | [`finish_task_tool.go:45-92`](https://github.com/google/adk-go/blob/v2.1.0/internal/workflowinternal/finish_task_tool.go#L45-L92) |
+| `NewSingleTurnTool` / `NewTaskAgentTool` (mecanismo interno por trás de `installTaskTools`) | [`single_turn_tool.go:36`](https://github.com/google/adk-go/blob/v2.1.0/internal/workflowinternal/single_turn_tool.go#L36) / [`task_agent_tool.go:36`](https://github.com/google/adk-go/blob/v2.1.0/internal/workflowinternal/task_agent_tool.go#L36) |
+| `Runner.findAgentToRun` (por que o sub-agente que respondeu por último continua ativo) | [`runner.go:706`](https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L706) |
+| root `LlmAgent` sem `Mode` explícito vira `ModeChat` à força | [`runner.go:210-218`](https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L210-L218) |
 
 ## Teoria
 
@@ -88,11 +88,11 @@ ao rodar.
 E há um **terceiro** ponto, que é o que importa se você chegou aqui vindo
 dos Módulos 3 e 4: quando o mesmo `LlmAgent` com `Mode` não setado é
 embrulhado como **nó de grafo**, `newAgentNodeWithSchemasTyped`
-([`workflow/agent_node.go:52-55`](../../reference/adk-go/workflow/agent_node.go#L52-L55))
+([`workflow/agent_node.go:52-55`](https://github.com/google/adk-go/blob/v2.1.0/workflow/agent_node.go#L52-L55))
 o resolve para **`ModeSingleTurn`**, não `ModeChat`. É literalmente o que o
 doc comment do campo diz — *"Default value is ModeChat as a sub-agent,
 ModeSingleTurn as a node in a workflow"*
-([`llmagent.go:343`](../../reference/adk-go/agent/llmagent/llmagent.go#L343))
+([`llmagent.go:343`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L343))
 — e a consequência é observável: como nó de grafo, o mesmo agente perde a
 instrução de identidade (`identity_request_processor.go:29-37`) e o
 histórico de conversa (`contents_processor.go:57-58`).

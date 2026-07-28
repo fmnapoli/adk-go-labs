@@ -9,7 +9,7 @@ rode Y; senão, rode Z" — as três formas sempre rodam **toda** a
 (topologia explícita como `[]workflow.Edge`) mas ainda como uma corrente
 linear: `Start → parse → enrich → render`, sem bifurcação. `workflow.Edge`
 já tinha um campo `Route` desde o Lab 07
-([`workflow.go:118`](../../reference/adk-go/workflow/workflow.go#L118)) —
+([`workflow.go:118`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L118)) —
 só não era usado. Este lab finalmente pluga essa peça.
 
 O padrão central é **LLM-as-router**: um nó classifica a entrada — com uma
@@ -28,25 +28,25 @@ não-determinismo do LLM a exatamente uma decisão visível em
 
 | Símbolo | Onde |
 |---|---|
-| `Route` (interface) | [`reference/adk-go/workflow/workflow.go:62`](../../reference/adk-go/workflow/workflow.go#L62) |
-| `Event.Routes []string` — o que os nós classificadores escrevem | [`reference/adk-go/session/session.go:126`](../../reference/adk-go/session/session.go#L126) |
-| `StringRoute` | [`reference/adk-go/workflow/workflow.go:76`](../../reference/adk-go/workflow/workflow.go#L76) |
-| `IntRoute` | [`reference/adk-go/workflow/workflow.go:83`](../../reference/adk-go/workflow/workflow.go#L83) |
-| `BoolRoute` | [`reference/adk-go/workflow/workflow.go:90`](../../reference/adk-go/workflow/workflow.go#L90) |
-| `MultiRoute[T comparable]` | [`reference/adk-go/workflow/workflow.go:97`](../../reference/adk-go/workflow/workflow.go#L97) |
-| `Default` — a rota que casa quando nenhuma outra bate | [`reference/adk-go/workflow/workflow.go:109`](../../reference/adk-go/workflow/workflow.go#L109) |
-| `(*EdgeBuilder).AddRoute(from, to, route)` | [`reference/adk-go/workflow/edgebuilder.go:36`](../../reference/adk-go/workflow/edgebuilder.go#L36) |
-| `(*EdgeBuilder).AddRoutes(from, map[string]Node)` | [`reference/adk-go/workflow/edgebuilder.go:58`](../../reference/adk-go/workflow/edgebuilder.go#L58) |
-| `EmittingFunctionFn[IN, OUT]` — assinatura com `emit` | [`reference/adk-go/workflow/function_node.go:41`](../../reference/adk-go/workflow/function_node.go#L41) |
-| `NewEmittingFunctionNode[IN, OUT](name, fn, cfg)` | [`reference/adk-go/workflow/function_node.go:91`](../../reference/adk-go/workflow/function_node.go#L91) |
-| `NewAgentNode(a agent.Agent, cfg) (*AgentNode, error)` | [`reference/adk-go/workflow/agent_node.go:86`](../../reference/adk-go/workflow/agent_node.go#L86) |
-| `findSuccessors` — o que acontece sem rota casada e sem `Default` | [`reference/adk-go/workflow/scheduler.go:895-909`](../../reference/adk-go/workflow/scheduler.go#L895-L909) |
-| `llmagent.Config.OutputSchema *genai.Schema` | [`reference/adk-go/agent/llmagent/llmagent.go:311`](../../reference/adk-go/agent/llmagent/llmagent.go#L311) |
+| `Route` (interface) | [`workflow/workflow.go:62`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L62) |
+| `Event.Routes []string` — o que os nós classificadores escrevem | [`session/session.go:126`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L126) |
+| `StringRoute` | [`workflow/workflow.go:76`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L76) |
+| `IntRoute` | [`workflow/workflow.go:83`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L83) |
+| `BoolRoute` | [`workflow/workflow.go:90`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L90) |
+| `MultiRoute[T comparable]` | [`workflow/workflow.go:97`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L97) |
+| `Default` — a rota que casa quando nenhuma outra bate | [`workflow/workflow.go:109`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L109) |
+| `(*EdgeBuilder).AddRoute(from, to, route)` | [`workflow/edgebuilder.go:36`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L36) |
+| `(*EdgeBuilder).AddRoutes(from, map[string]Node)` | [`workflow/edgebuilder.go:58`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L58) |
+| `EmittingFunctionFn[IN, OUT]` — assinatura com `emit` | [`workflow/function_node.go:41`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L41) |
+| `NewEmittingFunctionNode[IN, OUT](name, fn, cfg)` | [`workflow/function_node.go:91`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L91) |
+| `NewAgentNode(a agent.Agent, cfg) (*AgentNode, error)` | [`workflow/agent_node.go:86`](https://github.com/google/adk-go/blob/v2.1.0/workflow/agent_node.go#L86) |
+| `findSuccessors` — o que acontece sem rota casada e sem `Default` | [`workflow/scheduler.go:895-909`](https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L895-L909) |
+| `llmagent.Config.OutputSchema *genai.Schema` | [`agent/llmagent/llmagent.go:311`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L311) |
 | `classify` / `RoutePage`/`RouteTicket`/`RouteIgnore` (fixture **deste lab**) | [`triage.go:81`](triage.go#L81), [`triage.go:45-49`](triage.go#L45-L49) |
 
 - `AddRoutes` é açúcar só para `StringRoute`: cada chave do
   `map[string]Node` vira `StringRoute(chave)` por baixo
-  ([`edgebuilder.go:58-63`](../../reference/adk-go/workflow/edgebuilder.go#L58-L63)).
+  ([`edgebuilder.go:58-63`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L58-L63)).
   Para rotear por `IntRoute` ou `BoolRoute` não existe atalho equivalente —
   usa-se `AddRoute` diretamente, uma aresta de cada vez, como o Exercício 3
   deste lab faz.
@@ -67,7 +67,7 @@ não-determinismo do LLM a exatamente uma decisão visível em
 `StringRoute`, `IntRoute` e `BoolRoute` são só um `type` sobre um valor
 primitivo (`string`, `int`, `bool`) com um método `Matches`; todos os três
 delegam para o mesmo `matchRoute` interno
-([`workflow.go:66-73`](../../reference/adk-go/workflow/workflow.go#L66-L73)),
+([`workflow.go:66-73`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L66-L73)),
 que percorre `event.Routes` procurando uma string igual a
 `fmt.Sprint(valorDaRoute)`. Isso explica por que `IntRoute(3)` casa contra
 `Event.Routes = []string{"3"}` — a comparação é sempre por string, mesmo
@@ -128,7 +128,7 @@ da API: com `OutputSchema` setado, o ADK já entrega a resposta do modelo
 **decodificada** — `AgentNode`'s output chega como `map[string]any`, não
 como a string JSON crua
 (`llmagent.ProcessLLMAgentOutput`,
-[`llm_agent_wrapper.go:174-226`](../../reference/adk-go/agent/llmagent/llm_agent_wrapper.go#L174-L226),
+[`llm_agent_wrapper.go:174-226`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llm_agent_wrapper.go#L174-L226),
 grava `ev.Output = parsed` antes do `AgentNode` sequer rodar). A primeira
 versão de `parseClassifierOutput` assumia uma string e sempre caía no
 fallback `Default`; um `fmt.Fprintln(os.Stderr, ...)` temporário dentro do
@@ -140,7 +140,7 @@ fallback defensivo.
 ### `AddRoutes` só para `StringRoute`
 
 `(*EdgeBuilder).AddRoutes(from, map[string]Node)`
-([`edgebuilder.go:58-63`](../../reference/adk-go/workflow/edgebuilder.go#L58-L63))
+([`edgebuilder.go:58-63`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L58-L63))
 existe só para o caso comum — várias `StringRoute` saindo do mesmo nó — e
 internamente é só um loop chamando `AddRoute(from, to, StringRoute(chave))`
 para cada entrada do mapa. Não existe `AddRoutes` equivalente para

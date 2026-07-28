@@ -17,13 +17,13 @@ PostgreSQL + pgvector sem mudar uma linha do agente que o consome
 
 | Símbolo | Onde |
 |---|---|
-| `tool.Tool` (interface: `Name`/`Description`/`IsLongRunning`) | [`reference/adk-go/tool/tool.go:38`](../../reference/adk-go/tool/tool.go#L38) |
-| `functiontool.New[TArgs, TResults]` | [`reference/adk-go/tool/functiontool/function.go:79`](../../reference/adk-go/tool/functiontool/function.go#L79) |
-| `functiontool.Config` | [`reference/adk-go/tool/functiontool/function.go:37`](../../reference/adk-go/tool/functiontool/function.go#L37) |
-| `agent.Context` (interface; embute `context.Context`) | [`reference/adk-go/agent/context.go:142`](../../reference/adk-go/agent/context.go#L142) |
-| `llmagent.New` / `llmagent.Config` | [`reference/adk-go/agent/llmagent/llmagent.go:35`](../../reference/adk-go/agent/llmagent/llmagent.go#L35) |
-| `launcher.Config` | [`reference/adk-go/cmd/launcher/launcher.go:58`](../../reference/adk-go/cmd/launcher/launcher.go#L58) |
-| `full.NewLauncher` | [`reference/adk-go/cmd/launcher/full/full.go:31`](../../reference/adk-go/cmd/launcher/full/full.go#L31) |
+| `tool.Tool` (interface: `Name`/`Description`/`IsLongRunning`) | [`tool/tool.go:38`](https://github.com/google/adk-go/blob/v2.1.0/tool/tool.go#L38) |
+| `functiontool.New[TArgs, TResults]` | [`tool/functiontool/function.go:79`](https://github.com/google/adk-go/blob/v2.1.0/tool/functiontool/function.go#L79) |
+| `functiontool.Config` | [`tool/functiontool/function.go:37`](https://github.com/google/adk-go/blob/v2.1.0/tool/functiontool/function.go#L37) |
+| `agent.Context` (interface; embute `context.Context`) | [`agent/context.go:142`](https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L142) |
+| `llmagent.New` / `llmagent.Config` | [`agent/llmagent/llmagent.go:35`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L35) |
+| `launcher.Config` | [`cmd/launcher/launcher.go:58`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/launcher.go#L58) |
+| `full.NewLauncher` | [`cmd/launcher/full/full.go:31`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/full/full.go#L31) |
 | `rag.Retriever` / `rag.Ingester` (interfaces **do lab**, não do ADK) | [`rag/retriever.go:21`](rag/retriever.go#L21) |
 | `rag.RetrieverContract` (bateria de testes que qualquer `Retriever` deve passar) | [`rag/contract.go`](rag/contract.go) |
 | `rag.Chunker` / `rag.NewFixedSizeChunker` / `rag.NewSectionChunker` | [`rag/chunk.go:30`](rag/chunk.go#L30) |

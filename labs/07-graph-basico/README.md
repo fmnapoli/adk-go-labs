@@ -18,20 +18,20 @@ ver `nodes_test.go`.
 
 | Símbolo | Onde |
 |---|---|
-| `NewFunctionNode[IN, OUT any](name, fn, cfg)` | [`reference/adk-go/workflow/function_node.go:61`](../../reference/adk-go/workflow/function_node.go#L61) |
-| `Chain(nodes ...Node) []Edge` | [`reference/adk-go/workflow/edgebuilder.go:71`](../../reference/adk-go/workflow/edgebuilder.go#L71) |
-| `(*EdgeBuilder).Add(from, to Node) *EdgeBuilder` | [`reference/adk-go/workflow/edgebuilder.go:28`](../../reference/adk-go/workflow/edgebuilder.go#L28) |
-| `Node` (a interface que todo nó — inclusive `Start` — implementa) | [`reference/adk-go/workflow/workflow.go:33`](../../reference/adk-go/workflow/workflow.go#L33) |
-| `Edge{From, To, Route}` | [`reference/adk-go/workflow/workflow.go:118`](../../reference/adk-go/workflow/workflow.go#L118) |
-| `var Start Node` — sentinela de entrada | [`reference/adk-go/workflow/workflow.go:125`](../../reference/adk-go/workflow/workflow.go#L125) |
-| `workflowagent.Config` | [`reference/adk-go/agent/workflowagent/workflow.go:32`](../../reference/adk-go/agent/workflowagent/workflow.go#L32) |
-| `workflowagent.New(cfg Config) (agent.Agent, error)` | [`reference/adk-go/agent/workflowagent/workflow.go:47`](../../reference/adk-go/agent/workflowagent/workflow.go#L47) |
-| `workflow.NodeConfig` | [`reference/adk-go/workflow/config.go:55`](../../reference/adk-go/workflow/config.go#L55) |
-| `userInput` — como o texto do usuário vira o input de `Start` | [`reference/adk-go/workflow/workflow.go:327-339`](../../reference/adk-go/workflow/workflow.go#L327-L339) |
-| `runner.NewInMemory(appName, agent.Agent) (*Runner, error)` | [`reference/adk-go/runner/runner.go:129`](../../reference/adk-go/runner/runner.go#L129) |
-| `(*Runner).Run(ctx, userID, sessionID, msg, cfg) iter.Seq2[*session.Event, error]` | [`reference/adk-go/runner/runner.go:181`](../../reference/adk-go/runner/runner.go#L181) |
-| type-assertion + fallback JSON na entrada de um `FunctionNode` (onde o Exercício 3 realmente estoura) | [`reference/adk-go/workflow/function_node.go:251-260`](../../reference/adk-go/workflow/function_node.go#L251-L260) |
-| `validateStaticSchemas` — só compara schemas quando os dois lados de uma edge declaram um | [`reference/adk-go/workflow/validation.go:487-503`](../../reference/adk-go/workflow/validation.go#L487-L503) |
+| `NewFunctionNode[IN, OUT any](name, fn, cfg)` | [`workflow/function_node.go:61`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L61) |
+| `Chain(nodes ...Node) []Edge` | [`workflow/edgebuilder.go:71`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L71) |
+| `(*EdgeBuilder).Add(from, to Node) *EdgeBuilder` | [`workflow/edgebuilder.go:28`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L28) |
+| `Node` (a interface que todo nó — inclusive `Start` — implementa) | [`workflow/workflow.go:33`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L33) |
+| `Edge{From, To, Route}` | [`workflow/workflow.go:118`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L118) |
+| `var Start Node` — sentinela de entrada | [`workflow/workflow.go:125`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L125) |
+| `workflowagent.Config` | [`agent/workflowagent/workflow.go:32`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L32) |
+| `workflowagent.New(cfg Config) (agent.Agent, error)` | [`agent/workflowagent/workflow.go:47`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L47) |
+| `workflow.NodeConfig` | [`workflow/config.go:55`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L55) |
+| `userInput` — como o texto do usuário vira o input de `Start` | [`workflow/workflow.go:327-339`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L327-L339) |
+| `runner.NewInMemory(appName, agent.Agent) (*Runner, error)` | [`runner/runner.go:129`](https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L129) |
+| `(*Runner).Run(ctx, userID, sessionID, msg, cfg) iter.Seq2[*session.Event, error]` | [`runner/runner.go:181`](https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L181) |
+| type-assertion + fallback JSON na entrada de um `FunctionNode` (onde o Exercício 3 realmente estoura) | [`workflow/function_node.go:251-260`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L251-L260) |
+| `validateStaticSchemas` — só compara schemas quando os dois lados de uma edge declaram um | [`workflow/validation.go:487-503`](https://github.com/google/adk-go/blob/v2.1.0/workflow/validation.go#L487-L503) |
 | `Alert` / `Enriched` / `parseAlert` / `enrich` / `render` (fixture **deste lab**, não do ADK) | [`nodes.go:13`](nodes.go#L13), [`nodes.go:21`](nodes.go#L21), [`nodes.go:51`](nodes.go#L51), [`nodes.go:88`](nodes.go#L88), [`nodes.go:95`](nodes.go#L95) |
 
 - `workflowagent.Config.Edges` é literalmente um `[]workflow.Edge` — não
@@ -262,7 +262,7 @@ completo.
    para os detalhes linha a linha.
 
    **E como fazer o grafo recusar isso na construção?** Trocando o
-   construtor. [`NewFunctionNodeWithSchema`](../../reference/adk-go/workflow/function_node.go#L66)
+   construtor. [`NewFunctionNodeWithSchema`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L66)
    recebe `inputSchema, outputSchema *jsonschema.Schema` explícitos; com os
    dois lados de uma edge declarando schema, `validateStaticSchemas` deixa
    de pular a comparação e o mismatch vira erro de `workflowagent.New`, não

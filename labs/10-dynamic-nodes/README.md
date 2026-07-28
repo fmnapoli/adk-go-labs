@@ -29,18 +29,18 @@ para eliminá-lo.
 
 | Símbolo | Onde |
 |---|---|
-| `NewDynamicNode[IN, OUT any](name, fn, cfg) Node` | [`reference/adk-go/workflow/dynamic_node.go:48`](../../reference/adk-go/workflow/dynamic_node.go#L48) |
-| `DynamicFn[IN, OUT]` | [`reference/adk-go/workflow/dynamic_node.go:34`](../../reference/adk-go/workflow/dynamic_node.go#L34) |
-| `RunNode[OUT any](ctx, child, input, opts...) (OUT, error)` | [`reference/adk-go/workflow/run_node.go:126`](../../reference/adk-go/workflow/run_node.go#L126) |
-| `WithRunID(id string)` | [`reference/adk-go/workflow/run_node.go:45`](../../reference/adk-go/workflow/run_node.go#L45) |
-| `WithUseSubBranch()` | [`reference/adk-go/workflow/run_node.go:61`](../../reference/adk-go/workflow/run_node.go#L61) |
-| `WithIsolationScope(scope string)` | [`reference/adk-go/workflow/run_node.go:91`](../../reference/adk-go/workflow/run_node.go#L91) |
-| `WithOverrideBranch` / `WithUseAsOutput` / `WithRaiseOnWait` (não usadas neste lab) | [`run_node.go:84`](../../reference/adk-go/workflow/run_node.go#L84) / [`:69`](../../reference/adk-go/workflow/run_node.go#L69) / [`:111`](../../reference/adk-go/workflow/run_node.go#L111) |
-| `(*dynamicSubScheduler).resolveRunID` — o contador automático por nome de filho | [`reference/adk-go/workflow/dynamic_scheduler.go:457`](../../reference/adk-go/workflow/dynamic_scheduler.go#L457) |
-| `(*dynamicSubScheduler).rehydrateCache` — por que um retry pode colidir | [`reference/adk-go/workflow/dynamic_scheduler.go:160`](../../reference/adk-go/workflow/dynamic_scheduler.go#L160) |
-| `deriveChildBranch` / `deriveSubBranch` | [`reference/adk-go/workflow/branch.go:60`](../../reference/adk-go/workflow/branch.go#L60) / [`:39`](../../reference/adk-go/workflow/branch.go#L39) |
-| `Event.IsolationScope` / `Context.IsolationScope()` | [`reference/adk-go/session/session.go:115`](../../reference/adk-go/session/session.go#L115), [`reference/adk-go/agent/context.go:93`](../../reference/adk-go/agent/context.go#L93) |
-| `NodeConfig.RetryConfig` | [`reference/adk-go/workflow/config.go:78`](../../reference/adk-go/workflow/config.go#L78) |
+| `NewDynamicNode[IN, OUT any](name, fn, cfg) Node` | [`workflow/dynamic_node.go:48`](https://github.com/google/adk-go/blob/v2.1.0/workflow/dynamic_node.go#L48) |
+| `DynamicFn[IN, OUT]` | [`workflow/dynamic_node.go:34`](https://github.com/google/adk-go/blob/v2.1.0/workflow/dynamic_node.go#L34) |
+| `RunNode[OUT any](ctx, child, input, opts...) (OUT, error)` | [`workflow/run_node.go:126`](https://github.com/google/adk-go/blob/v2.1.0/workflow/run_node.go#L126) |
+| `WithRunID(id string)` | [`workflow/run_node.go:45`](https://github.com/google/adk-go/blob/v2.1.0/workflow/run_node.go#L45) |
+| `WithUseSubBranch()` | [`workflow/run_node.go:61`](https://github.com/google/adk-go/blob/v2.1.0/workflow/run_node.go#L61) |
+| `WithIsolationScope(scope string)` | [`workflow/run_node.go:91`](https://github.com/google/adk-go/blob/v2.1.0/workflow/run_node.go#L91) |
+| `WithOverrideBranch` / `WithUseAsOutput` / `WithRaiseOnWait` (não usadas neste lab) | [`run_node.go:84`](https://github.com/google/adk-go/blob/v2.1.0/workflow/run_node.go#L84) / [`:69`](https://github.com/google/adk-go/blob/v2.1.0/workflow/run_node.go#L69) / [`:111`](https://github.com/google/adk-go/blob/v2.1.0/workflow/run_node.go#L111) |
+| `(*dynamicSubScheduler).resolveRunID` — o contador automático por nome de filho | [`workflow/dynamic_scheduler.go:457`](https://github.com/google/adk-go/blob/v2.1.0/workflow/dynamic_scheduler.go#L457) |
+| `(*dynamicSubScheduler).rehydrateCache` — por que um retry pode colidir | [`workflow/dynamic_scheduler.go:160`](https://github.com/google/adk-go/blob/v2.1.0/workflow/dynamic_scheduler.go#L160) |
+| `deriveChildBranch` / `deriveSubBranch` | [`workflow/branch.go:60`](https://github.com/google/adk-go/blob/v2.1.0/workflow/branch.go#L60) / [`:39`](https://github.com/google/adk-go/blob/v2.1.0/workflow/branch.go#L39) |
+| `Event.IsolationScope` / `Context.IsolationScope()` | [`session/session.go:115`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L115), [`agent/context.go:93`](https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L93) |
+| `NodeConfig.RetryConfig` | [`workflow/config.go:78`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L78) |
 | `planSteps` / `Step` / `StepResult` (fixture **deste lab**) | [`plan.go`](plan.go) |
 
 - `NewDynamicNode` devolve `Node` — uma interface — não `*dynamicNode`; o
@@ -140,7 +140,7 @@ histórico da MESMA `invocation_id` e repovoa o cache de resultados por
 `childPath`. Sem `WithRunID`, a segunda ativação recebe de novo runID
 `"1"` para o mesmo nome de filho — o MESMO `childPath` que a primeira
 ativação já preencheu — e
-[`dynamic_scheduler.go:251-254`](../../reference/adk-go/workflow/dynamic_scheduler.go#L251-L254)
+[`dynamic_scheduler.go:251-254`](https://github.com/google/adk-go/blob/v2.1.0/workflow/dynamic_scheduler.go#L251-L254)
 ("Cached (WithRunID replay): the child already ran, so publish its
 output for the delegation immediately") devolve o valor antigo **sem
 rodar o filho de novo**.
@@ -206,7 +206,7 @@ sub-branch próprio.
 
 `WithIsolationScope` não deriva nada — atribui o valor **literal** que
 você passar (`"auth-gateway"`, o nome do serviço), comparado por
-**igualdade exata** ([`Event.IsolationScope`](../../reference/adk-go/session/session.go#L111-L115):
+**igualdade exata** ([`Event.IsolationScope`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L111-L115):
 "restricts which agent contexts include this event in LLM prompt
 history: an event is visible only when event.IsolationScope equals the
 agent's isolation scope (exact match; empty sees only empty)" — ao

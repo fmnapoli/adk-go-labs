@@ -15,15 +15,15 @@ resolve.
 
 | Símbolo | Onde |
 |---|---|
-| `functiontool.Config` | [`reference/adk-go/tool/functiontool/function.go:37`](../../reference/adk-go/tool/functiontool/function.go#L37) |
-| `functiontool.Func` | [`reference/adk-go/tool/functiontool/function.go:72`](../../reference/adk-go/tool/functiontool/function.go#L72) |
-| `functiontool.New` | [`reference/adk-go/tool/functiontool/function.go:79`](../../reference/adk-go/tool/functiontool/function.go#L79) |
-| `tool.Tool` (interface) | [`reference/adk-go/tool/tool.go:38`](../../reference/adk-go/tool/tool.go#L38) |
-| `geminitool.GoogleSearch` | [`reference/adk-go/tool/geminitool/google_search.go:28`](../../reference/adk-go/tool/geminitool/google_search.go#L28) |
-| `agenttool.New` | [`reference/adk-go/tool/agenttool/agent_tool.go:55`](../../reference/adk-go/tool/agenttool/agent_tool.go#L55) |
+| `functiontool.Config` | [`tool/functiontool/function.go:37`](https://github.com/google/adk-go/blob/v2.1.0/tool/functiontool/function.go#L37) |
+| `functiontool.Func` | [`tool/functiontool/function.go:72`](https://github.com/google/adk-go/blob/v2.1.0/tool/functiontool/function.go#L72) |
+| `functiontool.New` | [`tool/functiontool/function.go:79`](https://github.com/google/adk-go/blob/v2.1.0/tool/functiontool/function.go#L79) |
+| `tool.Tool` (interface) | [`tool/tool.go:38`](https://github.com/google/adk-go/blob/v2.1.0/tool/tool.go#L38) |
+| `geminitool.GoogleSearch` | [`tool/geminitool/google_search.go:28`](https://github.com/google/adk-go/blob/v2.1.0/tool/geminitool/google_search.go#L28) |
+| `agenttool.New` | [`tool/agenttool/agent_tool.go:55`](https://github.com/google/adk-go/blob/v2.1.0/tool/agenttool/agent_tool.go#L55) |
 
 Exemplo oficial que resolve o mesmo problema do exercício 3:
-[`reference/adk-go/examples/tools/multipletools/main.go`](../../reference/adk-go/examples/tools/multipletools/main.go).
+[`examples/tools/multipletools/main.go`](https://github.com/google/adk-go/blob/v2.1.0/examples/tools/multipletools/main.go).
 
 ## Teoria
 

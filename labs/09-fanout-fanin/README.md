@@ -21,24 +21,24 @@ paralelismo grátis" que este lab tem para oferecer.
 
 | Símbolo | Onde |
 |---|---|
-| `(*EdgeBuilder).AddFanOut(from, to...)` | [`reference/adk-go/workflow/edgebuilder.go:42`](../../reference/adk-go/workflow/edgebuilder.go#L42) |
-| `(*EdgeBuilder).AddFanIn(to, from...)` | [`reference/adk-go/workflow/edgebuilder.go:50`](../../reference/adk-go/workflow/edgebuilder.go#L50) |
-| `JoinNode` (struct) | [`reference/adk-go/workflow/join_node.go:37`](../../reference/adk-go/workflow/join_node.go#L37) |
-| `NewJoinNode(name)` | [`reference/adk-go/workflow/join_node.go:42`](../../reference/adk-go/workflow/join_node.go#L42) |
-| `(*JoinNode).Run` — o `map[string]any` chaveado por nó predecessor | [`reference/adk-go/workflow/join_node.go:27-31`](../../reference/adk-go/workflow/join_node.go#L27-L31), [`:60`](../../reference/adk-go/workflow/join_node.go#L60) |
-| `validateFanIn` — por que fan-out sem `JoinNode` nem chega a rodar | [`reference/adk-go/workflow/validation.go:369`](../../reference/adk-go/workflow/validation.go#L369) |
-| `ErrUnsupportedFanIn` | [`reference/adk-go/workflow/validation.go:61-65`](../../reference/adk-go/workflow/validation.go#L61-L65) |
-| `WithMaxConcurrency(n)` — `workflow.Option` | [`reference/adk-go/workflow/workflow.go:198`](../../reference/adk-go/workflow/workflow.go#L198) |
-| `workflow.New(name, edges, opts...)` | [`reference/adk-go/workflow/workflow.go:230`](../../reference/adk-go/workflow/workflow.go#L230) |
-| `(*Workflow).Run(agent.InvocationContext)` | [`reference/adk-go/workflow/workflow.go:281`](../../reference/adk-go/workflow/workflow.go#L281) |
-| `agent.Config.Run` — mesma assinatura de `(*Workflow).Run` | [`reference/adk-go/agent/agent.go:99`](../../reference/adk-go/agent/agent.go#L99) |
-| `workflowagent.Config` — sem campo de `workflow.Option` | [`reference/adk-go/agent/workflowagent/workflow.go:32-39`](../../reference/adk-go/agent/workflowagent/workflow.go#L32-L39) |
-| `workflowagent.New` chamando `workflow.New` sem variádicos | [`reference/adk-go/agent/workflowagent/workflow.go:48`](../../reference/adk-go/agent/workflowagent/workflow.go#L48) |
-| `deriveSubBranch` / `commonBranchPrefix` | [`reference/adk-go/workflow/branch.go:39`](../../reference/adk-go/workflow/branch.go#L39), [`:84`](../../reference/adk-go/workflow/branch.go#L84) |
-| `findSuccessors` — derivação de `Branch` no fan-out | [`reference/adk-go/workflow/scheduler.go:913-925`](../../reference/adk-go/workflow/scheduler.go#L913-L925) |
-| `Event.Branch` | [`reference/adk-go/session/session.go:110`](../../reference/adk-go/session/session.go#L110) |
-| `Event.IsolationScope` / `Context.IsolationScope()` | [`reference/adk-go/session/session.go:115`](../../reference/adk-go/session/session.go#L115), [`reference/adk-go/agent/context.go:93`](../../reference/adk-go/agent/context.go#L93) |
-| `NodeConfig.ParallelWorker` — fan-out sobre uma lista em runtime (Lab 10, não usado aqui) | [`reference/adk-go/workflow/config.go:59`](../../reference/adk-go/workflow/config.go#L59) |
+| `(*EdgeBuilder).AddFanOut(from, to...)` | [`workflow/edgebuilder.go:42`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L42) |
+| `(*EdgeBuilder).AddFanIn(to, from...)` | [`workflow/edgebuilder.go:50`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L50) |
+| `JoinNode` (struct) | [`workflow/join_node.go:37`](https://github.com/google/adk-go/blob/v2.1.0/workflow/join_node.go#L37) |
+| `NewJoinNode(name)` | [`workflow/join_node.go:42`](https://github.com/google/adk-go/blob/v2.1.0/workflow/join_node.go#L42) |
+| `(*JoinNode).Run` — o `map[string]any` chaveado por nó predecessor | [`workflow/join_node.go:27-31`](https://github.com/google/adk-go/blob/v2.1.0/workflow/join_node.go#L27-L31), [`:60`](https://github.com/google/adk-go/blob/v2.1.0/workflow/join_node.go#L60) |
+| `validateFanIn` — por que fan-out sem `JoinNode` nem chega a rodar | [`workflow/validation.go:369`](https://github.com/google/adk-go/blob/v2.1.0/workflow/validation.go#L369) |
+| `ErrUnsupportedFanIn` | [`workflow/validation.go:61-65`](https://github.com/google/adk-go/blob/v2.1.0/workflow/validation.go#L61-L65) |
+| `WithMaxConcurrency(n)` — `workflow.Option` | [`workflow/workflow.go:198`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L198) |
+| `workflow.New(name, edges, opts...)` | [`workflow/workflow.go:230`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L230) |
+| `(*Workflow).Run(agent.InvocationContext)` | [`workflow/workflow.go:281`](https://github.com/google/adk-go/blob/v2.1.0/workflow/workflow.go#L281) |
+| `agent.Config.Run` — mesma assinatura de `(*Workflow).Run` | [`agent/agent.go:99`](https://github.com/google/adk-go/blob/v2.1.0/agent/agent.go#L99) |
+| `workflowagent.Config` — sem campo de `workflow.Option` | [`agent/workflowagent/workflow.go:32-39`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L32-L39) |
+| `workflowagent.New` chamando `workflow.New` sem variádicos | [`agent/workflowagent/workflow.go:48`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L48) |
+| `deriveSubBranch` / `commonBranchPrefix` | [`workflow/branch.go:39`](https://github.com/google/adk-go/blob/v2.1.0/workflow/branch.go#L39), [`:84`](https://github.com/google/adk-go/blob/v2.1.0/workflow/branch.go#L84) |
+| `findSuccessors` — derivação de `Branch` no fan-out | [`workflow/scheduler.go:913-925`](https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L913-L925) |
+| `Event.Branch` | [`session/session.go:110`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L110) |
+| `Event.IsolationScope` / `Context.IsolationScope()` | [`session/session.go:115`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L115), [`agent/context.go:93`](https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L93) |
+| `NodeConfig.ParallelWorker` — fan-out sobre uma lista em runtime (Lab 10, não usado aqui) | [`workflow/config.go:59`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L59) |
 | `merge` / `investigateMetrics`/`Deploys`/`Dependencies` (fixture **deste lab**) | [`investigators.go`](investigators.go) |
 
 - `AddFanOut`/`AddFanIn` são açúcar simétrico sobre `Add`: o primeiro
@@ -84,9 +84,9 @@ histórico entre ramos" abaixo).
 A pergunta que este lab pedia para verificar antes de escrever qualquer
 código: qual é o tipo concreto do input agregado que o sucessor de um
 `JoinNode` recebe? Lendo
-[`join_node.go`](../../reference/adk-go/workflow/join_node.go) inteiro
+[`join_node.go`](https://github.com/google/adk-go/blob/v2.1.0/workflow/join_node.go) inteiro
 (90 linhas) mais
-[`examples/workflow/complex/main.go`](../../reference/adk-go/examples/workflow/complex/main.go):
+[`examples/workflow/complex/main.go`](https://github.com/google/adk-go/blob/v2.1.0/examples/workflow/complex/main.go):
 é sempre um **`map[string]any`, chaveado pelo nome do nó predecessor**. O
 comentário de `JoinNode` (`join_node.go:27-31`) é explícito: "activated
 exactly once, after every predecessor declared by the graph edges has
@@ -119,7 +119,7 @@ variádicos**. Não existe forma de `workflowagent.Config` repassar
 
 Só que existe um caminho real, e ele já é usado em código do próprio ADK
 (não uma invenção deste lab):
-[`internal/configurable/configurable_workflow.go:101-112`](../../reference/adk-go/internal/configurable/configurable_workflow.go#L101-L112)
+[`internal/configurable/configurable_workflow.go:101-112`](https://github.com/google/adk-go/blob/v2.1.0/internal/configurable/configurable_workflow.go#L101-L112)
 constrói `workflow.New(cfg.Name, edges,
 workflow.WithMaxConcurrency(cfg.MaxConcurrency))` diretamente e envelopa o
 resultado com `agent.New(agent.Config{..., Run: wf.Run})` em vez de

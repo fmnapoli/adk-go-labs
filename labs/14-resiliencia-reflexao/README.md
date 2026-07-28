@@ -26,27 +26,27 @@ inteiramente testável como asserção determinística. Só a metade
 
 | Símbolo | Onde |
 |---|---|
-| `workflow.NodeConfig` (struct) / campo `RetryConfig` / campo `Timeout` | [`reference/adk-go/workflow/config.go:55`](../../reference/adk-go/workflow/config.go#L55) / [`:78`](../../reference/adk-go/workflow/config.go#L78) / [`:84`](../../reference/adk-go/workflow/config.go#L84) |
-| `workflow.RetryConfig` (struct) | [`reference/adk-go/workflow/config.go:110`](../../reference/adk-go/workflow/config.go#L110) |
-| `workflow.DefaultRetryConfig()` | [`reference/adk-go/workflow/config.go:44`](../../reference/adk-go/workflow/config.go#L44) |
-| `workflow.CalculateDelay(cfg, failedAttempts)` | [`reference/adk-go/workflow/retry.go:24`](../../reference/adk-go/workflow/retry.go#L24) |
-| `workflow.ShouldRetry(cfg, err, failedAttempts)` | [`reference/adk-go/workflow/retry.go:59`](../../reference/adk-go/workflow/retry.go#L59) |
-| `(*scheduler).handleCompletion` — o ponto que lê `ShouldRetry`/`CalculateDelay` e agenda o retry | [`reference/adk-go/workflow/scheduler.go:796-816`](../../reference/adk-go/workflow/scheduler.go#L796-L816) |
-| `(*scheduler).startNode` — onde `cfg.Timeout` vira `context.WithTimeout` por ativação | [`reference/adk-go/workflow/scheduler.go:389-392`](../../reference/adk-go/workflow/scheduler.go#L389-L392) |
-| `retryandreflect.New(opts ...PluginOption)` | [`reference/adk-go/plugin/retryandreflect/plugin.go:96`](../../reference/adk-go/plugin/retryandreflect/plugin.go#L96) |
-| `WithMaxRetries` / `WithErrorIfRetryExceeded` / `WithTrackingScope` | [`plugin.go:73`](../../reference/adk-go/plugin/retryandreflect/plugin.go#L73) / [`:82`](../../reference/adk-go/plugin/retryandreflect/plugin.go#L82) / [`:89`](../../reference/adk-go/plugin/retryandreflect/plugin.go#L89) |
-| `(*retryAndReflect).onToolError` → `handleToolError` (a lógica real) | [`plugin.go:143`](../../reference/adk-go/plugin/retryandreflect/plugin.go#L143) / [`:147`](../../reference/adk-go/plugin/retryandreflect/plugin.go#L147) |
-| `(*retryAndReflect).afterTool` — reseta o contador só em sucesso REAL | [`plugin.go:128`](../../reference/adk-go/plugin/retryandreflect/plugin.go#L128) |
-| `reflection.md` / `exceeded.md` — os dois templates que viram o texto que o modelo lê | [`reflection.md`](../../reference/adk-go/plugin/retryandreflect/reflection.md) / [`exceeded.md`](../../reference/adk-go/plugin/retryandreflect/exceeded.md) |
-| `runner.PluginConfig{Plugins, CloseTimeout}` | [`reference/adk-go/runner/runner.go:61`](../../reference/adk-go/runner/runner.go#L61) |
-| `launcher.Config.PluginConfig` — como um plugin chega até o `runner.Runner` a partir do launcher | [`reference/adk-go/cmd/launcher/launcher.go:64`](../../reference/adk-go/cmd/launcher/launcher.go#L64) |
-| `plugin.Config` / `plugin.New` / `plugin.Config.OnEventCallback` | [`reference/adk-go/plugin/plugin.go:26`](../../reference/adk-go/plugin/plugin.go#L26) / [`:50`](../../reference/adk-go/plugin/plugin.go#L50) / [`:31`](../../reference/adk-go/plugin/plugin.go#L31) |
-| `workflow.NewFunctionNode` / `workflow.NewEmittingFunctionNode` | [`function_node.go:61`](../../reference/adk-go/workflow/function_node.go#L61) / [`:91`](../../reference/adk-go/workflow/function_node.go#L91) |
-| `workflow.Chain(nodes ...Node) []Edge` | [`edgebuilder.go:71`](../../reference/adk-go/workflow/edgebuilder.go#L71) |
-| `workflowagent.New(cfg)` | [`agent/workflowagent/workflow.go:47`](../../reference/adk-go/agent/workflowagent/workflow.go#L47) |
-| `llmagent.Config` / `llmagent.New(cfg)` | [`llmagent.go:182`](../../reference/adk-go/agent/llmagent/llmagent.go#L182) / [`:35`](../../reference/adk-go/agent/llmagent/llmagent.go#L35) |
-| `functiontool.New[TArgs, TResults](cfg, handler)` | [`function.go:79`](../../reference/adk-go/tool/functiontool/function.go#L79) |
-| `runner.New(cfg)` / `runner.NewInMemory(appName, a)` / `(*Runner).Run` | [`runner.go:90`](../../reference/adk-go/runner/runner.go#L90) / [`:129`](../../reference/adk-go/runner/runner.go#L129) / [`:181`](../../reference/adk-go/runner/runner.go#L181) |
+| `workflow.NodeConfig` (struct) / campo `RetryConfig` / campo `Timeout` | [`workflow/config.go:55`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L55) / [`:78`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L78) / [`:84`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L84) |
+| `workflow.RetryConfig` (struct) | [`workflow/config.go:110`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L110) |
+| `workflow.DefaultRetryConfig()` | [`workflow/config.go:44`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L44) |
+| `workflow.CalculateDelay(cfg, failedAttempts)` | [`workflow/retry.go:24`](https://github.com/google/adk-go/blob/v2.1.0/workflow/retry.go#L24) |
+| `workflow.ShouldRetry(cfg, err, failedAttempts)` | [`workflow/retry.go:59`](https://github.com/google/adk-go/blob/v2.1.0/workflow/retry.go#L59) |
+| `(*scheduler).handleCompletion` — o ponto que lê `ShouldRetry`/`CalculateDelay` e agenda o retry | [`workflow/scheduler.go:796-816`](https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L796-L816) |
+| `(*scheduler).startNode` — onde `cfg.Timeout` vira `context.WithTimeout` por ativação | [`workflow/scheduler.go:389-392`](https://github.com/google/adk-go/blob/v2.1.0/workflow/scheduler.go#L389-L392) |
+| `retryandreflect.New(opts ...PluginOption)` | [`plugin/retryandreflect/plugin.go:96`](https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L96) |
+| `WithMaxRetries` / `WithErrorIfRetryExceeded` / `WithTrackingScope` | [`plugin.go:73`](https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L73) / [`:82`](https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L82) / [`:89`](https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L89) |
+| `(*retryAndReflect).onToolError` → `handleToolError` (a lógica real) | [`plugin.go:143`](https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L143) / [`:147`](https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L147) |
+| `(*retryAndReflect).afterTool` — reseta o contador só em sucesso REAL | [`plugin.go:128`](https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/plugin.go#L128) |
+| `reflection.md` / `exceeded.md` — os dois templates que viram o texto que o modelo lê | [`reflection.md`](https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/reflection.md) / [`exceeded.md`](https://github.com/google/adk-go/blob/v2.1.0/plugin/retryandreflect/exceeded.md) |
+| `runner.PluginConfig{Plugins, CloseTimeout}` | [`runner/runner.go:61`](https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L61) |
+| `launcher.Config.PluginConfig` — como um plugin chega até o `runner.Runner` a partir do launcher | [`cmd/launcher/launcher.go:64`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/launcher.go#L64) |
+| `plugin.Config` / `plugin.New` / `plugin.Config.OnEventCallback` | [`plugin/plugin.go:26`](https://github.com/google/adk-go/blob/v2.1.0/plugin/plugin.go#L26) / [`:50`](https://github.com/google/adk-go/blob/v2.1.0/plugin/plugin.go#L50) / [`:31`](https://github.com/google/adk-go/blob/v2.1.0/plugin/plugin.go#L31) |
+| `workflow.NewFunctionNode` / `workflow.NewEmittingFunctionNode` | [`function_node.go:61`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L61) / [`:91`](https://github.com/google/adk-go/blob/v2.1.0/workflow/function_node.go#L91) |
+| `workflow.Chain(nodes ...Node) []Edge` | [`edgebuilder.go:71`](https://github.com/google/adk-go/blob/v2.1.0/workflow/edgebuilder.go#L71) |
+| `workflowagent.New(cfg)` | [`agent/workflowagent/workflow.go:47`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L47) |
+| `llmagent.Config` / `llmagent.New(cfg)` | [`llmagent.go:182`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L182) / [`:35`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L35) |
+| `functiontool.New[TArgs, TResults](cfg, handler)` | [`function.go:79`](https://github.com/google/adk-go/blob/v2.1.0/tool/functiontool/function.go#L79) |
+| `runner.New(cfg)` / `runner.NewInMemory(appName, a)` / `(*Runner).Run` | [`runner.go:90`](https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L90) / [`:129`](https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L129) / [`:181`](https://github.com/google/adk-go/blob/v2.1.0/runner/runner.go#L181) |
 | `flakyCall`, `classifyErr`, `ErrTransient`, `ErrPermanent` — **deste lab, não do ADK** | [`flaky.go:31`](flaky.go#L31), [`flaky.go:46`](flaky.go#L46), [`flaky.go:12`](flaky.go#L12), [`flaky.go:19`](flaky.go#L19) |
 | `buildResilientGraph`, `buildFlakyNode`, `buildReflectionAgent`, `restartService`, `newTraceStderrPlugin` — **deste lab** | [`main.go`](main.go) |
 

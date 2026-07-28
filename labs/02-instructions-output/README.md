@@ -13,17 +13,17 @@ de estruturação em dois agentes continua sendo o desenho certo.
 
 | Símbolo | Onde |
 |---|---|
-| `llmagent.Config.Instruction` (template `{chave}` / `{chave?}` / `{artifact.chave}`) | [`reference/adk-go/agent/llmagent/llmagent.go:241-257`](../../reference/adk-go/agent/llmagent/llmagent.go#L241-L257) |
-| `InstructionProvider` (quando o template `{}` não basta) | [`reference/adk-go/agent/llmagent/llmagent.go:258-267`](../../reference/adk-go/agent/llmagent/llmagent.go#L258-L267) |
-| `llmagent.Config.SubAgents` | [`reference/adk-go/agent/llmagent/llmagent.go:194`](../../reference/adk-go/agent/llmagent/llmagent.go#L194) |
-| `InputSchema` / `OutputSchema` | [`reference/adk-go/agent/llmagent/llmagent.go:304-311`](../../reference/adk-go/agent/llmagent/llmagent.go#L304-L311) |
-| `OutputKey` | [`reference/adk-go/agent/llmagent/llmagent.go:329-334`](../../reference/adk-go/agent/llmagent/llmagent.go#L329-L334) |
-| `Mode` / `ModeSingleTurn` | [`reference/adk-go/agent/llmagent/llmagent.go:336-360`](../../reference/adk-go/agent/llmagent/llmagent.go#L336-L360) |
-| Validação da saída contra `OutputSchema` | [`reference/adk-go/agent/llmagent/llm_agent_wrapper.go:205-212`](../../reference/adk-go/agent/llmagent/llm_agent_wrapper.go#L205-L212) |
-| O caminho real do request quando há `OutputSchema` | [`reference/adk-go/internal/llminternal/basic_processor.go:46-57`](../../reference/adk-go/internal/llminternal/basic_processor.go#L46-L57) e [`reference/adk-go/internal/llminternal/outputschema_processor.go:32-110`](../../reference/adk-go/internal/llminternal/outputschema_processor.go#L32-L110) |
+| `llmagent.Config.Instruction` (template `{chave}` / `{chave?}` / `{artifact.chave}`) | [`agent/llmagent/llmagent.go:241-257`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L241-L257) |
+| `InstructionProvider` (quando o template `{}` não basta) | [`agent/llmagent/llmagent.go:258-267`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L258-L267) |
+| `llmagent.Config.SubAgents` | [`agent/llmagent/llmagent.go:194`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L194) |
+| `InputSchema` / `OutputSchema` | [`agent/llmagent/llmagent.go:304-311`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L304-L311) |
+| `OutputKey` | [`agent/llmagent/llmagent.go:329-334`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L329-L334) |
+| `Mode` / `ModeSingleTurn` | [`agent/llmagent/llmagent.go:336-360`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llmagent.go#L336-L360) |
+| Validação da saída contra `OutputSchema` | [`agent/llmagent/llm_agent_wrapper.go:205-212`](https://github.com/google/adk-go/blob/v2.1.0/agent/llmagent/llm_agent_wrapper.go#L205-L212) |
+| O caminho real do request quando há `OutputSchema` | [`internal/llminternal/basic_processor.go:46-57`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/basic_processor.go#L46-L57) e [`internal/llminternal/outputschema_processor.go:32-110`](https://github.com/google/adk-go/blob/v2.1.0/internal/llminternal/outputschema_processor.go#L32-L110) |
 
 Exemplo oficial equivalente:
-[`reference/adk-go/examples/multiagent/single_turn/main.go`](../../reference/adk-go/examples/multiagent/single_turn/main.go).
+[`examples/multiagent/single_turn/main.go`](https://github.com/google/adk-go/blob/v2.1.0/examples/multiagent/single_turn/main.go).
 
 ## Teoria
 

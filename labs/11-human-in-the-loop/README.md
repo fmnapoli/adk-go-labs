@@ -25,21 +25,21 @@ dois para pausar e retomar.
 
 | Símbolo | Onde |
 |---|---|
-| `NewRequestInputEvent(ctx, req) *session.Event` | [`reference/adk-go/workflow/request_input.go:72`](../../reference/adk-go/workflow/request_input.go#L72) |
-| `ResumeOrRequestInput(ctx, emit, req) (any, error)` | [`reference/adk-go/workflow/request_input.go:123`](../../reference/adk-go/workflow/request_input.go#L123) |
-| `session.RequestInput` (`InterruptID`, `ResponseSchema`, `Payload`) | [`reference/adk-go/session/session.go:178`](../../reference/adk-go/session/session.go#L178) |
-| `NodeConfig.RerunOnResume *bool` | [`reference/adk-go/workflow/config.go:66`](../../reference/adk-go/workflow/config.go#L66) |
-| `Workflow.Resume(ctx, state, responses)` | [`reference/adk-go/workflow/resume.go:73`](../../reference/adk-go/workflow/resume.go#L73) |
-| `ErrInvalidResumeResponse` | [`reference/adk-go/workflow/resume.go:34`](../../reference/adk-go/workflow/resume.go#L34) |
-| `ErrNothingToResume` | [`reference/adk-go/workflow/resume.go:43`](../../reference/adk-go/workflow/resume.go#L43) |
-| `Context.ResumedInput(interruptID string) (any, bool)` | [`reference/adk-go/agent/context.go:208`](../../reference/adk-go/agent/context.go#L208) |
-| `Workflow.ReconstructRunState(sess, invocationID)` | [`reference/adk-go/workflow/persistence.go:80`](../../reference/adk-go/workflow/persistence.go#L80) |
-| `RunState` / `NodeState.Interrupts` / `NodeState.ResumedInputs` | [`reference/adk-go/workflow/state.go:156`](../../reference/adk-go/workflow/state.go#L156) / [`:117`](../../reference/adk-go/workflow/state.go#L117) / [`:150`](../../reference/adk-go/workflow/state.go#L150) |
-| `workflowAgent.run` / `.detectResume` (dispatch Run × Resume) | [`reference/adk-go/agent/workflowagent/workflow.go:96`](../../reference/adk-go/agent/workflowagent/workflow.go#L96) / [`:125`](../../reference/adk-go/agent/workflowagent/workflow.go#L125) |
-| `resolveInvocationID` (reusa o invocation ID que pausou) | [`reference/adk-go/runner/run_node.go:370`](../../reference/adk-go/runner/run_node.go#L370) |
-| `WorkflowInputFunctionCallName` | [`reference/adk-go/workflow/request_input.go:36`](../../reference/adk-go/workflow/request_input.go#L36) |
-| console launcher: `collectPendingInterrupts` / `buildInterruptResponse` / `workflowInputResponseFromUserInput` | [`reference/adk-go/cmd/launcher/console/hitl.go:42`](../../reference/adk-go/cmd/launcher/console/hitl.go#L42) / [`:108`](../../reference/adk-go/cmd/launcher/console/hitl.go#L108) / [`:167`](../../reference/adk-go/cmd/launcher/console/hitl.go#L167) |
-| console launcher sempre cria sessão nova (sem retomar por ID) | [`reference/adk-go/cmd/launcher/console/console.go:94`](../../reference/adk-go/cmd/launcher/console/console.go#L94) |
+| `NewRequestInputEvent(ctx, req) *session.Event` | [`workflow/request_input.go:72`](https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L72) |
+| `ResumeOrRequestInput(ctx, emit, req) (any, error)` | [`workflow/request_input.go:123`](https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L123) |
+| `session.RequestInput` (`InterruptID`, `ResponseSchema`, `Payload`) | [`session/session.go:178`](https://github.com/google/adk-go/blob/v2.1.0/session/session.go#L178) |
+| `NodeConfig.RerunOnResume *bool` | [`workflow/config.go:66`](https://github.com/google/adk-go/blob/v2.1.0/workflow/config.go#L66) |
+| `Workflow.Resume(ctx, state, responses)` | [`workflow/resume.go:73`](https://github.com/google/adk-go/blob/v2.1.0/workflow/resume.go#L73) |
+| `ErrInvalidResumeResponse` | [`workflow/resume.go:34`](https://github.com/google/adk-go/blob/v2.1.0/workflow/resume.go#L34) |
+| `ErrNothingToResume` | [`workflow/resume.go:43`](https://github.com/google/adk-go/blob/v2.1.0/workflow/resume.go#L43) |
+| `Context.ResumedInput(interruptID string) (any, bool)` | [`agent/context.go:208`](https://github.com/google/adk-go/blob/v2.1.0/agent/context.go#L208) |
+| `Workflow.ReconstructRunState(sess, invocationID)` | [`workflow/persistence.go:80`](https://github.com/google/adk-go/blob/v2.1.0/workflow/persistence.go#L80) |
+| `RunState` / `NodeState.Interrupts` / `NodeState.ResumedInputs` | [`workflow/state.go:156`](https://github.com/google/adk-go/blob/v2.1.0/workflow/state.go#L156) / [`:117`](https://github.com/google/adk-go/blob/v2.1.0/workflow/state.go#L117) / [`:150`](https://github.com/google/adk-go/blob/v2.1.0/workflow/state.go#L150) |
+| `workflowAgent.run` / `.detectResume` (dispatch Run × Resume) | [`agent/workflowagent/workflow.go:96`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L96) / [`:125`](https://github.com/google/adk-go/blob/v2.1.0/agent/workflowagent/workflow.go#L125) |
+| `resolveInvocationID` (reusa o invocation ID que pausou) | [`runner/run_node.go:370`](https://github.com/google/adk-go/blob/v2.1.0/runner/run_node.go#L370) |
+| `WorkflowInputFunctionCallName` | [`workflow/request_input.go:36`](https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L36) |
+| console launcher: `collectPendingInterrupts` / `buildInterruptResponse` / `workflowInputResponseFromUserInput` | [`cmd/launcher/console/hitl.go:42`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/hitl.go#L42) / [`:108`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/hitl.go#L108) / [`:167`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/hitl.go#L167) |
+| console launcher sempre cria sessão nova (sem retomar por ID) | [`cmd/launcher/console/console.go:94`](https://github.com/google/adk-go/blob/v2.1.0/cmd/launcher/console/console.go#L94) |
 | `Approval`, `parseApproval` (fixture **deste lab**) | [`approval.go`](approval.go) |
 
 - `ResumeOrRequestInput` (usada pelo nó `approve` deste lab) encapsula o
@@ -64,15 +64,15 @@ dois para pausar e retomar.
 `InterruptID` é a chave de correlação entre "um nó pediu um input" e "uma
 resposta chegou depois, talvez num turno diferente, talvez num PROCESSO
 diferente". `NewRequestInputEvent`
-([`request_input.go:72-114`](../../reference/adk-go/workflow/request_input.go#L72-L114),
+([`request_input.go:72-114`](https://github.com/google/adk-go/blob/v2.1.0/workflow/request_input.go#L72-L114),
 lido por inteiro antes deste lab) gera um UUID automaticamente se
 `req.InterruptID` vier vazio — mas o godoc recomenda um prefixo legível
 mais um UUID (`"approve_restart-" + uuid.NewString()`, o padrão de
-[`examples/workflow/hitl_simple`](../../reference/adk-go/examples/workflow/hitl_simple/main.go#L59-L61))
+[`examples/workflow/hitl_simple`](https://github.com/google/adk-go/blob/v2.1.0/examples/workflow/hitl_simple/main.go#L59-L61))
 ou, quando o mesmo nó pode reativar várias vezes na MESMA corrida
 (re-entry), um id estável **dentro da corrida** — `ctx.InvocationID()`, o
 padrão de
-[`examples/workflow/hitl_rerun`](../../reference/adk-go/examples/workflow/hitl_rerun/main.go#L56-L61)
+[`examples/workflow/hitl_rerun`](https://github.com/google/adk-go/blob/v2.1.0/examples/workflow/hitl_rerun/main.go#L56-L61)
 e o que `approveFn` (`main.go`) usa aqui:
 
 ```go
@@ -171,7 +171,7 @@ isso ele decodifica via `json.Marshal`+`json.Unmarshal` em vez de um type
 assertion direto.
 
 `commonContext.ResumedInput`
-([`agent/common_context.go:233-240`](../../reference/adk-go/agent/common_context.go#L233-L240))
+([`agent/common_context.go:233-240`](https://github.com/google/adk-go/blob/v2.1.0/agent/common_context.go#L233-L240))
 consulta primeiro um mapa local da ativação (`resumeInputs`) e cai para o
 `InvocationContext.ResumedInput` de base (que devolve `(nil, false)`) se
 não achar — é esse fallback que faz `ResumeOrRequestInput` saber
