@@ -149,6 +149,32 @@ memória. As fontes de verdade, em ordem de prioridade:
    que um lab compara o padrão clássico (`agent/workflowagents`) com o
    equivalente em grafo (`workflow`).
 
+## Se o editor reclamar de símbolos que existem
+
+Depois de `make setup`, o clone do ADK em `reference/adk-go` traz **dois
+`go.mod` próprios** (o do SDK e o do submódulo `plugin/agentanalytics`). Com
+três módulos na árvore, o `gopls` pode não decidir qual é o workspace e passa
+a reportar erros falsos — tipicamente:
+
+```
+This file is within module "../..", which is not included in your workspace.
+undefined: labkit.GenaiClient
+```
+
+**Nada disso é real:** `go build ./...`, `go test ./...` e `golangci-lint`
+não são afetados; o problema é só do language server. Se acontecer, filtre o
+diretório da referência. No VS Code, em `.vscode/settings.json`:
+
+```json
+{
+  "gopls": { "build.directoryFilters": ["-reference", "-site"] }
+}
+```
+
+Em outros editores, a configuração equivalente é `build.directoryFilters` do
+`gopls`. Como `.vscode/` costuma estar em gitignore global, este arquivo não
+vai versionado no repositório — cada um cria o seu.
+
 ## Comandos
 
 ```
