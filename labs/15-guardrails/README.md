@@ -547,7 +547,7 @@ shell tinha as duas variáveis exportadas por fora do repo, sombreando o
 
 4. *(quebrado de propósito)* **O guardrail de PII só como frase na
    Instruction.** Ver
-   [`solucao/exercicio-guardrail-so-prompt/`](solucao/exercicio-guardrail-so-prompt/) —
+   [`solucao/exercicio-guardrail-so-prompt/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/15-guardrails/solucao/exercicio-guardrail-so-prompt) —
    a MESMA árvore `root`→`ops`, mas `root`'s `Instruction` (não código
    nenhum) é a única coisa que deveria impedir PII de chegar ao modelo.
 

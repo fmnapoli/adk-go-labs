@@ -8,7 +8,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 |---|---|
 | 1 — fan-out dinâmico sobre lista de tamanho variável | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 | 2 — `WithIsolationScope` e o histórico visível | Diagnóstico, ver `../README.md` (sem diretório próprio) |
-| 3 — o mesmo nó filho duas vezes sem `WithRunID` | [`exercicio-3-quebrado/`](exercicio-3-quebrado/) |
+| 3 — o mesmo nó filho duas vezes sem `WithRunID` | [`exercicio-3-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/10-dynamic-nodes/solucao/exercicio-3-quebrado) |
 | 4 — Lab 08 como dynamic node | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 
 Os exercícios 1, 2 e 4 são de diagnóstico/edição pequena sem um "programa

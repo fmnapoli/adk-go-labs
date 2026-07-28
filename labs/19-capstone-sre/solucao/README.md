@@ -9,7 +9,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 | 1 — o router ignorando um alerta saudável | Diagnóstico, ver `../README.md` (Exercícios) — sem diretório próprio, é uma pergunta a rodar contra o pipeline principal |
 | 2 — o guardrail vetando sem depender do modelo se comportar mal | Diagnóstico, ver `../README.md` (Exercícios) — roda `TestGraph_GuardVetoesForbiddenAction` (`../main_test.go`) e lê `../guard.go` |
 | 3 — HITL aprovando/negando, executor idempotente sob retry | Diagnóstico, ver `../README.md` (Exercícios) — roda o pipeline principal duas vezes (aprovado, negado) e uma terceira com `ADK_LAB_EXEC_FLAKE=2` |
-| 4 — reingestão sem ID determinístico (quebrado de propósito) | [`exercicio-4-duplicacao-sem-uuid/`](exercicio-4-duplicacao-sem-uuid/) |
+| 4 — reingestão sem ID determinístico (quebrado de propósito) | [`exercicio-4-duplicacao-sem-uuid/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/19-capstone-sre/solucao/exercicio-4-duplicacao-sem-uuid) |
 
 Os exercícios 1-3 são experimentos contra o pipeline principal — sem
 "programa certo" à parte, só um comando pra rodar ou um teste pra ler. O

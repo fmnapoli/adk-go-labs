@@ -9,7 +9,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 | 1 — Ler a tabela contra o request de verdade | Diagnóstico, ver `../README.md` (sem diretório próprio — é `TestModeToolExposure` mais uma troca temporária de `Mode` que você desfaz) |
 | 2 — `finish_task` embrulhando um schema não-`OBJECT` | Diagnóstico, ver `../README.md` (JSON real do `Parameters` embrulhado na Teoria/Exercícios) |
 | 3 — Delegação vs. chamada, explicado + `SkipSummarization` | Diagnóstico, ver `../README.md` (transcript real do Cenário 2 com e sem a flag) |
-| 4 — Transferência para um `ModeSingleTurn`, quebrado de propósito | [`exercicio-4-quebrado/`](exercicio-4-quebrado/) |
+| 4 — Transferência para um `ModeSingleTurn`, quebrado de propósito | [`exercicio-4-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/16-modos-multiagente/solucao/exercicio-4-quebrado) |
 
 Os exercícios 1–3 são de observação/diagnóstico sobre o código que já
 existe em `../main.go`/`../contraste.go` — a seção Exercícios e a Teoria

@@ -9,7 +9,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 | 1 — fixed vs. section chunker | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 | 2 — `topK` baixo vs. alto | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 | 3 — `TaskType` errado na query | Diagnóstico, ver `../README.md` (sem diretório próprio) |
-| 4 — `rag.Retriever` sobre pgvector | [`exercicio-4-pgvector/`](exercicio-4-pgvector/) |
+| 4 — `rag.Retriever` sobre pgvector | [`exercicio-4-pgvector/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/05-rag-fundamentos/solucao/exercicio-4-pgvector) |
 
 Os exercícios 1–3 são de diagnóstico — não há um "programa certo" para
 escrever, só um experimento para rodar e uma conclusão para tirar da saída

@@ -252,7 +252,7 @@ cada vez — ver o Exercício 3.
    amortecer.
 
 2. *(quebrado de propósito)* Ver
-   [`solucao/exercicio-2-sem-default/`](solucao/exercicio-2-sem-default/).
+   [`solucao/exercicio-2-sem-default/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/08-routing/solucao/exercicio-2-sem-default).
    Remova a aresta `workflow.Default` do grafo determinístico e mande uma
    entrada que não casa nenhuma rota concreta — antes de olhar a solução,
    responda: você espera que a execução erre, trave, ou termine em
@@ -281,7 +281,7 @@ cada vez — ver o Exercício 3.
    `IntRoute`, porque a comparação, por baixo, é sempre por string.
 
 4. *(o exercício central)* Ver
-   [`solucao/exercicio-4-llm-router/`](solucao/exercicio-4-llm-router/).
+   [`solucao/exercicio-4-llm-router/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/08-routing/solucao/exercicio-4-llm-router).
    Rode o LLM-as-router sobre 10 alertas fixos e meça: em quantas o
    classificador concorda com `classify()`? Resultado real, obtido
    rodando duas vezes: **10/10** nas duas — mas isso reflete que a

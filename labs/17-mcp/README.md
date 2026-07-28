@@ -387,7 +387,7 @@ fora do repo, sombreando o `.env`.
 
 4. *(quebrado de propósito)* **Um servidor MCP mal-comportado, nos dois
    sentidos que o brief deste lab pediu.** Ver
-   [`solucao/exercicio-4-quebrado-mcp-server/`](solucao/exercicio-4-quebrado-mcp-server/) —
+   [`solucao/exercicio-4-quebrado-mcp-server/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/17-mcp/solucao/exercicio-4-quebrado-mcp-server) —
    a MESMA forma de agente (`sre_agent`, sem `beforeToolGuard` — o ponto
    aqui é o SERVIDOR, não o callback), conectado a `newBrokenServer(mode)`
    em vez do `sre_fleet_server` bem-comportado. Dois modos, dois pontos de

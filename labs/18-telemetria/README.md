@@ -53,7 +53,7 @@ de verdade para "onde foi o tempo", extraída do trace, não estimada.
 | `buildFanOutFanIn`, `renderSpanTree`, `overlaps` — **deste lab** | [`main.go`](main.go), [`spans.go`](spans.go) |
 
 - O grafo, os três investigadores e `consolidate` são cópia verbatim de
-  [`labs/09-fanout-fanin`](../09-fanout-fanin) — só a duração de cada
+  [`labs/09-fanout-fanin`](../09-fanout-fanin/README.md) — só a duração de cada
   investigador muda (um `time.Sleep` no corpo do `FunctionNode`, não na
   função pura `investigate*`), o mesmo truque que
   `labs/09-fanout-fanin/investigators_test.go`'s `slow()` já usava para
@@ -383,7 +383,7 @@ grafo é puro Go, como o Lab 09).
 
 4. *(quebrado de propósito)* **Telemetria configurada, `Shutdown` nunca
    chamado.** Ver
-   [`solucao/exercicio-4-sem-shutdown/`](solucao/exercicio-4-sem-shutdown/) —
+   [`solucao/exercicio-4-sem-shutdown/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/18-telemetria/solucao/exercicio-4-sem-shutdown) —
    o MESMO grafo, a MESMA configuração de telemetria, com uma única linha
    removida (`defer providers.Shutdown(...)`).
 

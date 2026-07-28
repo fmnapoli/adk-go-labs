@@ -8,8 +8,8 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 |---|---|
 | 1 — provocar `ErrInvalidResumeResponse` | Diagnóstico, ver `../README.md` (Exercícios e Troubleshooting — sem diretório próprio) |
 | 2 — provocar `ErrNothingToResume` | Diagnóstico, ver `../README.md` (Exercícios e Troubleshooting — sem diretório próprio) |
-| 3 — migrar de handoff para re-entry | [`exercicio-3-reentry/`](exercicio-3-reentry/) |
-| 4 — resume não idempotente (quebrado de propósito) | [`exercicio-4-quebrado/`](exercicio-4-quebrado/) |
+| 3 — migrar de handoff para re-entry | [`exercicio-3-reentry/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/11-human-in-the-loop/solucao/exercicio-3-reentry) |
+| 4 — resume não idempotente (quebrado de propósito) | [`exercicio-4-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/11-human-in-the-loop/solucao/exercicio-4-quebrado) |
 
 Os exercícios 1 e 2 são reprodução de um erro específico contra o grafo do
 lab principal, cobertos por teste (`TestGraph_ErrInvalidResumeResponse`,

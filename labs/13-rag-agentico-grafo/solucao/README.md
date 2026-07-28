@@ -9,7 +9,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 | 1 — o par-armadilha com um grader em cima | Diagnóstico, ver `../README.md` (Exercícios) — sem diretório próprio, é uma pergunta a rodar contra o grafo principal |
 | 2 — `maxIterations = 0` | Diagnóstico, ver `../README.md` (Exercícios) — edite a constante em `../main.go` e rode de novo |
 | 3 — `retryTopKStep`/`defaultTopK` | Diagnóstico, ver `../README.md` (Exercícios) — edite as constantes em `../main.go` e rode de novo |
-| 4 — o grader em loop sem limite de iterações (quebrado de propósito) | [`exercicio-4-loop-sem-limite/`](exercicio-4-loop-sem-limite/) |
+| 4 — o grader em loop sem limite de iterações (quebrado de propósito) | [`exercicio-4-loop-sem-limite/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/13-rag-agentico-grafo/solucao/exercicio-4-loop-sem-limite) |
 
 Os exercícios 1-3 são experimentos contra o grafo do lab principal — sem
 "programa certo" à parte, só uma constante para mudar ou uma pergunta para

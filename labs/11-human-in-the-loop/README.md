@@ -376,7 +376,7 @@ sequenceDiagram
 
 5. **Exercício 4, rodado de verdade (efeito colateral não idempotente).**
 
-   Ver [`solucao/exercicio-4-quebrado/`](solucao/exercicio-4-quebrado/) e
+   Ver [`solucao/exercicio-4-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/11-human-in-the-loop/solucao/exercicio-4-quebrado) e
    [`solucao/README.md`](solucao/README.md) para a transcrição completa —
    resumo na seção Exercícios abaixo.
 
@@ -506,7 +506,7 @@ sequenceDiagram
 
 3. *(o exercício central)* **Migre de handoff para re-entry, descreva a
    diferença observada.** Rode
-   [`solucao/exercicio-3-reentry/`](solucao/exercicio-3-reentry/) — ele
+   [`solucao/exercicio-3-reentry/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/11-human-in-the-loop/solucao/exercicio-3-reentry) — ele
    roda os DOIS modos, no mesmo processo, para o MESMO cenário (aprovado,
    sem `reason`), e imprime os dois `ExecuteResult` lado a lado:
 
@@ -519,7 +519,7 @@ sequenceDiagram
    próprio output do programa.)
 
 4. *(quebrado de propósito)* **Resume não idempotente.** Ver
-   [`solucao/exercicio-4-quebrado/`](solucao/exercicio-4-quebrado/) e
+   [`solucao/exercicio-4-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/11-human-in-the-loop/solucao/exercicio-4-quebrado) e
    [`solucao/README.md`](solucao/README.md) para a transcrição completa —
    resumo: um nó re-entry único junta "pedir aprovação" e "executar", mas
    o efeito colateral (`restart real-execution #N`) está ANTES do ponto de

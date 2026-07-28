@@ -436,7 +436,7 @@ estado escrito por um nó diferente, num turno diferente.
 
 4. *(quebrado de propósito)* **Reingestão sem ID determinístico —
    duplica o postmortem a cada execução.** Ver
-   [`solucao/exercicio-4-duplicacao-sem-uuid/`](solucao/exercicio-4-duplicacao-sem-uuid/)
+   [`solucao/exercicio-4-duplicacao-sem-uuid/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/19-capstone-sre/solucao/exercicio-4-duplicacao-sem-uuid)
    — a ÚNICA diferença em relação a `closeLoopNode`/`reingestPostmortem`
    (`closeloop.go`) de produção é uma linha: `uuid.New()` (aleatório) no
    lugar de `uuid.NewSHA1(namespace, []byte(stableID))` (Lab 05's

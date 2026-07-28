@@ -7,7 +7,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 | Exercício | Resolução |
 |---|---|
 | 1 — quarto investigador | Diagnóstico, ver `../README.md` (sem diretório próprio) |
-| 2 — fan-out sem `JoinNode`, quantas vezes o consolidador roda | [`exercicio-2-sem-join/`](exercicio-2-sem-join/) |
+| 2 — fan-out sem `JoinNode`, quantas vezes o consolidador roda | [`exercicio-2-sem-join/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/09-fanout-fanin/solucao/exercicio-2-sem-join) |
 | 3 — `merge` dependente da ordem, saída variando entre execuções | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 | 4 — `WithMaxConcurrency(1)` vs `(3)`, evidência real de tempo | Diagnóstico via `TestFanOut_MaxConcurrencyTiming`, ver `../README.md` (sem diretório próprio) |
 

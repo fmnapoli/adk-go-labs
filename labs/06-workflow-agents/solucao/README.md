@@ -8,7 +8,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 |---|---|
 | 1 — trocar a ordem no `sequentialagent` | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 | 2 — provar o isolamento do `parallelagent` | Diagnóstico, ver `../README.md` (sem diretório próprio) |
-| 3 — loop sem `MaxIterations` e sem `exitlooptool` | [`exercicio-3-loop/`](exercicio-3-loop/) |
+| 3 — loop sem `MaxIterations` e sem `exitlooptool` | [`exercicio-3-loop/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/06-workflow-agents/solucao/exercicio-3-loop) |
 | 4 — por que nenhuma das três formas expressa um `if` | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 
 Os exercícios 1, 2 e 4 são de diagnóstico — não há um "programa certo" para

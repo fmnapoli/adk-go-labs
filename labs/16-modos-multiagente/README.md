@@ -313,7 +313,7 @@ flowchart TD
 
 4. *(quebrado de propósito)* **Um coordenador que tenta alcançar um
    `ModeSingleTurn` via `transfer_to_agent`.** Ver
-   [`solucao/exercicio-4-quebrado/`](solucao/exercicio-4-quebrado/) —
+   [`solucao/exercicio-4-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/16-modos-multiagente/solucao/exercicio-4-quebrado) —
    `ops_coordinator_broken` tem `on_call_advisor` (`ModeChat`) e
    `report_formatter` (`ModeSingleTurn`) como `SubAgents`, mas a
    `Instruction` manda usar `transfer_to_agent` para alcançar

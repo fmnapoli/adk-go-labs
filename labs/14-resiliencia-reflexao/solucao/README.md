@@ -8,7 +8,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 |---|---|
 | 1 — `none` vs. `default` vs. `tuned`, custo real | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 | 2 — `retryandreflect` sem `ShouldRetry`, sobre um erro permanente | Diagnóstico, ver `../README.md` (transcrição real na Teoria) |
-| 3 — `ShouldRetry` sempre `true`, quebrado de propósito | [`exercicio-3-quebrado/`](exercicio-3-quebrado/) |
+| 3 — `ShouldRetry` sempre `true`, quebrado de propósito | [`exercicio-3-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/14-resiliencia-reflexao/solucao/exercicio-3-quebrado) |
 
 Os exercícios 1 e 2 são de observação/diagnóstico sem um "programa certo" à
 parte — a seção Exercícios e a Teoria do README do lab já trazem os

@@ -394,7 +394,7 @@ precisam de modelo nenhum; só `ADK_LAB_RETRY=reflect` precisa.
 
 4. *(quebrado de propósito)* **`ShouldRetry` sempre `true`, sobre um erro
    permanente.** Ver
-   [`solucao/exercicio-3-quebrado/`](solucao/exercicio-3-quebrado/) —
+   [`solucao/exercicio-3-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/14-resiliencia-reflexao/solucao/exercicio-3-quebrado) —
    `alwaysRetry` ignora completamente o erro recebido. Antes de rodar:
    quantas tentativas você espera, e quanto tempo?
 

@@ -146,7 +146,7 @@ output for the delegation immediately") devolve o valor antigo **sem
 rodar o filho de novo**.
 
 Verificado rodando de verdade
-([`solucao/exercicio-3-quebrado/`](solucao/exercicio-3-quebrado/), transcrição
+([`solucao/exercicio-3-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/10-dynamic-nodes/solucao/exercicio-3-quebrado), transcrição
 completa em [`solucao/README.md`](solucao/README.md)): um dynamic node com
 `RetryConfig{MaxAttempts: 2}` cujo corpo chama `RunNode(restartNode, ...)`
 sem `WithRunID` e simula uma falha transitória só na primeira ativação
@@ -331,7 +331,7 @@ primeiro.
    ```
 
 3. **Exercício 3, de verdade.** Ver
-   [`solucao/exercicio-3-quebrado/`](solucao/exercicio-3-quebrado/) e a
+   [`solucao/exercicio-3-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/10-dynamic-nodes/solucao/exercicio-3-quebrado) e a
    transcrição completa em [`solucao/README.md`](solucao/README.md) — o
    resumo está na seção Teoria acima ("`WithRunID` ausente: o que
    REALMENTE colide").
@@ -382,7 +382,7 @@ primeiro.
    godoc.
 
 3. *(quebrado de propósito)* Ver
-   [`solucao/exercicio-3-quebrado/`](solucao/exercicio-3-quebrado/). Antes
+   [`solucao/exercicio-3-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/10-dynamic-nodes/solucao/exercicio-3-quebrado). Antes
    de olhar a solução, responda: rodar o mesmo nó filho duas vezes sem
    `workflow.WithRunID` — o que colide, e o que se observa? A resposta
    ingênua ("a segunda chamada bate na primeira") está incompleta — ver a

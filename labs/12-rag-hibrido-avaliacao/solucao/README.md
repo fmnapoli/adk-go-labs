@@ -9,7 +9,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 | 1 — trocar `ADK_LAB_RETRIEVER` e observar o par-armadilha | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 | 2 — `rerankBatch`/`rerankOverFetch` pequenos vs. grandes | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 | 3 — ler a tabela medida e escolher uma configuração | Diagnóstico, ver `../README.md` (sem diretório próprio) |
-| 4 — golden set enviesado | [`exercicio-4-golden-enviesado/`](exercicio-4-golden-enviesado/) |
+| 4 — golden set enviesado | [`exercicio-4-golden-enviesado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/12-rag-hibrido-avaliacao/solucao/exercicio-4-golden-enviesado) |
 
 Os exercícios 1–3 são de diagnóstico — não há um "programa certo" para
 escrever, só um experimento para rodar (trocar uma env var, reler a tabela

@@ -295,7 +295,7 @@ declaradas.
 1. *(fácil)* Acrescente um quarto investigador — por exemplo `runbooks`,
    que devolva o nome do runbook mais relevante para o serviço (reusando
    os arquivos de
-   [`labs/05-rag-fundamentos/corpus/`](../05-rag-fundamentos/corpus/), ex.:
+   [`labs/05-rag-fundamentos/corpus/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/05-rag-fundamentos/corpus), ex.:
    `runbook-checkout-latency.md` para `checkout-api`). Adicione a
    `investigateRunbooks` função pura e a constante `investigatorRunbooks`
    em `investigators.go`, o nó em `main.go`
@@ -310,7 +310,7 @@ declaradas.
    permutações não escala além de poucos elementos).
 
 2. *(quebrado de propósito)* Ver
-   [`solucao/exercicio-2-sem-join/`](solucao/exercicio-2-sem-join/). Os
+   [`solucao/exercicio-2-sem-join/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/09-fanout-fanin/solucao/exercicio-2-sem-join). Os
    três investigadores convergem direto no `consolidate`, sem
    `workflow.NewJoinNode`. Antes de olhar a solução, responda: quantas
    vezes você espera que `consolidate` rode, e com o quê? A resposta óbvia

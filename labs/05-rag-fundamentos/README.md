@@ -11,7 +11,7 @@ modelo como uma tool comum via `tool/functiontool.New` — atrás de uma
 interface `Retriever` que é do lab, não do ADK — e fecha provando a
 agnosticidade real dessa escolha: reimplementar o mesmo `Retriever` sobre
 PostgreSQL + pgvector sem mudar uma linha do agente que o consome
-(Exercício 4, com solução em [`solucao/exercicio-4-pgvector/`](solucao/exercicio-4-pgvector/)).
+(Exercício 4, com solução em [`solucao/exercicio-4-pgvector/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/05-rag-fundamentos/solucao/exercicio-4-pgvector)).
 
 ## Conceitos
 
@@ -261,7 +261,7 @@ backend compra, não um acaso de implementação.
    (a mesma bateria que `rag.QdrantStore` passa) tem que passar contra a
    sua implementação, e o agente tem que continuar funcionando trocando
    **uma linha de construção**. Tente sozinho antes de olhar a solução —
-   ela existe em [`solucao/exercicio-4-pgvector/`](solucao/exercicio-4-pgvector/),
+   ela existe em [`solucao/exercicio-4-pgvector/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/05-rag-fundamentos/solucao/exercicio-4-pgvector),
    com o próprio README de soluções explicando as decisões (tipo de coluna,
    índice, driver Postgres escolhido e por quê).
 

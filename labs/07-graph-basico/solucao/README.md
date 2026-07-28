@@ -8,7 +8,7 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 |---|---|
 | 1 — inserir um quarto nó no meio | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 | 2 — `Chain` vs `EdgeBuilder.Add` | Diagnóstico, ver `../README.md` (sem diretório próprio) |
-| 3 — tipo de saída não bate com o de entrada do seguinte | [`exercicio-3-quebrado/`](exercicio-3-quebrado/) |
+| 3 — tipo de saída não bate com o de entrada do seguinte | [`exercicio-3-quebrado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/07-graph-basico/solucao/exercicio-3-quebrado) |
 | 4 — grafo como sub-agente de um `llmagent` | Diagnóstico, ver `../README.md` (sem diretório próprio) |
 
 Os exercícios 1, 2 e 4 são de diagnóstico — não há um "programa certo" para

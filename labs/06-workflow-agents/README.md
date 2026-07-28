@@ -161,7 +161,7 @@ condição de parada alcançável: cada passagem individual termina normalmente
 não é um bug — é a consequência direta e documentada
 (`loopagent/agent.go:29-34`) de omitir as duas saídas ao mesmo tempo. O
 Exercício 3, com solução em
-[`solucao/exercicio-3-loop/`](solucao/exercicio-3-loop/), reproduz
+[`solucao/exercicio-3-loop/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/06-workflow-agents/solucao/exercicio-3-loop), reproduz
 exatamente isso e mostra a saída real: 17 respostas do modelo em 25s, sem
 nenhuma delas parar o processo sozinha.
 

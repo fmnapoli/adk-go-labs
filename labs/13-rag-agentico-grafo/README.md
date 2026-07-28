@@ -394,7 +394,7 @@ de produção; nenhuma tem implementação neste lab:
 
 4. *(quebrado de propósito)* **O grader em loop sem limite de
    iterações.** Ver
-   [`solucao/exercicio-4-loop-sem-limite/`](solucao/exercicio-4-loop-sem-limite/)
+   [`solucao/exercicio-4-loop-sem-limite/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/13-rag-agentico-grafo/solucao/exercicio-4-loop-sem-limite)
    — `decideRouteUnbounded` ali é `decideRoute` (`grade.go`) com os
    parâmetros `iter`/`maxIter` REMOVIDOS: a função não tem como saber
    quantas vezes o loop já rodou, porque ninguém a informa. Antes de

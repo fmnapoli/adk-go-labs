@@ -7,9 +7,9 @@ Só leia depois de tentar os exercícios sozinho em [`../README.md`](../README.m
 | Exercício | Resolução |
 |---|---|
 | 1 — quarta classe | Diagnóstico, ver `../README.md` (sem diretório próprio) |
-| 2 — sem `Default`, entrada que não casa rota nenhuma | [`exercicio-2-sem-default/`](exercicio-2-sem-default/) |
+| 2 — sem `Default`, entrada que não casa rota nenhuma | [`exercicio-2-sem-default/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/08-routing/solucao/exercicio-2-sem-default) |
 | 3 — `StringRoute` → `IntRoute` sobre um score numérico | Diagnóstico, ver `../README.md` (sem diretório próprio) |
-| 4 — LLM-as-router vs. `classify()`, 10 entradas | [`exercicio-4-llm-router/`](exercicio-4-llm-router/) |
+| 4 — LLM-as-router vs. `classify()`, 10 entradas | [`exercicio-4-llm-router/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/08-routing/solucao/exercicio-4-llm-router) |
 
 Os exercícios 1 e 3 são de diagnóstico — mudança pequena, sem um "programa
 certo" à parte; a seção Exercícios do README do lab já traz o raciocínio.

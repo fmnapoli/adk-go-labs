@@ -524,7 +524,7 @@ uma pergunta de custo/benefício, não de "é mais sofisticado, logo é melhor".
    passo 6).
 
 4. *(quebrado de propósito)* **Golden set enviesado.** Ver
-   [`solucao/exercicio-4-golden-enviesado/`](solucao/exercicio-4-golden-enviesado/)
+   [`solucao/exercicio-4-golden-enviesado/`](https://github.com/fmnapoli/adk-go-labs/tree/main/labs/12-rag-hibrido-avaliacao/solucao/exercicio-4-golden-enviesado)
    e [`solucao/README.md`](solucao/README.md) para a transcrição completa.
    Antes de olhar a solução: um colega escreveu um golden set rodando o
    retriever ATUAL e gravando o top-1 de cada pergunta como "a resposta
