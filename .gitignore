@@ -33,3 +33,10 @@ coverage.out
 
 # Estado do superpowers SDD (scratch local)
 /.superpowers/
+
+# Andaime de construção do curso: planos de implementação e relatórios de
+# execução dos agentes. Ficam no disco para consulta, fora do repositório —
+# são artefatos de COMO o curso foi construído, não material do curso. O que
+# eles apuraram de útil (as 8 divergências de API do v2.1.0, os achados de
+# cada review) está preservado em PROGRESS.md.
+/docs/superpowers/

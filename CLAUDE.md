@@ -40,10 +40,9 @@ não bug do Go.
 
 Essa regra não é ceremonial: a Task 5 deste repositório encontrou **8
 divergências reais** entre o que a documentação/comentários do ADK sugerem
-e o que o v2.1.0 realmente implementa ou onde o símbolo realmente mora
-(registradas em
-`docs/superpowers/plans/2026-07-27-adk-go-labs-modulo-1.md`, seção "Notas de
-verificação"). As mais relevantes:
+e o que o v2.1.0 realmente implementa ou onde o símbolo realmente mora — as
+oito estão listadas em `PROGRESS.md`, seção "Decisões e descobertas". As mais
+relevantes:
 
 - `session/inmemory` **não é um pacote importável.** O construtor real é
   `session.InMemoryService()`, em `session/service.go` — não em

@@ -98,9 +98,39 @@
   `edgebuilder.go`/`graph.go`/`config.go`. Não existe uma tool pública
   chamada `task` — o mecanismo real (`finish_task`, sub-agentes `ModeTask`)
   vive em `internal/workflowinternal`; o caminho público equivalente é
-  `tool/agenttool.New`. Lista completa das 8 divergências encontradas na
-  Task 5 em `docs/superpowers/plans/2026-07-27-adk-go-labs-modulo-1.md`,
-  seção "Notas de verificação".
+  `tool/agenttool.New`. **As 8 divergências completas, verificadas contra o
+  v2.1.0:**
+
+  1. `StringRoute`/`IntRoute`/`BoolRoute`/`Default`/`WithMaxConcurrency` (mais
+     `Route` e `MultiRoute[T]`) moram todos em `workflow/workflow.go` — não em
+     `edgebuilder.go`, `graph.go` nem `config.go`.
+  2. `EdgeBuilder.AddRoutes(from, map[string]Node)` só constrói `StringRoute`
+     internamente. Para `IntRoute`/`BoolRoute`/`MultiRoute` é `AddRoute`
+     (singular), aresta por aresta.
+  3. `session/inmemory` **não é pacote nem símbolo importável**. O construtor é
+     `session.InMemoryService()`, em `session/service.go` —
+     `session/inmemory.go` só tem a struct interna `inMemoryService`.
+  4. `session/database` **não é "o backend SQLite"**: é genérico sobre
+     `gorm.Dialector`. SQLite (`glebarez/sqlite`) é só o exemplo usado nos
+     testes do próprio SDK.
+  5. **Não existe tool chamada `task`.** `finish_task` existe
+     (`workflowinternal.FinishTaskToolName`), e o equivalente para sub-agentes
+     em `ModeTask` é `workflowinternal.NewTaskAgentTool` — mas todo esse
+     mecanismo vive em `internal/workflowinternal`, **não importável fora do
+     módulo do ADK**. O caminho público é `tool/agenttool.New`.
+  6. `agent/workflowagent` (singular, envelopa `[]workflow.Edge` como agente) e
+     `agent/workflowagents` (plural, `sequentialagent`/`parallelagent`/
+     `loopagent`) são pacotes **diferentes**, ambos reais. A semelhança de nome
+     é armadilha fácil.
+  7. **Não existe tipo `Graph` exportado.** "Um grafo é um agente" é conceito:
+     `workflowagent.Config.Edges` é um `[]workflow.Edge` puro, e `graph.go` só
+     define o tipo interno não-exportado `graph`.
+  8. Nomes de span (`invoke_agent`, `invoke_node`, `execute_tool`) **não são
+     constantes públicas** — vivem em `internal/telemetry`. O pacote público
+     `telemetry` cobre a configuração do SDK OTel, não os nomes.
+
+  Nenhum símbolo citado precisou ser trocado por outro nome: todas as
+  correções foram de **localização ou precisão**, não de existência.
 - **2026-07-27** — `.golangci.yml` usa `settings.misspell.ignore-rules` para
   três falsos positivos do `misspell` sobre palavras em português
   ("comando", "rela" de "relação", "argumentos") que por acaso batem com
